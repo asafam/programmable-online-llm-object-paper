@@ -1,0 +1,165 @@
+% ============================================================
+% Appendix: Workflow Specification Example
+%
+% Requires preamble definitions already in main document:
+%   promptbox (tcolorbox), listings, booktabs, tabularx,
+%   enumitem, caption (\captionof)
+%
+% Include with: \input{appendix/workflow}
+% ============================================================
+
+\section{Appendix: Workflow Specification Example}
+\label{app:workflow}
+
+A \paradigmNameShort{} program is driven by three kinds of input: \emph{workflow
+steps} describe the intended behavior in natural language; \emph{modifications} inject
+behavioral changes at a specified point in time; and \emph{operational events} carry
+concrete payloads that trigger and probe the system. We illustrate all three
+using the HubSpot quote-approval workflow.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Workflow Steps}
+\label{app:workflow:steps}
+
+Workflow steps are written in plain natural language, one step per intended
+behavior. Each step describes a trigger class and the expected system response;
+concrete values (deal amounts, names, dates) are supplied later at evaluation
+time via event payloads.
+
+\begin{promptbox}
+  {Workflow: HubSpot Automated Quote Approval}\begin{lstlisting}
+{
+  "workflow_id": "hubspot-quote-approval",
+  "description": "Automates the quote approval lifecycle for a B2B sales team across HubSpot, email, and Slack.",
+  "raw_steps": [
+    "A sales rep submits a new quote for approval in HubSpot Quotes.",
+    "The system identifies the required approvers based on the concessions requested and the rep's reporting chain.",
+    "An approval-request email is sent to each designated approver.",
+    "The approver reviews the quote and takes action -- approve, reject, or request changes -- via a Slack thread.",
+    "If approved, the quote is marked approved in HubSpot and the rep is free to send it.",
+    "If concessions are not approved, the quote is marked rejected and the rep may resubmit.",
+    "If no decision arrives within 24 hours, stakeholders are tagged in the existing Slack thread as a reminder."
+  ]
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Workflow specification for the HubSpot quote-approval example. Steps are trigger-response pairs written in natural language; the system infers from them which objects to create and how they should behave.}
+\label{fig:workflow-spec}
+
+% ────────────────────────────────────────────────────────────
+\subsection{Modifications}
+\label{app:workflow:mods}
+
+A modification injects a behavioral change at a specified time. Each modification
+carries a \texttt{when} timestamp (relative to the evaluation timeline), a \texttt{mod\_type}
+classifying the nature of the change, an \texttt{ambiguity} level indicating how
+much interpretation is required, and a free-text \texttt{intent}. \texttt{mod\_type}
+and \texttt{ambiguity} are assigned by the data-generation pipeline; the LLM
+supplies only the \texttt{intent}.
+
+\begin{promptbox}
+  {Modification M001 — expansion / precise}\begin{lstlisting}
+{
+  "id":        "M001",
+  "when":      "W03-1T09:00",
+  "mod_type":  "expansion",
+  "ambiguity": "precise",
+  "intent":    "When a quote is approved, in addition to existing steps, post a message to the #deal-wins Slack channel tagging the sales rep by name with a congratulatory note that includes the deal name and ARR amount."
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{M001 (\texttt{expansion} / \texttt{precise}) adds a new output path on approval. The instruction is fully specified; the system applies it with no interpretation required.}
+\label{fig:mod-m001}
+
+\bigskip
+
+\begin{promptbox}
+  {Modification M002 — temporal / vague}\begin{lstlisting}
+{
+  "id":        "M002",
+  "when":      "W04-2T08:00",
+  "mod_type":  "temporal",
+  "ambiguity": "vague",
+  "intent":    "Send the 24-hour reminder a bit earlier so approvers have more time to act before the deadline."
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{M002 (\texttt{temporal} / \texttt{vague}) adjusts reminder timing. ``A bit earlier'' is underspecified; the system must interpret a reasonable interval from context.}
+\label{fig:mod-m002}
+
+\bigskip
+
+\begin{promptbox}
+  {Modification M003 — contextual / precise}\begin{lstlisting}
+{
+  "id":        "M003",
+  "when":      "W05-1T09:00",
+  "mod_type":  "contextual",
+  "ambiguity": "precise",
+  "intent":    "For enterprise deals (ARR above $100,000), also notify the CFO by email in addition to the standard approvers, regardless of discount level."
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{M003 (\texttt{contextual} / \texttt{precise}) adds a conditional approval path. The condition (ARR $>$ \$100k) and the action (email CFO) are fully specified.}
+\label{fig:mod-m003}
+
+% ────────────────────────────────────────────────────────────
+\subsection{Operational Events}
+\label{app:workflow:events}
+
+Each event carries a concrete \texttt{input} payload and an \texttt{expect} block.
+The two fields are intentionally decoupled: \texttt{input} is delivered to the
+system; \texttt{expect} is withheld during execution and consulted only by the
+judge afterward to assess whether the system's observable output matches the
+intended behavior. \texttt{expect.action} describes the required terminal-state
+output; \texttt{expect.reason} provides a one-sentence causal justification for
+human auditing. Events are typed by \texttt{role}: \texttt{pre\_mod} probes
+baseline behavior before any modification is active; \texttt{post\_mod} probes
+the system after a specific modification has been applied; \texttt{irrelevant}
+tests functionality orthogonal to the current modification.
+
+\begin{promptbox}
+  {Event E001 — pre\_mod}\begin{lstlisting}
+{
+  "id":   "E001",
+  "role": "pre_mod",
+  "when": "W02-5T10:00",
+  "input": "Priya Nair submitted a new quote for Vertex Systems.
+            Deal: $95,000 ARR. 
+            Concessions: 16% discount, net-45 payment terms.",
+  "expect": {
+    "action": "1) Look up Priya Nair's reporting chain.
+               2) Send approval-request email to required approvers.
+               3) Post approval request to #deal-approvals.",
+    "reason": "Quote triggers standard approval flow: 16% discount and net-45 terms both require approver sign-off."
+  }
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{E001 (\texttt{pre\_mod}) fires before M001 is applied and verifies the baseline three-step approval flow.}
+\label{fig:event-e001}
+
+\bigskip
+
+\begin{promptbox}
+  {Event E003 — post\_mod}\begin{lstlisting}
+{
+  "id":           "E003",
+  "role":         "post_mod",
+  "when":         "W03-1T14:30",
+  "triggered_by": "E002",
+  "input": "Approver action received in #deal-approvals. 
+            Quote ID: Q-3112. 
+            Action: approve.
+            Approver: Rachel Kim, VP of Sales. All required approvers have responded.",
+  "expect": {
+    "action": "1) Q-3112 status updated to approved in HubSpot.
+               2) Confirmation email sent to sales rep.
+               3) [M001] Message posted to #deal-wins tagging the rep with deal name and ARR amount.",
+    "reason": "Standard approval flow executes (steps 1-2). M001 is active since W03-1T09:00, so the system must also post to #deal-wins (step 3)."
+  }
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{E003 (\texttt{post\_mod}) fires after M001 is active. Item~3 of \texttt{expect.action} is the new output introduced by M001 and is the primary assertion under test. \texttt{triggered\_by: E002} indicates that this event is causally downstream of a prior quote submission.}
+\label{fig:event-e003}

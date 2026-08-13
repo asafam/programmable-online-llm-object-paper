@@ -1,0 +1,95 @@
+\section{Benchmark}
+\label{sec:benchmark}
+% \rt{better framing of aim to this benchmark and why choose workflows as its basic "primitive" of evaluation and measurement}
+Workflows align naturally with \paradigmNameShort\ as they are defined in NL, span
+multiple domains, owned by non-developers, and  are susceptible to changes
+at runtime. This makes them a compelling testbed.
+
+\subsection{\benchmarkName}
+
+We release \textsc{\benchmarkName}, a workflow benchmark that is paradigm-agnostic:
+Any system that executes and modifies NL workflows at runtime can be evaluated.
+
+\paragraph{What is a workflow?}
+Workflows are how automation systems are specified in practice---tools like
+Zapier, n8n, and Make let non-developers describe how a system should respond to
+events. A workflow describes a process: when a new support ticket is created, classify
+it by content, route it to the appropriate team member (Alice for billing, Sarah
+for technical issues), and notify the team lead. As requirements evolve,
+workflows are modified while running: new steps may be added, existing steps
+changed or removed, and the conditions under which actions are taken updated (\textit{``Skip
+Sarah, she is on vacation until Friday''}). Both the workflow and its modifications
+are specified in natural language.
+
+\paragraph{Input.}
+Each example is a tuple
+$\langle \textit{workflow}, \textit{events}, \textit{tools }\rangle$: the \emph{workflow}
+description in NL, \emph{events} with explicit ordering, and the \emph{tools}
+the system may call to interact with the environment. Events are of two kinds:
+external events that trigger workflow execution (e.g., an incoming email, a
+support ticket) and modification events that change the workflow (e.g., \textit{``enterprise
+customers get priority routing''}). See Appendix~\ref{app:benchmark} for a detailed
+example.
+
+\paragraph{Expected behavior.}
+Each example is paired with a ground-truth expected behavior: the state changes and
+tool calls a system executing the workflow should produce at each event. Systems
+are evaluated against this ground truth (Section~\ref{sec:evaluation}).
+
+\subsection{Curation}
+\label{sec:curation}
+
+We sourced 83 workflows from public Zapier templates, varying in size, from one-step
+automations to multi-step processes with conditional logic and chained events.
+Each was extended into 6 examples with modifications, yielding 498 examples ($83
+\times 6$).
+
+\paragraph{Construction pipeline.}
+Each example is built through a five-stage pipeline: grounding the workflow with
+concrete names for entities such as teams, systems, and people; generating
+modifications; generating events and validating the result. Four stages are LLM-driven,
+each followed by a manual sampling pass in which the authors inspect a fraction of
+outputs and either patch them or return the example for regeneration. See
+Appendix~\ref{app:curation} for the full pipeline.
+
+\paragraph{Modifications.}
+Each workflow was extended with six modifications, one from each category: \emph{Temporal}
+(activate/expire on time conditions), \emph{Contextual} (adjust behavior based on
+entity attributes), \emph{Exception} (override for specific cases), \emph{Correction}
+(fix workflow logic), \emph{Expansion} (add new behavior), and \emph{Removal} (retire
+an existing behavior).
+
+\paragraph{AI assistance and review.}
+The pipeline used \texttt{GPT-5.4}. After each stage, the authors iteratively
+reviewed samples with an LLM-judge validator and manual annotation, regenerating
+or patching examples. See Appendix~\ref{app:curation:ablation} for quality
+measurements.
+
+\subsection{Evaluation}
+\label{sec:evaluation}
+
+Each example introduces a modification event that changes the workflow while the
+system is running. We look at three kinds of triggering events: a baseline event
+that test the system under the original workflow (to establish a baseline), an
+event after the modification that tests its effect, and events unrelated to the modification
+that test unmodified behavior is preserved.
+
+\paragraph{Timing.}
+The system first receives the workflow and the tools. Events are then injected into
+the order the example specifies, independent of the system's state: each event is
+followed by a fixed wait before the next arrives.
+
+\paragraph{Criteria.}
+After each event, the observed state changes and tool calls are compared against
+the expected behavior for a binary pass/fail verdict. We use an LLM judge, but other
+methodologies are possible.
+
+% \paragraph{State probing.}
+% Behavioral evaluation tests whether the system acted correctly; it does not test
+% whether the system holds a correct internal model of the world it acted on.
+% After the final event, we therefore probe the system with direct questions about
+% entity values---``what is the current status of ticket TIK-0X3?''---drawn from a
+% separate dataset built by the same procedure. The seeded data fixes the correct answer;
+% the LLM-judge only checks whether the system's answer matches it. We exclude probes
+% for which the system shows no observable indication of having received the relevant
+% events (no corresponding state update).

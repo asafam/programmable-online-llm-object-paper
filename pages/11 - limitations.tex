@@ -1,0 +1,26 @@
+\section*{Limitations}
+
+% resources
+First, our experiments were constrained by budget. Multi-agent configurations emit
+large volumes of tokens, and running the full benchmark across three systems
+configurations with multiple seeds imposed a substantial cost that limited the
+scope of further ablations.
+
+% models
+Second, our findings may not generalize beyond the LLM family used in this work.
+We evaluate with \texttt{GPT-5.4-mini} for the systems under test and \texttt{GPT-5.4}
+as the judge, stronger or more varied model families could reveal different patterns
+of LLM-object interaction and shift the quantitative gaps we observe.
+
+% baseline is a single system
+Third, at the time of this work, only a single live multi-agent platform ---OpenClaw---was
+available for comparison. A broader baseline set, particularly other systems
+that support runtime modification, would strengthen the empirical picture.
+
+% benchmark
+Finally, \textsc{\benchmarkName} is constructed with substantial AI assistance and
+partial human verification. The final dataset reaches a \textsc{Clean} verdict on
+$77\%$ of examples; the remainder carry minor stylistic or causal-naming issues,
+documented in Appendix~\ref{app:curation}. \textsc{\benchmarkName} opens a new evaluation
+axis---runtime modification of stateful programs---and we expect the broader community
+to refine and extend it.

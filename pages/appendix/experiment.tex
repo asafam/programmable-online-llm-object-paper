@@ -1,0 +1,275 @@
+% ============================================================
+% Appendix: Experimental Setup
+%
+% Requires preamble definitions already in main document:
+%   promptbox (tcolorbox), listings, booktabs, tabularx,
+%   enumitem, caption (\captionof)
+%
+% Include with: \input{appendix/experiment}
+% ============================================================
+
+\section{Appendix: Experimental Setup}
+\label{app:experiment}
+
+We compare \paradigmNameShort{} against two configurations of OpenClaw~\cite{openclaw},
+a commercial conversational-agent framework that supports both standalone agents
+and multi-agent orchestration. All three configurations consume the same benchmark
+examples, share the same external mock tools, and are scored by the same judge;
+they differ in how the workflow is partitioned across agents and, by extension,
+in the form of specification each configuration consumes.
+
+We first describe the \emph{agent graph} derived from each benchmark example---a
+workflow-decomposition abstraction shared by the multi-agent configurations---before
+defining the three configurations themselves.
+
+% ────────────────────────────────────────────────────────────
+\subsection{The Agent Graph Abstraction}
+\label{app:experiment:graph}
+
+A benchmark example is paradigm-agnostic: it consists of the original workflow instructions
+(a sequence of business-level steps), a set of modifications, and a timed sequence
+of external events. This specification does not commit to any particular agent
+decomposition.
+
+For configurations that distribute the workflow across multiple agents, we derive
+an \emph{agent graph} from the example via a focused LLM call. The agent graph is
+a directed graph $G = (V, E)$ in which each node carries a \emph{structured
+natural-language specification}, not just a label. Formally:
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item Each node $v \in V$ is an agent specification with four text fields: a
+    \textbf{role} (one-line statement of responsibility), a \textbf{behavior} (a
+    paragraph describing how this agent responds to incoming messages, including
+    conditional branches and downstream actions it takes), an \textbf{interface}
+    (the message shapes it accepts), and an initial \textbf{state} description (may
+    be empty).
+
+  \item Each edge $(u, v) \in E$ denotes a permitted message channel from $u$ to
+    $v$, annotated with the relationship type (request, notification, query, etc.).
+    Edges constrain communication but carry no behavior of their own; behavior
+    lives on nodes.
+
+  \item Distinguished nodes are tagged with one or more \emph{event sources}: external
+    systems whose events enter the workflow through that node.
+\end{itemize}
+
+Together the node text fields plus the edge set make the agent graph a self-contained
+specification: an agent runtime can instantiate it by reading each node's
+behavior text as that agent's system prompt and honoring the edge set as the
+permitted outgoing message destinations.
+
+The derivation call returns one node per externally-named system referenced by
+the workflow (entry-point and service nodes) plus business-logic nodes that
+route between them.
+
+\begin{promptbox}
+  {Agent graph (excerpt, generic form)}\begin{lstlisting}
+nodes:
+  - id: entry-point-a
+    role: Ingest submissions from external-system-a.
+    behavior: >
+      When a new submission event arrives, capture the payload, assign a case identifier, and forward the case to the orchestrator. Do not perform policy decisions; that is the orchestrator's responsibility.
+    event_sources: [external-system-a: new-item-submitted]
+    neighbors: [orchestrator]
+  - id: lookup-service
+    role: Read-only directory of organisational facts.
+    behavior: >
+      When asked for an entity's attributes or relationships, return the matching record from the directory. Never write.
+    tools: [lookup_data]
+  - id: orchestrator
+    role: Apply the workflow policy and route to services.
+    behavior: >
+      For each incoming case, query the lookup-service to resolve the relevant entities, evaluate the policy conditions in the workflow steps, dispatch to notify-service and response-service. On a terminal decision, write status back via response-service.
+    neighbors: [lookup-service, notify-service,
+                response-service, entry-point-a]
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Agent graph derived from a benchmark example. Each node carries a role line and a behavior paragraph (truncated here for space); together these populate the agent's system prompt at instantiation time. Edges constrain communication; behavior lives on nodes.}
+\label{fig:experiment-graph}
+
+\paragraph{Quality control of the derived graph.}
+Each derived agent graph is inspected for two properties before use: (i)~\emph{interface
+connectivity}---every event-source node must be reachable to the orchestrator
+over the edges, so an arriving event can trigger the cascade; (ii)~\emph{role
+consistency}---any node serving lookup queries is typed as a read service, any
+node persisting effects is typed as a write service. Misclassifications are corrected
+by hand. This step is the same regardless of which downstream configuration the
+graph is fed into.
+
+% ────────────────────────────────────────────────────────────
+
+\subsubsection{The agent Event Association}
+
+The benchmark example includes a timed sequence of external events. The events are
+not associated with any particular node in the agent graph; they are paradigm-agnostic.
+For the graph-based configurations, we associate each event with the node that
+listens to its source system. This is a straightforward matching of the event's \texttt{triggered\_by}
+field to the \texttt{event\_sources} tags on the nodes. The single-agent
+configuration receives the same events but without any node association, since it
+has no internal notion of nodes.
+
+The association is purely for routing: the event is delivered as a message to
+the associated node at the scheduled timestamp. The event content is identical regardless
+of configuration, and all configurations receive the same events in the same
+order; the only difference is which agent receives each event as a message.
+
+Let the event sequence be $E = [e_{1}, e_{2}, \ldots]$. For the graph-based
+configurations, we define a mapping $M$ from event to nodes: for each node
+$e \in E$, we add entries to $M$ mapping those sources to $v$. Then each event
+$e_{i}$ is delivered as a message to node $M[e_{i}]$ at time $t_{i}$. For the single-agent
+configuration, all events are delivered to the same agent without any source-based
+routing.
+
+The mapper $M$ is an LLM call that takes the agent graph and the event sequence
+as input and returns the mapping as output. This is a one-time call per benchmark
+example, performed before any of the three configurations are run; the resulting
+mapping is shared by both graph-based configurations. The single-agent
+configuration does not use the mapping at all, since it has no internal notion of
+nodes.
+
+\begin{promptbox}
+  {Event-to-node mapper: $M(\mathcal{E}) \to \mu$} \begin{lstlisting}
+Inputs:
+  G = (V, E)                          the agent graph
+  S                                   the workflow steps
+  Ev = {e_1, e_2, ..., e_n}           the events of one example
+
+Output:
+  mu : Ev -> V,
+       a mapping that assigns each e_i in Ev to a node v_i in V.
+
+Definition:
+  Given the agent graph G, the workflow steps S, and the event set Ev, M returns the assignment mu such that, for every e_i in Ev, mu(e_i) is the unique node v_i in V whose role and behavior, under the policy expressed by S, make it the correct entry point for e_i.
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Specification of the event-to-node mapper $M(\mathcal{E})\to\mu$. Given an agent graph $G=(V,E)$, the workflow steps $S$, and the full event set $\mathcal{E}=\{e_{1},\dots,e_{n}\}$ of a benchmark example, $M$ produces a single assignment $\mu:\mathcal{E}\to V$ used by the graph-based configurations to dispatch every $e_{i}$ to its entry-point node $\mu(e_{i})=v_{i}$. From $v_{i}$ the cascade continues across edges in $E$ per $S$.}
+\label{fig:mapper-graph}
+
+% ────────────────────────────────────────────────────────────
+
+\subsection{Configurations}
+\label{app:experiment:configs}
+
+\paragraph{\paradigmNameShort{} (agent-graph runtime).}
+\paradigmNameShort{} instantiates one agent per node of the derived graph on top
+of its own runtime: a message bus that routes between neighbors, a per-agent
+Planner--Executor loop, and an asynchronous mailbox model. Each agent's system prompt
+is composed from its node's role and behavior text; the edge set determines
+which destinations its outgoing messages may target.
+
+\paragraph{OpenClaw multi-agent (agent graph on a hosted orchestrator).}
+The same agent graph is materialized as a set of OpenClaw agents---one agent per
+node, each with a system prompt composed from its node's role and behavior text---wired
+together by OpenClaw's hosted agent-to-agent (A2A) protocol. The edge set $E$ becomes
+the set of permitted A2A dispatches: when an upstream agent decides a neighbor
+should act, it dispatches a message to that neighbor's session by name, and the
+neighbor's response is returned as a tool result. This configuration honors the same
+decomposition as \paradigmNameShort{}; the difference is the runtime (a hosted
+orchestrator rather than the \paradigmNameShort{} bus and Planner--Executor loop).
+
+\paragraph{OpenClaw single-agent (workflow on one agent).}
+The entire workflow is handled by a single OpenClaw agent. The agent receives the
+\emph{original workflow instructions} (the example's business-level steps, as
+written before any decomposition) as its system prompt at session start---it is \emph{not}
+given the agent graph, neither the edge set nor the per-node behavior text.
+Workflow modifications arrive as additional messages at their scheduled
+timestamps; events follow in chronological order. The agent maintains all
+workflow state in a single conversation thread and performs internally any
+routing that the graph-based configurations would express as edges. This represents
+a strong, practical baseline: a competent practitioner operating directly off the
+specification, with no runtime scaffolding.
+
+% ────────────────────────────────────────────────────────────
+\subsection{On Input Forms and Fairness}
+\label{app:experiment:fairness}
+
+The three configurations consume the same benchmark example but in different forms:
+the two graph-based configurations consume the derived agent graph (the role and
+behavior text per node, plus the edge set), and the single-agent configuration
+consumes the original workflow instructions (one sequence of steps, no
+decomposition). This is a deliberate design choice, not an asymmetry left unaddressed.
+
+Each configuration is supplied with the input form that matches its architecture.
+A single agent designed to handle a workflow holistically has no internal notion
+of nodes or edges---forcing it to consume an agent graph would require it to re-flatten
+the decomposition back into prose at inference time, an unnatural transform that
+would penalize the configuration for an artefact of the input encoding rather than
+its own behaviour. Conversely, the graph-based configurations cannot consume the
+original workflow instructions without first deciding which steps belong to which
+agent; that decision \emph{is} the agent graph. The agent graph and the workflow
+instructions are two equally faithful projections of the same underlying example,
+each chosen to match the consumer that processes it.
+
+Because the input forms differ, we are careful that all three configurations
+share everything downstream of the system prompt: the same modifications, the
+same event timeline, the same external mock tools, the same evidence-collection
+hooks, and the same judge. Any difference in measured pass rate therefore
+reflects differences in \emph{processing}, not in what each configuration was
+told about the example.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Shared Infrastructure}
+\label{app:experiment:infra}
+
+Beyond the system prompt, all three configurations share identical evaluation
+infrastructure.
+
+\paragraph{External service mock.}
+A lightweight \texttt{mock-external} plugin is registered with the OpenClaw
+daemon (for the OpenClaw configurations) and with the \paradigmNameShort{} runtime
+(for ours) before each evaluation run. The plugin exposes 12 tool endpoints
+covering the external services used in the benchmark: \texttt{slack\_send\_message},
+\texttt{email\_send}, \texttt{jira\_create\_issue}, and nine additional service calls.
+When an agent invokes a tool, the plugin forwards the call to a local MockServer
+(FastAPI) which returns a scripted response---a delivery acknowledgment, a
+message ID, or a ticket number---and logs the call and its arguments for later judge
+evidence.
+
+\paragraph{Event chaining.}
+Events with a \texttt{triggered\_by} field are delivered as follow-up messages immediately
+after their parent event is processed. No tool-call pattern matching is required;
+ordering is deterministic and identical across all three configurations.
+
+\paragraph{Evidence collection.}
+The OpenClaw SDK exposes hooks into agent tool invocations and internal state
+after each turn; \paradigmNameShort{} exposes the equivalent via its bus trace
+and per-agent state dumps. We attach a collector to both, and the resulting
+evidence bundle---tool-call log plus terminal agent state---is passed to the
+shared judge in the same format regardless of configuration. This ensures that any
+difference in pass rates reflects genuine behavioral differences, not asymmetric
+evidence visibility.
+
+\paragraph{Parallel evaluation.}
+Runs are distributed across a Docker worker pool. Each container hosts a fully
+isolated OpenClaw daemon (or \paradigmNameShort{} runtime) plus its own MockServer
+instance; workers for each configuration occupy separate port ranges so all
+three pools can run in parallel without interference. The evaluation harness dispatches
+examples work-queue style and merges the per-configuration output into a single JSONL
+file.
+
+\paragraph{Compute environment.}
+All evaluations were run on a single shared compute node running Rocky Linux 9.7,
+with two Intel Xeon E5-2630 v4 processors (20 physical cores, 40 hardware threads
+total, 2.20\,GHz base / 3.10\,GHz boost) and 251\,GiB of RAM. Each baseline run
+used a pool of up to 32 isolated OpenClaw worker containers (Docker 29.4.0) running
+concurrently on the host. LLM inference was performed remotely via the Azure
+OpenAI API.
+
+\begin{table*}
+  [ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l l l l l@{}}
+    \toprule \textbf{Configuration} & \textbf{Agents per TC} & \textbf{Input form}            & \textbf{System prompt}       & \textbf{Routing}                          \\
+    \midrule OpenClaw single-agent  & 1                      & Original workflow instructions & Step sequence + tool catalog & Agent decides internally                  \\
+    OpenClaw multi-agent            & $|V|$ (one per node)   & Derived agent graph            & Per-node role+behavior text  & OpenClaw A2A protocol over $E$            \\
+    \paradigmNameShort{}            & $|V|$ (one per node)   & Derived agent graph            & Per-node role+behavior text  & \paradigmNameShort{} message bus over $E$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Structural comparison of the three evaluated configurations. All three
+  are given the same benchmark example but in the form that matches each configuration's
+  architecture; downstream infrastructure (modifications, events, tools, judge) is
+  identical across the row.}
+  \label{tab:configs}
+\end{table*}

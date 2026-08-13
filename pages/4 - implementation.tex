@@ -1,0 +1,78 @@
+\section{Implementation}
+\label{sec:implementation}
+
+In the previous section, we described the principles and design of the paradigm. In this
+section, we describe our implementation of these principles and design.
+% \rt{impl of what? what is described here? and why is it designed in that way. what does the 3.1 3.2 split serve? why are these different splits? what different functionalities or focal points emerge from these collection of technical terms?}
+% A Live NL program does not have a main entry point. It runs as a set of LLM-objects
+% waiting on their mailboxes. Execution is the propagation of messages through the
+% communication graph. Messages enter the system from three sources: the admin addressing
+% an LLM-object, object-to-object communication, and external world events.
+
+\subsection{The Plan--Execute--Verify Loop}
+\label{sec:plan-execute-verify}
+
+For an LLM-object to \emph{be} the program, its execution must reliably follow its
+definition---a property LLM inference does not provide by default. We implement
+a \emph{plan--execute--verify} loop, with each phase a separate LLM call, to close
+this gap.
+% formal def of a plan
+A \emph{plan} is a DAG $\pi = (V, E, r)$: nodes $V$ are steps, edges $E$ encode data-flow
+dependencies, and $r : V \to \{0, 1\}$ flags steps that require re-planning
+before execution proceeds past them. Each step carries a status $q_{i}\in \{\textsf
+{pending}, \textsf{done}\}$.
+
+\paragraph{Planner.}
+The planner $\mathcal{P}$ maps an incoming message $m$ to an initial plan
+$\mathcal{P}(m) = \pi_{0}$ with every step \textsf{pending}. It runs once at the
+start of processing and is re-invoked in two cases: when the object's definition
+is modified during execution, and when the executor reaches a step with
+$r(s_{i}) = 1$.
+
+\paragraph{Executor.}
+The executor advances the plan one cycle at a time. Given the current plan, the object's
+state, the incoming message, and any verifier feedback, it produces
+\[
+    \mathcal{E}(m,\ \pi_{k}) = (a_{k+1},\ T_{k+1},\ \sigma_{k+1},\ \pi_{k+1}),
+\]
+the outgoing messages $a_{k+1}$, the tool-call log $T_{k+1}$, the resulting
+state $\sigma_{k+1}$, and the updated plan $\pi_{k+1}$ with completed steps marked
+\textsf{done}. The executor does not block within a cycle: peer messages and
+tool calls are issued asynchronously, with responses arriving in later cycles.
+
+\paragraph{Verifier.}
+The verifier $\mathcal{V}$ compares the execution against the plan, given the resulting
+state, and returns a verdict with feedback:
+\[
+    \mathcal{V}(a_{k+1},\ \sigma_{k+1},\ \pi_{k+1}) = (v_{k+1},\ \phi_{k+1}).
+\]
+The verdict $v$ is \textsf{pass} when every step the executor should have
+completed is marked \textsf{done} and the resulting state is consistent with the
+plan; otherwise it is \textsf{fail}, and the feedback $\phi$ names the gaps. On a
+\textsf{fail}, the loop returns to the executor with $\phi$ as additional input.
+
+\paragraph{The loop.}
+Processing begins with $\pi_{0}= \mathcal{P}(m)$ and then alternates
+$\mathcal{E}$ and $\mathcal{V}$; on a \textsf{fail} verdict, the feedback $\phi$
+is fed back to the executor. The loop halts on the first \textsf{pass} verdict,
+or after $K$ cycles, where one cycle is an $\mathcal{E}$--$\mathcal{V}$ pair.
+% vs ReAct
+This loop replaces ReAct~\citep{yao2023react} at the top level---async peer
+messages and tool calls break ReAct's synchronous observe-act cycle---though
+ReAct may still operate within a single $\mathcal{E}$ call.
+
+\subsection{State Management}
+
+LLM-objects in our paradigm are persistent, long-lived entities. This state is crucial
+for them to make informed decisions, adapt to changing circumstances, and maintain
+continuity in their behavior. State is implemented as a JSON object, updated by the
+executor in delta form rather than full replacements---a design that avoids context
+bloat as state grows. The planner and verifier have read access to the state, while
+the executor has read-write access.
+
+\subsection{Live Modifications}
+
+An administrative message is handled by the \emph{Modifier} module---a single LLM
+call that revises the targeted part of the object's definition (role, behavior,
+or peer declarations). The change takes effect immediately. Plans in progress are
+flagged for re-planning by the planner on the executor's next cycle.

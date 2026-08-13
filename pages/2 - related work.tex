@@ -1,0 +1,101 @@
+\section{Related and Future Work}
+\label{sec:related_work}
+% \rt{related and future work - move future as a last section here}
+\subsection{Natural Language to Code}
+
+% A large body of work uses NL as input to a code-generation pipeline,
+% from semantic parsers that map utterances to code against a fixed grammar~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA}
+% to neural code generation and assistants such as GitHub Copilot~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}.
+% The artifact that runs is code; modifying the program means regenerating or
+% editing it. In \paradigmNameShort{}, there is no translation step and no code artifact:
+% the program is an NL description an LLM interprets on every message,
+% and modifications are NL instructions applied to a running system.
+% Natural language is not the input to the program---it \emph{is} the program.
+
+A large body of work uses NL as input to a code-generation pipeline, from semantic
+parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} to neural code assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}:
+the artifact that runs is code, and modifying it means regenerating or editing.
+In \paradigmNameShort{}, NL \emph{is} the program---an LLM interprets it on every
+message, and modifications are NL instructions applied to a running system.
+
+\subsection{Multi-Agent Frameworks}
+
+% A growing class of multi-agent systems---programmatic frameworks~\citep{autogen,crewai,langgraph}
+% and commercial agent systems~\citep{claudecode,cursor,codex}---coordinate
+% multiple LLM-backed agents to complete tasks: a lead agent decomposes work and delegates
+% to sub-agents, which exchange artifacts (task lists, code, test results) to
+% advance a shared goal and then stop once the work is done. Agent behavior is frozen
+% at runtime---changing an agent requires stopping the system, editing its
+% definition, and restarting. \paradigmNameShort{} differs in three structural ways:
+% (1) there is no orchestrator or central controller; (2) LLM-objects call each other
+% like functions, passing arguments to advance one shared computation rather than
+% handing off artifacts; and (3) objects are always on, reacting to new events and
+% accepting modifications via messages---the system is never stopped, and objects preserve
+% their state under the new behavior.
+
+Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex}
+coordinate LLM-backed agents to complete tasks. In \paradigmNameShort{}, agents run
+continuously, call each other like functions rather than passing artifacts, and accept
+runtime modifications without stopping.
+
+% LLM-objects follow the actor model~\citep{hewitt1973actor}: objects own their
+% state and talk only by async messages. LLM-objects are designed similarly but with
+% a key difference: unlike Actors, LLM-objects plan their execution and verify it
+% to decide whether the work is really done, and retry it if it is not (Section~\ref{sec:plan-execute-verify}).
+
+% \subsection{Live Programming Environments}
+% In Smalltalk~\citep{goldberg1983smalltalk80}, an object-oriented programming language,
+% the program is always running, objects communicate through message passing, and
+% it is amenable to modification while running. Our paradigm adapts these principles
+% to an NL setting: LLM-objects exchange NL messages
+% and execute via LLM reasoning rather than bytecode method calls, and can be modified
+% through NL messages while running. This opens live programming to
+% authors who cannot read code.
+
+\subsection{Live AI Agents Systems}
+\label{sec:related-work:live-agents}
+
+Live AI multi-agents platforms such as OpenClaw~\citep{openclaw} are the closest
+existing systems to \paradigmName{}: agents are persistent, interactive, and modifiable
+at runtime. But the platform has no model of the program as a whole, no execution
+planning and no evaluation loop that is required when operating in heavy coordination.
+The consequence is in how an event entering the system is handled.
+% multiple independant processings vs single transaction
+% In OpenClaw, an event that cascades through several agents is not one computation:
+% each agent processes its input on its own, and no runtime links the messages back
+% to the originating event, so a failure stays local in the sub-agent and
+% invisible to the transaction as a whole. \paradigmNameShort{}'s runtime links
+% the messages an event triggers across objects into a single traced flow, plans every
+% execution and retries when they fail. Our experiments attribute the gap between
+% the two systems to these difference.
+
+% \subsection{Agent Loops for LLM-Objects}
+% ReAct~\citep{yao2023react} interleaves reasoning and acting in a reactive loop; Pre-Act~\citep{Rawat2025PreActMP}
+% prepends and incrementally refines a multi-step plan. In both, the agent itself
+% decides when the turn is complete --- there is no separate check that the
+% executed actions match the plan. An LLM-object is required to update its state,
+% call tools and interact with peer objects --- a reactive loop is prone to either
+% trying to do too much in a single pass and failing, or stopping early under the impression
+% that the turn is complete. We adopt a plan--execute--verify loop (Section~\ref{sec:architecture.plan-execute-verify})
+% in which the evaluator closes the gap, sending the object back to act when a planned
+% step remains unfinished.
+
+\subsection{Long-running Systems}
+
+AI agents are increasingly deployed on long-running workflows spanning hours or
+days~\citep{wang2025odysseybench, li2026agencybench, anthropic2025harness, Yu2026InfiAgentAI, kwa2026metr}.
+Over an extended horizon, agents must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC},
+persist state~\citep{du2026memory}, and accept runtime changes without restart or
+state loss~\citep{gao2025survey,Gao2025AgentScope1AA}. \paradigmNameShort{}
+contributes an orthogonal direction: a programmatic approach to coordination,
+runtime modification, and a benchmark to measure it.
+
+\subsection{Workflow Benchmarks}
+
+Recent agent benchmarks target realistic long-running workflows: OdysseyBench evaluates
+long-horizon office workflows~\citep{wang2025odysseybench}; AgencyBench scales to
+million-token real-world scenarios with rubric-based deliverables~\citep{li2026agencybench}.
+None isolate runtime modification of a stateful program. \textsc{\benchmarkName}
+adds this axis: the workflow definition is altered mid-run by NL modification
+requests, and the system is judged on whether the change takes effect while prior
+state and behavior are preserved.

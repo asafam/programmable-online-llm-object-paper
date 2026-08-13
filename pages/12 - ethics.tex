@@ -1,0 +1,17 @@
+\section*{Ethical Considerations}
+
+\paradigmNameShort{} lowers the barrier to programming and creating multi-agent
+systems through NL. This carries dual-use risk: the same interface that lets non-programmers
+compose workflows also makes it easier to deploy systems that act on the world
+without close monitoring. Runtime modification through administrative messages complicates
+accountability, since the behavior of a deployed system may diverge by any
+modification entering the system --- through the administrative message or an
+event message interface --- carrying potentially significant consequences. The token
+cost reported in our experiments also implies a meaningful compute and energy footprint
+at scale.
+
+A separate concern is the security surface of such systems. A compromised object
+could propagate malicious instructions through the peer graph, and administrative
+messages provide an interface that, if unauthenticated, would allow object behavior
+to be rewritten without authorization. We leave the defense of the LLM-object
+networks against such attacks to the broader community.

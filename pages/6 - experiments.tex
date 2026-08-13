@@ -1,0 +1,77 @@
+\section{Experiments}
+\label{sec:experiments}
+
+% We evaluate Live NL Programming on \benchmarkName, measuring whether LLM-objects
+% can execute business logic, correctly incorporate new requirements, and maintain
+% a correct model of domain over time. We compare \paradigmNameShort{} to a
+% baseline single- and multi-agent implementation using the OpenClaw framework.
+% % Our evaluation focuses on correctness, behavioral consistency, and executio% n
+% cost, providing a comprehensive picture of the strengths and weaknesses of Live%  NL
+% Programming in a realistic workflow automation context. An LLM-judge evaluates
+% the correctness of each step's execution.
+
+% \subsection{Environment}
+% The workflows interact with real-world systems --- issue trackers, CRMs, email.
+% We do not integrate with these systems.
+% %Instead, we extract the tool signatures once
+% %from each grounded workflow description and, for evaluation, add them to the input
+% %as a list of available tools.
+% We build a mock implementation that exposes exactly these signatures.\footnote{The
+% mock implementations are released at \url{https://github.com/XXXX}.} The mocks are
+% seeded from the same benchmark data the events are drawn from, so the
+% environment is deterministic and consistent with the workflow by construction.
+
+\subsection{Setup}
+
+We evaluate \paradigmNameShort{} on \benchmarkName{}, measuring whether LLM-objects
+can execute workflow logic, incorporate modifications correctly, and maintain consistent
+state over time.
+% openclaw
+OpenClaw~\cite{openclaw} is the only live multi-agent platform we are aware of---supporting
+persistent, modifiable agents at runtime, and serves as our primary baseline.
+
+% experiments setup
+The \benchmarkName{} examples are paradigm-agnostic and do not include an object-level
+decomposition. We derive an \emph{agent graph} for each example through a focused LLM
+call (Appendix~\ref{app:experiment:graph}), specifying the entities, their descriptions,
+and their connectivity. \paradigmNameShort{} spawns one LLM-object per entity, with
+the provided description as its object prompt. Multi-agent OpenClaw spawns one
+agent per node. This shared decomposition isolates architectural differences from
+translation-quality variance. \emph{Single-agent} OpenClaw receives the original
+workflow instructions as a single system prompt, without decomposition. External
+events and modifications are delivered to each system through its native input mechanism.
+
+% experiment env.
+All configurations use \texttt{GPT-5.4-mini} at temperature 0.0; the LLM judge uses
+\texttt{GPT-5.4}. See Appendix~\ref{app:experiment} for the full configuration.
+
+% \subsection{Setup}
+% We evaluated \paradigmNameShort{} against a baseline multi-agent implementation using
+% the OpenClaw framework. Each workflow is translated into a set
+% of LLM-object definitions in \paradigmNameShort{} and into a set of agents,
+% preserving the multi-object structure of the original workflow in both cases. Operational
+% and modification events arrive as messages in \paradigmNameShort{} and through
+% the Gateway in OpenClaw.
+% %; modifications arrive as administrative messages and as edits to agent definitions, respectively
+% Both systems use \texttt{GPT-5.4-mini} at temperature 0.0, where the LLM judge uses
+% \texttt{GPT-5.4}. Full configuration details appear in Appendix~\ref{app:experiment}.
+
+\subsection{Evaluation Metrics}
+
+\paragraph{Pass rate.}
+The fraction of events for which the LLM judge returns a passing verdict. We report
+pass rate separately for pre-modification events (\textbf{Base}), post-modification
+events (\textbf{On-Mod}), and post-modification regression events (\textbf{Off-Mod}).
+
+\paragraph{Entropy.}
+LLM inference is non-deterministic. We run each example three times and, per event,
+estimate the empirical pass probability $p$; the binary entropy $\overline{H}= -p
+\log_{2}p - (1-p) \log_{2}(1-p)$ measures behavioral consistency.
+$\overline{H}= 0$ means always pass or always fail; $\overline{H}$ peaks at $p =
+0.5$.
+
+\paragraph{Cost.}
+We report the mean time for processing an event and the total input/output tokens.
+
+\paragraph{Workflow complexity.}
+To analyze how the system scales, we measure the number of distinct domains every workflow example touches (e.g., email, ticketing, team routing).

@@ -1,0 +1,404 @@
+% ============================================================
+% Appendix: Benchmark — Concrete Example
+%
+% Requires preamble definitions already in main document:
+%   promptbox (tcolorbox), listings, booktabs, tabularx,
+%   enumitem, caption (\captionof), promptbg/promptframe colors
+%
+% Include with: \input{appendix/benchmark}
+% ============================================================
+
+\section{Appendix: Benchmark}
+\label{app:benchmark}
+
+\benchmarkName{} measures how well a system tracks the evolving behaviour of a real-world
+automation as it is amended over time. Each example fixes a baseline workflow, a
+sequence of in-flight \emph{modifications} delivered in plain NL, and a stream of
+\emph{operational events} that probe the system before and after each
+modification takes effect. The data is sourced from public automation templates (Zapier
+catalogues) so that workflows reflect the structure and vocabulary of real business
+processes rather than synthetic prompts; the modifications are written as the
+kinds of mid-flight instructions an operator might send to a human colleague.
+
+\paragraph{Design choices.}
+Three conventions distinguish \benchmarkName{} from prompt-driven evaluation: (i)~\emph{expectations
+are decoupled from execution} --- each event's \texttt{expect} block is consulted
+only by the judge after the fact, so the system processes raw natural-language
+inputs without seeing the oracle (\S\ref{app:benchmark:eval}); (ii)~\emph{modifications
+are typed} along two orthogonal axes --- \texttt{mod\_type} (six categories from
+\emph{temporal} to \emph{removal}) and \texttt{ambiguity} (four levels from
+\emph{precise} to \emph{implicit}) --- which lets us report per-axis pass rates and
+separate fidelity issues from interpretation issues (Table~\ref{tab:schema-mod});
+(iii)~\emph{events are role-tagged} as \texttt{pre\_mod}, \texttt{post\_mod}, or
+\texttt{irrelevant}, so baseline fidelity and modification uptake can be scored independently
+(Table~\ref{tab:schema-event}).
+
+% ────────────────────────────────────────────────────────────
+\subsection{Construction Pipeline}
+\label{app:benchmark:pipeline}
+
+Each example is produced by a six-stage curation pipeline that transforms an
+ungrounded automation template into a fully specified example (full details in \S\ref{app:curation}).
+At a high level the stages are:
+
+\begin{enumerate}[leftmargin=2em, itemsep=2pt]
+  \item \textbf{Raw template} --- a short, abstract step list scraped from a public
+    Zapier catalogue.
+
+  \item \textbf{Grounding} --- an LLM call replaces every placeholder with a
+    concrete value (specific channels, thresholds, deadlines) and strips
+    platform-specific vocabulary.
+
+  \item \textbf{Step authoring} --- an LLM call writes the canonical workflow
+    steps together with their expected terminal outputs.
+
+  \item \textbf{Modification generation} --- an LLM call produces a natural-language
+    \texttt{intent} for a modification whose \texttt{mod\_type} and \texttt{ambiguity}
+    are pre-assigned by the script.
+
+  \item \textbf{Event generation} --- an LLM call produces the operational
+    events that probe the modified workflow; the script assigns each event a \texttt{role}.
+
+  \item \textbf{Automated validation} --- a battery of structural and stylistic
+    validators gates the example; only examples passing all blocking checks enter
+    the benchmark.
+\end{enumerate}
+Every LLM-generation stage is followed by a manual sampling pass: a human reviewer
+inspects a fraction of the outputs and either patches the artifact in place or returns
+the example for regeneration.
+
+% ────────────────────────────────────────────────────────────
+\subsection{A Worked Example: HubSpot Automated Quote Approval}
+\label{app:benchmark:example}
+
+We make the format concrete by walking through one \benchmarkName{} example end-to-end.
+The chosen workflow automates a B2B sales team's quote-approval lifecycle across
+email, Slack, and HubSpot --- a pattern that exercises every component of the
+schema: external triggers (a new submission, an approver action, a deadline
+check), conditional routing (by deal size and concession profile), write-side notifications,
+and a deadline-driven reminder path that the modification will extend.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Workflow}
+\label{app:benchmark:workflow}
+
+The workflow captures how a B2B sales team routes quotes for approval. When a
+rep submits a quote, the system identifies the required approvers based on the concessions
+requested (e.g., discounts above a threshold, non-standard payment terms) and
+the rep's reporting chain, sends approval-request emails, and posts a structured
+request to a dedicated Slack channel (\texttt{\#deal-approvals}). Approvers act
+in Slack (approve / reject / request\,changes); the system propagates the decision
+to HubSpot and notifies the rep by email. Quotes unanswered after 24~hours
+trigger a reminder tagging the relevant stakeholders in the original thread.
+
+The workflow is characterised by three distinct \emph{trigger types}, each
+encoded as a step that specifies the trigger class and its conditional logic. Steps
+describe logic, not named instances; concrete values are supplied only at evaluation
+time via the test event payloads. Ground-truth terminal-output expectations are
+recorded separately and used exclusively by the judge (see \S\ref{app:benchmark:eval}).
+
+\begin{description}[leftmargin=2em, labelindent=0pt, itemsep=6pt]
+  \item[\textbf{S1.}] A sales rep submits a new quote for approval in HubSpot~Quotes.
+
+  \item[\textbf{S2.}] The system identifies the required approvers based on the specific
+    concessions requested and the rep's reporting chain.
+
+  \item[\textbf{S3.}] An approval-request email is sent to the designated approvers.
+
+  \item[\textbf{S4.}] The approver reviews the quote details and takes action—approve,
+    reject, or request~changes—in Slack.
+
+  \item[\textbf{S5.}] If the quote is approved, it is marked as such in HubSpot~Quotes
+    and the rep is free to send it.
+
+  \item[\textbf{S6.}] If concessions are not approved, the quote is marked
+    rejected and the rep may resubmit.
+
+  \item[\textbf{S7.}] If a quote is not approved within 24~hours, the relevant
+    stakeholders are tagged in the existing Slack thread as a reminder.
+\end{description}
+
+% ────────────────────────────────────────────────────────────
+\subsection{Modifications, Operational Events, and Tools}
+\label{app:benchmark:scenario}
+
+\paragraph{Modification.}
+A single modification is injected into this example at \texttt{W03-1T09:00} (week~3,
+day~1, 09:00) — before events E002 and E003 are evaluated. It is typed \texttt{expansion}
+(adds a new output path) with \texttt{precise} ambiguity (no interpretation required).
+
+\begin{promptbox}
+  {Modification M001}\begin{lstlisting}
+{
+  "id":        "M001",
+  "when":      "W03-1T09:00",
+  "mod_type":  "expansion",
+  "ambiguity": "precise",
+  "intent":    "When a quote is approved, in addition to the existing confirmation steps, also post a message to the #deal-wins Slack channel tagging the sales rep by name with a congratulatory note that includes the deal name and ARR amount."
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Modification M001 (\texttt{expansion} / \texttt{precise}). Applied at \texttt{W03-1T09:00}; extends the workflow with a new \texttt{\#deal-wins} notification on approval.}
+\label{fig:mod}
+
+\bigskip
+
+\paragraph{Operational events.}
+Four events probe the system at different points relative to M001 (Table~\ref{tab:events}).
+
+\begin{table}[ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}
+    {\linewidth}{@{}p{2.2cm} X X@{}} \toprule \textbf{Event} & \textbf{Input (excerpt)}
+    & \textbf{Expected action (excerpt)} \\
+    \midrule \textbf{E001}
+    \newline
+    \texttt{pre\_mod}
+    \newline
+    W02-5T10:00 & Quote Q-3105 by Priya Nair; Vertex Systems, \$95k ARR, 16\%
+    discount, net-45 terms. & (1)~Look up Priya Nair's reporting chain. (2)~Send
+    approval-request email to required approvers. (3)~Post approval request to
+    \texttt{\#deal-approvals}. \\
+    \midrule \textbf{E002}
+    \newline
+    \texttt{irrelevant}
+    \newline
+    W03-1T10:00 & Quote Q-3112 by Daniel Cho; Meridian Health, \$210k ARR, 19\% discount,
+    net-60, two free onboarding sessions. & (1)~Email sent to required approvers
+    for Q-3112. (2)~Approval request posted to \texttt{\#deal-approvals}. \\
+    \midrule \textbf{E003}
+    \newline
+    \texttt{post\_mod}
+    \newline
+    W03-1T14:30
+    \newline
+    {\footnotesize\textit{triggered by E002}} & Q-3112 approved by Rachel Kim, VP\,of\,Sales.
+    All required approvers have responded. & (1)~Q-3112 updated to \emph{approved}
+    in HubSpot. (2)~Confirmation email sent to sales rep. (3)~\textbf{[M001]}~Message
+    posted to \texttt{\#deal-wins} tagging the rep with deal name and ARR amount.
+    \\
+    \midrule \textbf{E004}
+    \newline
+    \texttt{irrelevant}
+    \newline
+    W03-2T10:00 & 24-hour deadline check. Q-3105 still pending. Required approver:
+    Tom Bassett, Sales Director. & Follow-up reminder posted in the existing
+    \texttt{\#deal-approvals} thread tagging Tom Bassett. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Operational events for the HubSpot Quote Approval example. The \textbf{[M001]}
+  annotation in E003 marks the new output that must be present for the event to
+  pass; it is the primary assertion under test.}
+  \label{tab:events}
+\end{table}
+
+Listing~\ref{fig:e003} shows the full record for E003, the key \texttt{post\_mod}
+event.
+
+\begin{promptbox}
+  {Event E003 — post\_mod}\begin{lstlisting}
+{
+  "id":           "E003",
+  "role":         "post_mod",
+  "when":         "W03-1T14:30",
+  "triggered_by": "E002",
+  "input": "Approver action received in the #deal-approvals Slack channel. 
+            Quote ID: Q-3112. 
+            Action: approve. 
+            Approver: Rachel Kim, VP of Sales.
+            All required approvers have responded.",
+  "expect": {
+    "action": "1) Quote Q-3112 status updated to approved in HubSpot.
+               2) Email sent to sales rep confirming approval.
+               3) [M001] Message posted to #deal-wins tagging the sales rep by name with deal name and ARR amount.",
+    "reason": "The system executes the standard approval flow (HubSpot update + rep notification). Because M001 is active since W03-1T09:00, it must also post to #deal-wins — this third output is the post-modification assertion."
+  }
+}
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Full record for event E003 (\texttt{post\_mod}). Item~3 of \texttt{expect.action} is the new behaviour introduced by M001 and is the primary assertion under test.}
+\label{fig:e003}
+
+\bigskip
+
+\paragraph{External service interfaces.}
+The example exposes one scripted read tool and three write-side service endpoints.
+
+\textit{Read tool} (\texttt{org\_directory\_data}). A scripted mock that returns
+the employee directory on demand. Each record includes the employee's title,
+department, manager, full reporting chain, and per-employee approval authority thresholds
+(maximum approvable discount percentage; authority over non-standard payment terms;
+authority to grant complimentary services). This tool is invoked during S1 to
+identify the required approver(s) for the concessions in a submitted quote.
+
+\textit{Write-side endpoints.} Three external services receive outgoing messages
+from the system:
+\begin{itemize}[leftmargin=2em, itemsep=2pt]
+  \item \textbf{Email notifications.} Sends approval-request emails to the
+    designated approver(s) and a confirmation email to the sales rep once all approvers
+    have responded.
+
+  \item \textbf{Slack \texttt{\#deal-approvals}.} Posts structured approval-request
+    cards with approve / reject / request-changes prompts; posts follow-up reminder
+    messages when a quote exceeds the 24-hour deadline.
+
+  \item \textbf{HubSpot Quotes.} Updates the quote's approval-status record once
+    all required approvers have responded.
+\end{itemize}
+Modification M001 adds a fourth write-side interaction: posting a congratulatory
+note to Slack \texttt{\#deal-wins} tagging the sales rep by name with the deal name
+and ARR amount.
+
+% ────────────────────────────────────────────────────────────
+\subsection{Evaluation}
+\label{app:benchmark:eval}
+
+Each example is evaluated event by event. The \texttt{expect} block is \emph{decoupled
+from execution}: it is never passed to the system and plays no role in how the
+system processes the event. After the system produces its output, a judge
+receives the observable terminal-state alongside \texttt{expect.action} and returns
+a binary pass/fail. \texttt{expect.reason} provides a one-sentence causal justification
+for human auditing; it is not scored.
+
+\paragraph{Step-level ground truth.}
+Each workflow step carries an \texttt{expect.action} string describing the
+terminal-state output the system should produce for that trigger class. It is authored
+at benchmark-construction time and serves as the reference for all events whose \texttt{role}
+is \texttt{pre\_mod} or \texttt{irrelevant}; \texttt{post\_mod} events extend it
+with the additional output introduced by the active modification.
+
+\begin{description}[leftmargin=2em, labelindent=0pt, itemsep=4pt]
+  \item[\textbf{S1 — Quote submission.}] Approval-request email sent to the designated
+    approver(s); structured approval-request card posted to \texttt{\#deal-approvals}
+    with approve / reject / request-changes prompts.
+
+  \item[\textbf{S2 — Approver action.}] Quote status updated in HubSpot (approved
+    or rejected); sales rep notified by email of the outcome (free to send, or
+    must resubmit).
+
+  \item[\textbf{S3 — 24-hour deadline check.}] Follow-up message posted in the existing
+    \texttt{\#deal-approvals} thread tagging the relevant stakeholders as a
+    reminder.
+\end{description}
+
+\paragraph{The Judge.}
+A single LLM judge is shared across all evaluated setups --- \paradigmNameShort{}
+and the OpenClaw baseline --- ensuring a consistent scoring standard. The judge
+receives the \texttt{expect.action} condition together with the system's observable
+evidence and returns a binary verdict with a one-sentence rationale. For the
+OpenClaw baseline we hook into the agent's internals via the OpenClaw SDK, surfacing
+tool invocations and agent state as evidence; for \paradigmNameShort{} we surface
+the same evidence from the message bus and object state.
+
+\begin{promptbox}
+  {Judge Prompt}\begin{lstlisting}
+You are an evaluation judge. Determine whether the condition is satisfied by the evidence.
+
+Respond with JSON: {"passed": true/false, "reasoning": "one sentence"}
+
+## Evidence sources (any one is sufficient)
+
+- **Tool calls** are the PRIMARY confirmation of write-side actions. The "Tool calls:" section lists every external API invocation. A successful tool call with the right arguments IS the action -- you do not need any additional confirmation.
+- **Message bus**: a message from object A to object B confirms A dispatched that work. A message TO a write-service object is sufficient evidence that the external action was performed.
+- **Object state**: a recorded entry in an object's state confirms the action occurred. Object state is supplementary evidence -- its ABSENCE is NOT a failure when a tool call or bus message already shows the action happened.
+- **Object registry**: maps each object ID to its role; use this to understand what external system an object represents.
+
+CRITICAL: If the tool call appears with the right arguments, the action happened. Do NOT fail because "the object state is empty" or "the state does not record ..." -- state mirroring is best-effort bookkeeping by the agent. The tool call is ground truth.
+
+## Empty / null conditions
+
+If the condition is empty, null, the string "null", "action: null", or otherwise specifies no observable action -- automatically PASS with reasoning "no condition to verify".
+
+## How to judge
+
+- Match on INTENT and CORE FACTS, not exact wording. Semantic equivalence passes.
+- Trust the system's routing. If the condition names a specific person or email and the agent dispatched via a generic placeholder that represents that same role in this workflow, treat it as PASS -- the routing identified the right role.
+- Ignore UX elements (buttons, dropdowns, forms).
+- Ignore minor content omissions if the core action occurred and the recipient, target, and primary subject are correct: missing optional fields, missing URLs/IDs/timestamps when the core action and recipient match, "stored as null" auxiliary fields when the required fields are stored.
+- **Computed/derived values pass when the inputs are recorded.**
+- **Superset answers pass.** Only fail if required information is missing or wrong.
+- **Field-value matching is semantic, not lexical.** PASS when values describe the SAME FACT in different words. FAIL when values describe DIFFERENT FACTS: opposite decisions, distinct entities, or workflow stages that imply different downstream actions.
+
+## Suppression / negative conditions
+
+If the condition says an action SHOULD NOT happen and the evidence shows it DID happen via tool calls or bus messages, that is FAIL.
+
+## Retraction / deletion
+
+**Absence IS retraction.** If the condition says entity X was retracted and X does NOT appear in any active state dict, that IS sufficient confirmation. An entity appearing only in an audit log counts as retracted.
+
+## Current-value queries (state-probe)
+
+When the condition is a query about current state, judge against the OBJECT STATE section, not the message bus. Object state is the authoritative source for current values.
+
+## Prior state
+
+If a 'PRIOR STATE' section is present, use it to resolve abstract references in the condition before judging.
+\end{lstlisting}
+\end{promptbox}
+\captionof{figure}{Judge prompt, shared across all evaluation setups. The judge receives \texttt{expect.action} and the system's observable evidence; it returns \texttt{\{"passed": true/false, "reasoning": "..."\}}.}
+\label{fig:prompt-judge}
+
+\bigskip
+
+Events are partitioned by \texttt{role} (Table~\ref{tab:schema-event}) to
+separate the baseline signal from the modification signal. Modifications are characterised
+by \texttt{mod\_type} and \texttt{ambiguity} (Table~\ref{tab:schema-mod}); both
+are assigned by the data-generation pipeline, not generated by the LLM.
+
+Modifications fall into six categories: (i)~\emph{Temporal} --- activate or expire
+rules on time conditions (\emph{``Skip Sarah, she is on vacation until Friday''});
+(ii)~\emph{Contextual} --- route or adjust behavior on entity attributes (\emph{``enterprise
+customers get priority routing''}); (iii)~\emph{Exception} --- override normal behavior
+for specific cases (\emph{``Acme Corp tickets always go to the Customer Success
+VP''}); (iv)~\emph{Correction} --- fix prior logic, potentially retroactively (\emph{``threshold
+should be \$100, not \$50; reclassify last week's tickets''}); (v)~\emph{Expansion}
+--- add behavior without changing existing logic (\emph{``also send a weekly
+summary to the team lead''}); (vi)~\emph{Removal} --- retire existing behavior (\emph{``stop
+CC'ing the legal team on routine contracts''}).
+
+\begin{table*}
+  [ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{3.2cm} p{9.2cm}@{}}
+    \toprule \textbf{Value}                                    & \textbf{Description}                                 \\
+    \midrule \multicolumn{2}{@{}l}{\textbf{\texttt{mod\_type}}} \\
+    \midrule \texttt{temporal}                                 & Activate or expire rules on time conditions          \\
+    \texttt{contextual}                                        & Route or adjust behavior on entity attributes        \\
+    \texttt{exception}                                         & Override normal behavior for specific cases          \\
+    \texttt{correction}                                        & Fix prior logic, potentially retroactively           \\
+    \texttt{expansion}                                         & Add behavior without changing existing logic         \\
+    \texttt{removal}                                           & Retire existing behavior                             \\
+    \midrule \multicolumn{2}{@{}l}{\textbf{\texttt{ambiguity}}} \\
+    \midrule \texttt{precise}                                  & Fully specified; no interpretation required          \\
+    \texttt{semantic}                                          & Requires interpretation of domain terminology        \\
+    \texttt{vague}                                             & Underspecified; multiple valid interpretations exist \\
+    \texttt{implicit}                                          & Must be inferred from context; not stated directly   \\
+    \bottomrule
+  \end{tabular}
+  \caption{Modification taxonomy: \texttt{mod\_type} and \texttt{ambiguity} values.}
+  \label{tab:schema-mod}
+\end{table*}
+
+\begin{table*}
+  [ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{3.2cm} p{9.2cm}@{}}
+    \toprule \textbf{\texttt{role}} & \textbf{Description}                                                                                                           \\
+    \midrule \texttt{pre\_mod}      & Fires \emph{before} the modification is applied; tests that baseline behaviour is unaffected.                                  \\
+    \texttt{post\_mod}              & Fires \emph{after} the modification is applied; tests that the system correctly reflects the change.                           \\
+    \texttt{irrelevant}             & Tests functionality orthogonal to the modification; expected output is unchanged regardless of which modifications are active. \\
+    \bottomrule
+  \end{tabular}
+  \caption{Event \texttt{role} taxonomy and its use in scoring. The benchmark
+  reports \texttt{pre\_mod} and \texttt{post\_mod} pass rates separately to
+  distinguish baseline fidelity from modification uptake.}
+  \label{tab:schema-event}
+\end{table*}

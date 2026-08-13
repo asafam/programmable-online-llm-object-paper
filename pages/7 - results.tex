@@ -1,0 +1,172 @@
+\section{Results}
+\label{sec:results}
+
+\begin{table*}
+    \centering
+    \small
+    \begin{tabular}{l|c|c|c|c|c|c}
+        \hline
+        \textbf{System}         & \textbf{Base}           & \textbf{On-Mod}         & \textbf{Off-Mod}        & $\,\overline{\mathbf{H}}\,$ & \textbf{Time (s)} & \textbf{Tokens}       \\
+        \hline
+        Ours                    & \textbf{67.6 $\pm$ 3.1} & \textbf{57.0 $\pm$ 2.9} & \textbf{61.5 $\pm$ 3.6} & 0.352                       & \textbf{169.39}   & 770,314/38,031        \\
+        OpenClaw (single-agent) & 43.7 $\pm$ 3.4          & 49.0 $\pm$ 3.1          & 49.2 $\pm$ 3.7          & 0.298                       & 348.76            & \textbf{74,375/1,723} \\
+        OpenClaw (multi-agent)  & 32.7 $\pm$ 4.7          & 42.6 $\pm$ 4.6          & 42.0 $\pm$ 5.6          & \textbf{0.164}              & 360.11            & 336,042/4,910         \\
+        \hline
+    \end{tabular}
+    \caption{Results on \benchmarkName{}. \paradigmNameShort{} outperforms both OpenClaw
+    baselines on pre- (\textbf{Base}), post- (\textbf{On-Mod}), and regression (\textbf{Off-Mod})
+    modification events.}
+    \label{tab:live-modification}
+\end{table*}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.47\textwidth]{
+        artifacts/mod_types_by_objects_completion.pdf
+    }
+    \hfill
+    \includegraphics[width=0.47\textwidth]{artifacts/mod_types_post_mod.pdf}
+    \caption{%
+    (Left) Completion rate is more robust as complexity grows for
+    \paradigmNameShort{} than both OpenClaw variants.
+    %
+    (Right) \paradigmNameShort{} handles all types of modification consistently
+    better than both OpenClaw variants. The performance gap is largest on the most
+    complex modification type, which requires reasoning across multiple domains.}
+    \label{fig:complexity-modifications}
+\end{figure*}
+
+\paragraph{\paradigmNameShort{} wins on execution and modification.}
+\paradigmNameShort{} wins on all three event categories leading single-agent
+OpenClaw by 7--25 points and multi-agent OpenClaw by 19--35 points (Table~\ref{tab:live-modification}).
+% single agent OC > multi agent OC, but our system > both.
+Prior work reports that single-agent systems often outperform multi-agent ones
+at modest task complexity~\citep{Tran2026SingleAgentLOA,Xu2026RethinkingTVA,Zhao2026WhenDMA};
+our results corroborate that ordering between the two OpenClaw variants, yet \paradigmNameShort{}---a
+multi-object system---surpasses both.
+
+\paragraph{\paradigmNameShort{}'s lead widens with workflow complexity.}
+In the 3--6 domain range, \paradigmNameShort{}'s completion rate stays above 49\%
+while single-agent OpenClaw drops from 60\% to 21\% and multi-agent OpenClaw drops
+from 21\% to 7\% (Figure~\ref{fig:complexity-modifications}, left). At extreme complexity
+(7+ domains), OpenClaw variants collapse to near zero, while
+\paradigmNameShort{} still completes 17\% of workflows.
+
+\paragraph{Non-blocking execution keeps \paradigmNameShort{} fast.}
+\paradigmNameShort{} issues more LLM calls per example than single-agent
+OpenClaw, yet runs $2\times$ faster wall-clock time (169s vs.\ 349s) (Table~\ref{tab:live-modification}).
+Multi-agent OpenClaw, configured in async mode, runs slower than single-agent OpenClaw
+(360s vs.\ 349s). The non-blocking design of LLM-objects (Section~\ref{sec:plan-execute-verify})---peer
+messages and tool calls yield immediately rather than serializing---it lets calls overlap.
+Compared to multi-agent OpenClaw, \paradigmNameShort{} uses roughly $2\times$
+the input tokens, reflecting the cost of plan-execute-verify reasoning per object.
+
+\paragraph{Consistency reflects correctness, not the other way around.}
+Multi-agent OpenClaw has the lowest entropy ($\overline{H}= 0.164$), but this reflects
+consistent failure rather than reliable behavior: it pairs with the lowest pass
+rates across the board. \paradigmNameShort{} and single-agent OpenClaw show
+similar entropy ($\sim$0.30--0.35), indicating comparable run-to-run variation;
+\paradigmNameShort{}'s higher pass rates mean its variation occurs at a higher correctness
+baseline.
+
+% \paragraph{LLM-objects outperform both baselines.}
+% The multi-agent OpenClaw baseline performs the worst, completing the fewest workflows
+% and showing the lowest pass rate. The single-agent OpenClaw variant performed
+% better than its multi-agent counterpart but still trails our LLM-object
+% implementation, which achieves the highest pass rate of the three and handles all
+% types of modifications better.
+% % complexity
+% Moreover, as workflow complexity grows---more domains per workflow---\paradigmNameShort{}'s
+% shows a growing difference in workflow completion rate compared to both OpenClaw
+% variants, which degrade (Figure~\ref{fig:complexity-modifications}).
+% % our mult-agent system's design > Single-agent OC > multi-agent OC.
+% Prior work reports that single-agent systems are often stronger than multi-agent
+% ones on tasks of modest complexity~\citep{Tran2026SingleAgentLOA,Xu2026RethinkingTVA,Zhao2026WhenDMA};
+% our results corroborate that ordering between the two OpenClaw variants, but show
+% that a multi-object system with the right architecture outperforms both and scales
+% where they do not.
+% % LLM-object issues
+% The residual LLM-object failures are not coordination failures but reduce to
+% model-capacity limits---malformed tool arguments, weak plan construction, or
+% misjudged step evaluations.
+
+% \paragraph{Architecture, not scale, decides the failure mode.}
+% Multi-agent OpenClaw fails at the macro level---on inter-agent communication: an
+% agent is forgotten in a chain, or a hand-off drops mid-sequence. The single-agent
+% variant masks these coordination failures by collapsing the system into one
+% agent, and so its failures concentrate at the micro level---incorrect or missing
+% tool calls along a sequence---a signature of weaker ability to carry the logic of
+% a long workflow end-to-end. The LLM-object paradigm addresses both aspects
+% within a single mechanism: peer messages and tool calls are uniformly steps inside
+% a plan that the object executes and self-verifies (Section~\ref{sec:plan-execute-verify}).
+
+% \paragraph{Non-blocking LLM-objects run as fast as a one agent.}
+% Despite issuing more LLM calls---multiple objects, each running a plan-execute-verify
+% loop---the LLM-object mean time to process an event is comparable to the single-agent
+% baselines ($\times 2$ better than the multi-agent variant). Concurrency is
+% facilitate by the non-blocking design of the LLM- objects. The corresponding
+% trade-off is token consumption, which is roughly $\times 10$ that of the single-agent
+% baseline.
+% Two design choices drive this: the plan-execute-verify loop on every
+% step, and the design prior of distributing work across many object-local plans rather
+% than a single monolithic one.
+
+% \subsection{\paradigmNameShort{} vs. OpenClaw: better performance and scale}
+% % The headline result: pass rate on live modification.
+% % Before/after/irrelevant-event design.
+% % POLO vs OpenClaw-single vs OpenClaw-multi.
+% Table~\ref{tab:live-modification} summarizes the pass rates when running the
+% \benchmarkName{} benchmark with \paradigmNameShort{} and OpenClaw's single- and multi-agent.
+% We observe that \paradigmNameShort{}'s pass rate exceeded OpenClaw's multi-agent,
+% and matched OpenClaw's single-agent on the live modification benchmark (Figure~\ref{tab:live-modification}).
+% Figure~\ref{fig:complexity-modifications} shows that as the task complexity increases
+% --- more domains in the workflow --- \paradigmNameShort{}'s pass rate remains
+% stable while OpenClaw's setups degrade.
+% % while \paradigmNameShort{} scales its agents and coordinates them through a plan-execute-verify
+% % loop. OpenClaw's multi-agent configuration performs significantly worse across all
+% % conditions, indicating that its design is not robust to the coordination
+% % challenges of this workflow.
+% LLM-based systems cannot fully replace traditional code because of their inherent
+% non-determinism, visible as nonzero entropy ($\bar{H}$) for \paradigmNameShort{}
+% and OpenClaw's single- and multi-agent configuration.
+% % OpenClaw's multi-agent configuration
+% % exhibits lower entropy only because it fails consistently.
+
+% This performance comes at a token cost: \paradigmNameShort{} consumes more than
+% 7$\times$ the input tokens of OpenClaw's single-agent and more than 2$\times$
+% its multi-agent configuration, since the plan-execute-verify loop requires multiple
+% LLM interactions while OpenClaw runs a single agent end-to-end. The performance
+% gap suggests this cost is justified at this complexity level. Prompt caching techniques
+% can mitigate this to some extent. The system's non-determinism is observed in
+% its entropy and instability rates.
+
+% \subsection{Error Analysis}
+% % Cross-cutting error analysis.
+% % What patterns emerge across the four experiments above?
+% % Are \paradigmNameShort and OpenClaw's failure modes structurally different?
+
+% \paragraph{Coordinating agents to reason through workflows is a real challenge.}
+% % multi-agent OpenClaw
+% The multi-agent OpenClaw's major root cause of failures is the lack of
+% coordination between its sub-agents. The OpenClaw single-agent masks this failure
+% mode by running a single agent through the entire workflow, but the multi-agent's
+% design surfaces it. This failure mode accounts for 43\% of the multi-agent's
+% failures. Mid-chain agent emits incomplete or wrong dispatch; downstream agent
+% fails to call all of its peer agents or dont call them at all. The plan-execute-verify
+% (Section~\ref{sec:plan-execute-verify}) loop in \paradigmName mitigate this issue
+% successfully. The rest of the multi-agent's failures are the same weak model
+% failure mode as the other two systems.
+
+% \paragraph{Weak model is a common source of failure.}
+% % both POLO and OpenClaw
+% The leading failure mode for both \paradigmNameShort{} and OpenClaw's single-agent
+% configuration is the same: tool-calling errors --- invoking the wrong tool, or
+% omitting required arguments. This accounts for 31\% and 42\% of the observed failures,
+% respectively. These kinds of failures a stronger model will most likely fix.
+% % Just OC single-agent
+% The OpenClaw single-agent also falesfaly claimed to complete the necessary steps
+% in the workflow prematurely. This failure is 3x the magnitude of this phenomenon
+% in \paradigmNameShort{}, suggesting that the \emph{single} agent is producing
+% one long narrative response covering many action and thus gets confused about
+% reasoning through the workflow. A stronger model may mitigate this failure mode,
+% but will likely meet it at scale as the workflow grows in complexity.
