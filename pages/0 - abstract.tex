@@ -7,5 +7,6 @@ With the rise of long-horizon, multi-agent workflows, this memory discipline is 
 % benchmark
 We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on counts accumulated across the whole stream and on a mid-stream modification change to the rules. Every sample has a single correct outcome, and no system without memory can reach it.
 % results
-On \benchmarkName{}, \paradigmNameShort{} passes XX\% of state-dependent  decisions, against  YY\% for agent frameworks that carry the transcript  (LangGraph, Letta, CrewAI, and OpenClaw). Code, benchmark, and generator are released.
+On \benchmarkName{}, \paradigmNameShort{} passes XX\% of state-dependent decisions, against YY\% for agent frameworks that carry the transcript (LangGraph, Letta, CrewAI, and OpenClaw). An ablation within our own runtime, changing only the memory discipline, attributes the gap to it: ZZ\% with folded state against WW\% when the same objects keep the transcript instead. 
+Code, benchmark, and generator are released.
 \end{abstract}
