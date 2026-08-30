@@ -14,54 +14,20 @@ State-memory does not observe its domain, it is the record of it. The state is a
 
 \subsection{Natural Language and Code}
 
-A large body of work turns NL into code: semantic
-parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code
-assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}
-generate the program before it runs; code-as-action agents write and run code
-during the task itself~\citep{wang2024codeact,wang2023voyager}; agent
-programming frameworks embed LLM calls inside Python code---the code is the
-program, the LLM fills in steps~\citep{beurer2023lmql,khattab2023dspy,zheng2024sglang}.
-In all three, what runs is code, and changing the program means changing the
-code. In \paradigmNameShort{}, NL is never turned into code---the definitions
-\emph{are} the program, an LLM interprets them on every message, and a change
-is an NL message to the running system.
+A large body of work turns NL into code: semantic parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot} generate the program before it runs; code-as-action agents write and run code during the task~\citep{wang2024codeact,wang2023voyager}; agent programming frameworks embed LLM calls inside Python code, where the code is the program and the LLM fills in steps~\citep{beurer2023lmql,khattab2023dspy,zheng2024sglang}.
+In \paradigmNameShort{}, NL is never turned into code---the definitions \emph{are} the program, and a change is an NL message to the running system.
 
-\subsection{Multi-Agent Frameworks}
+\subsection{Multi-Agent Frameworks and Live Platforms}
+\label{sec:related-work:multi-agent}
 
-Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent
-systems~\citep{claudecode,cursor,codex} coordinate LLM-backed agents to complete a
-task: work is decomposed, delegated, and stopped when done. \paradigmNameShort{}
-differs in the memory update rule and the ingress discipline, not in prompting or
-configuration. An agent accumulates an append-only history that grows with the
-path taken; an LLM-object folds each handling into a bounded state that records
-what is currently the case. An agent's tool results and sub-agent replies extend
-the current context; in \paradigmNameShort{}, every result re-enters as a fresh
-message, so each handling is a function of the definition, the state, and the
-incoming message alone. Orchestration is distributed across the objects whose
-domain it belongs to; no central controller exists whose context grows with
-system activity.
+Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex} coordinate LLM-backed agents to complete a task: work is decomposed, delegated, and stopped when done. An agent's tool results and sub-agent replies extend its current context. 
+In \paradigmNameShort{}, each handling is a function of the definition, the state, and the incoming message alone. Orchestration is likewise distributed across the objects whose domain it belongs to, with no central controller whose context grows with system activity.
 
-\subsection{Live Agent Systems and Agent Protocols}
-\label{sec:related-work:live-agents}
+Decomposing a system into several LLM-objects does not gurantee higher accuracy: multi-agent systems fail in characteristic ways when coordination is left implicit~\citep{cemri2025mast}, and a single agent that holds the task in context matches or beats a team of agents under an equal budget~\citep{singlevsmulti2026}. The case for objects is the case modularity has always made~\citep{parnas1972criteria}: a change touches one place---a rule about billing is a message to the object that owns billing---and state has an owner, so what an object folds is bounded by what it is responsible for. 
+\paradigmNameShort{} also supplies what those failure analyses find missing: peer declarations make the communication structure explicit, and the bus validates messages against them.
 
-Live multi-agent platforms such as OpenClaw~\citep{openclaw} are the closest
-existing systems to \paradigmName{}: agents are persistent, interactive, and
-modifiable at runtime. The platform, however, has no model of the program as a
-whole: an event that cascades through several agents is not one computation---each
-agent processes its input independently, no runtime links the resulting messages
-back to the originating event, and a failure stays local and invisible to the
-flow as a whole. \paradigmNameShort{}'s runtime links the messages an event
-triggers across objects into a single traced flow.
-
-Agent interoperability protocols, notably A2A~\citep{a2a2025}, address a different
-layer. A2A standardizes communication between independently developed, separately
-hosted agents that remain opaque to one another. \paradigmNameShort{}'s protocol
-defines the internal message semantics of a single program: domain messages
-carrying execution, administrative messages that modify object definitions, and
-event messages from outside, all on a fully observable bus. A2A has no
-administrative message class and no semantics for modifying a running program;
-the two are complementary---an LLM-object program could expose itself to external
-agents through A2A without change to its internal protocol.
+Closest to \paradigmNameShort{} are live agent platforms such as OpenClaw~\citep{openclaw} and Letta~\citep{letta}, where agents are persistent, interactive, and modifiable at runtime. The platform, however, has no model of the program as a whole: an event that cascades through several agents is not one computation---each agent processes its input independently, and no runtime links the resulting messages back to the originating event, so a failure stays local and invisible to the flow. 
+\paradigmNameShort{}'s runtime links the messages an event triggers into a single traced flow.
 
 % \subsection{Business Process Management}
 
@@ -70,10 +36,10 @@ agents through A2A without change to its internal protocol.
 
 \subsection{Programming-Model Lineage}
 
-LLM-objects follow the actor model~\citep{hewitt1973actor}: each object owns its state and communicates only through asynchronous messages. From Smalltalk~\citep{goldberg1983smalltalk80}, they inherit the live image: the program is always running, and modification happens through the same message discipline as every other interaction. \paradigmNameShort{} carries both into an NL setting, where the object's behavior is interpreted rather than compiled, and opens live programming to authors who cannot read code.
+LLM-objects follow the actor model~\citep{hewitt1973actor}: each object owns its state and communicates only through asynchronous messages. From Smalltalk~\citep{goldberg1983smalltalk80} they inherit the live image---the program is always running, and modification arrives through the same message discipline as everything else---carried here into a setting where behavior is interpreted rather than compiled.
 
 \subsection{Long-Running Systems and Memory Benchmarks}
 
 AI agents are increasingly deployed on workflows spanning hours or days~\citep{wang2025odysseybench,li2026agencybench,anthropic2025harness,Yu2026InfiAgentAI,kwa2026metr}, where they must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC}, persist state~\citep{du2026memory}, and survive restarts without losing what they know~\citep{gao2025survey,Gao2025AgentScope1AA}. Existing benchmarks measure this setting from two directions. Workflow benchmarks such as OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} score task completion over long horizons, but the history a decision depends on remains visible in context at decision time: a system can pass by re-reading its transcript, and no maintained state is ever required. Memory benchmarks~\citep{du2026memory,clawforge} remove the transcript but largely test retrieval---whether a stored fact can be recalled---rather than whether state was correctly \emph{updated}: superseded by later events, accumulated across interleaved streams, or reset at a period boundary.
 
-\textsc{\benchmarkName} isolates this axis: the availability of discriminating state. Samples are partitioned into sessions with hard context resets, and their decisive events are constructed so that the correct action depends on state that (i) changes under a counterfactual history, (ii) is absent from the current session's transcript, and (iii) is not contained in any single stream's history. A decision after a reset can only be answered by a system that folded the relevant events into persistent state when they occurred. A deterministic oracle certifies each sample solvable, and an oracle-state ceiling---the same model given perfect state---bounds what memory alone can explain. Scoring is by conjunction over decisive events, so a system's pass rate measures its memory discipline rather than its average performance on routine steps.
+\textsc{\benchmarkName} isolates this axis: whether the information a decision needs is available at the moment of decision. Events arrive as independent invocations---no history spans them---and each sample interleaves concurrent workflow instances under a shared constraint. Its decisive events are constructed so that the correct action (i) changes under a different history, (ii) is not derivable from the event and the seeded reference data alone, and (iii) is not contained in any single instance's events. Counters reset on schedule and entities are superseded mid-stream, so a system must fold updates down as well as up. A rule-following program replays every sample and scores 100\%, so each has a single correct outcome; the same model given perfect state bounds what memory alone can explain. Scoring is by conjunction over decisive events, so a system's pass rate measures its memory discipline rather than its average performance on routine steps.
