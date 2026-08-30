@@ -1,101 +1,88 @@
-\section{Related and Future Work}
+\section{Related Work}
 \label{sec:related_work}
-% \rt{related and future work - move future as a last section here}
-\subsection{Natural Language to Code}
 
-% A large body of work uses NL as input to a code-generation pipeline,
-% from semantic parsers that map utterances to code against a fixed grammar~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA}
-% to neural code generation and assistants such as GitHub Copilot~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}.
-% The artifact that runs is code; modifying the program means regenerating or
-% editing it. In \paradigmNameShort{}, there is no translation step and no code artifact:
-% the program is an NL description an LLM interprets on every message,
-% and modifications are NL instructions applied to a running system.
-% Natural language is not the input to the program---it \emph{is} the program.
+\subsection{Agent Memory}
+\label{sec:related-work:memory}
 
-A large body of work uses NL as input to a code-generation pipeline, from semantic
-parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} to neural code assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}:
-the artifact that runs is code, and modifying it means regenerating or editing.
-In \paradigmNameShort{}, NL \emph{is} the program---an LLM interprets it on every
-message, and modifications are NL instructions applied to a running system.
+Work on agent memory falls into three families.
+The first keeps \emph{records}: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion,park2023generative}, stored records searched at decision time~\citep{zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}. These remember notes about what happened: the notes pile up until pruned, and at every decision the model must reconstruct the current situation from them again. 
+The second family \emph{folds while reading}: a long input is compressed into a fixed-size memory, rewritten chunk by chunk~\citep{yu2025memagent,li2026multihead}, sometimes with no access to the raw history at all~\citep{li2026supersede}. 
+The third family \emph{tracks state while acting}: an explicit description of the agent's situation---goal, inventory, location, or beliefs about the environment---kept alongside or instead of the history~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}.
+
+All three keep memory of the same generic shape---notes, a summary, a belief list---orthogonal to the task. In \paradigmNameShort{}, memory takes the shape and data structures of the program. A budget is not a note---it is a running total number. A rotation is an ordered list and held requests are a queue. Prefering primitive data structures in the state over prose also contributes to the purity and repeatability of each handling: two semantically equivalent prose in the inputs are treated as different inputs.
+State-memory does not observe its domain, it is the record of it. The state is a snapshot, not a summary: current values are folded into the state, not described. Each object owns its variables, encapsulated from every other's. And because the state is values rather than prose, the harness can save it, restore it, and replay against it (Section~\ref{sec:paradigm:division}), and it can be checked mechanically---which is what lets every benchmark sample be deterministically verified (Section~\ref{sec:benchmark}). The three families are also scoped to an episode: the fold ends with its document, the tracked state with its task. \paradigmNameShort{}'s state has no episode---it lives for the duration of the program, across sessions and restarts, which is where our benchmark places its decisive events.
+
+\subsection{Natural Language and Code}
+
+A large body of work turns NL into code: semantic
+parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code
+assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot}
+generate the program before it runs; code-as-action agents write and run code
+during the task itself~\citep{wang2024codeact,wang2023voyager}; agent
+programming frameworks embed LLM calls inside Python code---the code is the
+program, the LLM fills in steps~\citep{beurer2023lmql,khattab2023dspy,zheng2024sglang}.
+In all three, what runs is code, and changing the program means changing the
+code. In \paradigmNameShort{}, NL is never turned into code---the definitions
+\emph{are} the program, an LLM interprets them on every message, and a change
+is an NL message to the running system.
 
 \subsection{Multi-Agent Frameworks}
 
-% A growing class of multi-agent systems---programmatic frameworks~\citep{autogen,crewai,langgraph}
-% and commercial agent systems~\citep{claudecode,cursor,codex}---coordinate
-% multiple LLM-backed agents to complete tasks: a lead agent decomposes work and delegates
-% to sub-agents, which exchange artifacts (task lists, code, test results) to
-% advance a shared goal and then stop once the work is done. Agent behavior is frozen
-% at runtime---changing an agent requires stopping the system, editing its
-% definition, and restarting. \paradigmNameShort{} differs in three structural ways:
-% (1) there is no orchestrator or central controller; (2) LLM-objects call each other
-% like functions, passing arguments to advance one shared computation rather than
-% handing off artifacts; and (3) objects are always on, reacting to new events and
-% accepting modifications via messages---the system is never stopped, and objects preserve
-% their state under the new behavior.
+Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent
+systems~\citep{claudecode,cursor,codex} coordinate LLM-backed agents to complete a
+task: work is decomposed, delegated, and stopped when done. \paradigmNameShort{}
+differs in the memory update rule and the ingress discipline, not in prompting or
+configuration. An agent accumulates an append-only history that grows with the
+path taken; an LLM-object folds each handling into a bounded state that records
+what is currently the case. An agent's tool results and sub-agent replies extend
+the current context; in \paradigmNameShort{}, every result re-enters as a fresh
+message, so each handling is a function of the definition, the state, and the
+incoming message alone. Orchestration is distributed across the objects whose
+domain it belongs to; no central controller exists whose context grows with
+system activity.
 
-Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex}
-coordinate LLM-backed agents to complete tasks. In \paradigmNameShort{}, agents run
-continuously, call each other like functions rather than passing artifacts, and accept
-runtime modifications without stopping.
-
-% LLM-objects follow the actor model~\citep{hewitt1973actor}: objects own their
-% state and talk only by async messages. LLM-objects are designed similarly but with
-% a key difference: unlike Actors, LLM-objects plan their execution and verify it
-% to decide whether the work is really done, and retry it if it is not (Section~\ref{sec:plan-execute-verify}).
-
-% \subsection{Live Programming Environments}
-% In Smalltalk~\citep{goldberg1983smalltalk80}, an object-oriented programming language,
-% the program is always running, objects communicate through message passing, and
-% it is amenable to modification while running. Our paradigm adapts these principles
-% to an NL setting: LLM-objects exchange NL messages
-% and execute via LLM reasoning rather than bytecode method calls, and can be modified
-% through NL messages while running. This opens live programming to
-% authors who cannot read code.
-
-\subsection{Live AI Agents Systems}
+\subsection{Live Agent Systems and Agent Protocols}
 \label{sec:related-work:live-agents}
 
-Live AI multi-agents platforms such as OpenClaw~\citep{openclaw} are the closest
-existing systems to \paradigmName{}: agents are persistent, interactive, and modifiable
-at runtime. But the platform has no model of the program as a whole, no execution
-planning and no evaluation loop that is required when operating in heavy coordination.
-The consequence is in how an event entering the system is handled.
-% multiple independant processings vs single transaction
-% In OpenClaw, an event that cascades through several agents is not one computation:
-% each agent processes its input on its own, and no runtime links the messages back
-% to the originating event, so a failure stays local in the sub-agent and
-% invisible to the transaction as a whole. \paradigmNameShort{}'s runtime links
-% the messages an event triggers across objects into a single traced flow, plans every
-% execution and retries when they fail. Our experiments attribute the gap between
-% the two systems to these difference.
+Live multi-agent platforms such as OpenClaw~\citep{openclaw} are the closest
+existing systems to \paradigmName{}: agents are persistent, interactive, and
+modifiable at runtime. The platform, however, has no model of the program as a
+whole: an event that cascades through several agents is not one computation---each
+agent processes its input independently, no runtime links the resulting messages
+back to the originating event, and a failure stays local and invisible to the
+flow as a whole. \paradigmNameShort{}'s runtime links the messages an event
+triggers across objects into a single traced flow.
 
-% \subsection{Agent Loops for LLM-Objects}
-% ReAct~\citep{yao2023react} interleaves reasoning and acting in a reactive loop; Pre-Act~\citep{Rawat2025PreActMP}
-% prepends and incrementally refines a multi-step plan. In both, the agent itself
-% decides when the turn is complete --- there is no separate check that the
-% executed actions match the plan. An LLM-object is required to update its state,
-% call tools and interact with peer objects --- a reactive loop is prone to either
-% trying to do too much in a single pass and failing, or stopping early under the impression
-% that the turn is complete. We adopt a plan--execute--verify loop (Section~\ref{sec:architecture.plan-execute-verify})
-% in which the evaluator closes the gap, sending the object back to act when a planned
-% step remains unfinished.
+Agent interoperability protocols, notably A2A~\citep{a2a2025}, address a different
+layer. A2A standardizes communication between independently developed, separately
+hosted agents that remain opaque to one another. \paradigmNameShort{}'s protocol
+defines the internal message semantics of a single program: domain messages
+carrying execution, administrative messages that modify object definitions, and
+event messages from outside, all on a fully observable bus. A2A has no
+administrative message class and no semantics for modifying a running program;
+the two are complementary---an LLM-object program could expose itself to external
+agents through A2A without change to its internal protocol.
 
-\subsection{Long-running Systems}
+\subsection{Business Process Management}
 
-AI agents are increasingly deployed on long-running workflows spanning hours or
-days~\citep{wang2025odysseybench, li2026agencybench, anthropic2025harness, Yu2026InfiAgentAI, kwa2026metr}.
-Over an extended horizon, agents must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC},
-persist state~\citep{du2026memory}, and accept runtime changes without restart or
-state loss~\citep{gao2025survey,Gao2025AgentScope1AA}. \paradigmNameShort{}
-contributes an orthogonal direction: a programmatic approach to coordination,
-runtime modification, and a benchmark to measure it.
+Long before LLMs, the BPM and workflow-management literature studied programs in
+which entities and roles follow declared workflows over message-exchanging
+middleware. This line established the theory of changing a running process:
+\citet{ellis1995dynamic} formalized dynamic change within workflow systems,
+\citet{reichert1998adeptflex} defined operators for modifying running workflow
+instances without losing control, and \citet{reichert2012enabling} systematized
+flexibility in process-aware information systems. \paradigmNameShort{} inherits
+the problem and changes the medium: both the program and the change request are
+expressed in natural language, and the running system itself interprets and
+applies the change, rather than a workflow engine executing a formally specified
+migration.
 
-\subsection{Workflow Benchmarks}
+\subsection{Programming-Model Lineage}
 
-Recent agent benchmarks target realistic long-running workflows: OdysseyBench evaluates
-long-horizon office workflows~\citep{wang2025odysseybench}; AgencyBench scales to
-million-token real-world scenarios with rubric-based deliverables~\citep{li2026agencybench}.
-None isolate runtime modification of a stateful program. \textsc{\benchmarkName}
-adds this axis: the workflow definition is altered mid-run by NL modification
-requests, and the system is judged on whether the change takes effect while prior
-state and behavior are preserved.
+LLM-objects follow the actor model~\citep{hewitt1973actor}: each object owns its state and communicates only through asynchronous messages. From Smalltalk~\citep{goldberg1983smalltalk80}, they inherit the live image: the program is always running, and modification happens through the same message discipline as every other interaction. \paradigmNameShort{} carries both into an NL setting, where the object's behavior is interpreted rather than compiled, and opens live programming to authors who cannot read code.
+
+\subsection{Long-Running Systems and Memory Benchmarks}
+
+AI agents are increasingly deployed on workflows spanning hours or days~\citep{wang2025odysseybench,li2026agencybench,anthropic2025harness,Yu2026InfiAgentAI,kwa2026metr}, where they must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC}, persist state~\citep{du2026memory}, and survive restarts without losing what they know~\citep{gao2025survey,Gao2025AgentScope1AA}. Existing benchmarks measure this setting from two directions. Workflow benchmarks such as OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} score task completion over long horizons, but the history a decision depends on remains visible in context at decision time: a system can pass by re-reading its transcript, and no maintained state is ever required. Memory benchmarks~\citep{du2026memory,clawforge} remove the transcript but largely test retrieval---whether a stored fact can be recalled---rather than whether state was correctly \emph{updated}: superseded by later events, accumulated across interleaved streams, or reset at a period boundary.
+
+\textsc{\benchmarkName} isolates this axis: the availability of discriminating state. Samples are partitioned into sessions with hard context resets, and their decisive events are constructed so that the correct action depends on state that (i) changes under a counterfactual history, (ii) is absent from the current session's transcript, and (iii) is not contained in any single stream's history. A decision after a reset can only be answered by a system that folded the relevant events into persistent state when they occurred. A deterministic oracle certifies each sample solvable, and an oracle-state ceiling---the same model given perfect state---bounds what memory alone can explain. Scoring is by conjunction over decisive events, so a system's pass rate measures its memory discipline rather than its average performance on routine steps.

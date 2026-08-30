@@ -1,250 +1,29 @@
 \section{Introduction}
 \label{sec:introduction}
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{artifacts/example_sequence_diagram.pdf}
-    \caption{Live program of \paradigmName. \textit{Customer Support Handler}, \textit{Ticket~\#4471},
-    \textit{Billing Team}, and \textit{VIP Team} are all \emph{LLM-objects} --- persistent,
-    stateful entities defined entirely in NL. Objects communicate asynchronously
-    with one another through natural-language messages rather than fixed APIs.
-    An event triggers the system, a new ticket is created, and \textit{Ticket~\#4471}
-    routes itself to \textit{Billing Team}. While the program runs, the \textit{Administrator}
-    sends a natural-language message that alters \textit{Ticket~\#4471}'s
-    behavior at runtime (labeled \textsc{Modification}) --- editing the live program
-    rather than configuring its execution. The change applies retroactively: \textit{Ticket~\#4471}
-    re-routes to the newly-relevant \textit{VIP Team} without restart, migration
-    scripts, or state loss.}
-    \label{fig:live-modification}
-\end{figure*}
+Large language models (LLMs) have become the dominant tool for powering code generation from natural language (NL) specifications, with remarkable success~\citep{chen2021evaluating,li2022competition,ziegler2022productivity,yang2024swe,kessel2024morescent}. But rather than having LLMs \emph{produce} software, we ask: can LLMs \emph{be} the software?
 
-% currrent model of building LLM-based software + whether it can be done differently
-Large language models (LLMs) have become the dominant tool for powering code
-generation from natural language (NL) specifications, with remarkable success \citep{chen2021evaluating,li2022competition,ziegler2022productivity,yang2024swe,kessel2024morescent}.
-But rather than having LLMs \emph{produce} software, we ask: can LLMs \emph{be} the
-software?
+We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which programs are collections of \emph{LLM-objects}. 
+Like OOP objects, LLM-objects are persistent, encapsulate domain logic, keep private state, and communicate by message passing---yet each object is realized as an LLM rather than a class written in code. 
+The collection of LLM-objects \emph{is} the software.\footnote{The name \paradigmNameShort{} echoes Plain Old Java Objects (POJOs)~\citep{fowler2005pojo}, which brought flexible programming components to enterprise software.} 
+Objects borrow their computational model from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}: in response to a message, an object can update its state, send messages, and create new objects. 
+This reframes the role of code: the program is the NL definition, an LLM interprets it on every message, and code, when used, is a tool an object invokes---not the program itself. 
+Programs are also live: an object can be modified through the same message interface, while running, without restart or state loss.
 
-% our paradigm: POLO
-We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which
-programs are collections of \emph{LLM-objects}. Like OOP objects, LLM-objects are
-persistent, encapsulate domain logic, keep private state, and communicate by
-message passing --- yet each live Object is realized as an LLM agent rather than
-a coded and compiled class. The collection of LLM-objects \emph{is} the software.\footnote{The
-name \paradigmNameShort{} echoes Plain Old Java Objects (POJOs) \citep{fowler2005pojo},
-which brought flexible programming components to enterprise software.}
+That private state is where the paradigm departs from agents: a standard agent remembers by accumulating records of what happened---its transcript, or notes distilled from it---and at every input, the output is computed from these records. We introduce a new memory model, where an LLM-object's state works like a program's variables instead: the definition declares what the object memory tracks, each input message handling writes the new values, and past values are not retained. Resolution happens once, when the event is handled, not repeatedly, whenever the past is read. Each handling depends on three things only: the object's definition, its state, and the incoming message. Nothing else survives from one handling to the next---which is what makes the write obligatory rather than optional.
 
-% reframe the code gen role
-This reframes the role of code in LLM-driven software. In contrast to the
-current paradigm of communicating with agents in natural language in order to
-create and modify an external software system, in \paradigmNameShort{} the
-program is the NL definition; code, when used, is a tool invoked by an LLM-object,
-not the program itself. The LLM does not \emph{produce} the program; it \emph{is}
-the runtime executing it.
+We illustrate the difference with a small example. An \texttt{Expense Approver} LLM-object reimburses students for conference expenses: any expense under \$250 is approved, provided the student stays within a \$500 per-conference allowance. Anything over the limit goes to the department coordinator. 
+On March 3rd, Maya submits a \$200 expense. her travel's total was \$180, approving makes it \$380---approved. In parallel, before, and after, records of other students' expenses pile up in the system. Later, on March 26th, Maya submits another \$200 expense, her personal total now stands at \$380, approving would make it \$580---over the allowance, so the object should forward it to the coordinator. 
+The two \$200 request inputs are identical, but the state has changed, so the results differ.
+Using transcript-base memory, the object must scan the record of what happened, filter for Maya's expenses for the conference, ignore stale submissions, count each expense once---though one expense may appear multiple times, sum them correctly, and compare to the allowance. The object must do this every time it sees a new expense.
+An LLM-object never performs this input-time computation: it holds one number per student, per conference, written when each expense was handled, and reads Maya's.
 
-% specification -- how to create llm objects
-%Each LLM-object is defined entirely in NL: a unique name, a role, the peers it communicates with, a set of tools, and behavior rules for handling messages. For each incoming message, the LLM-object plans its actions, executes them, and verifies the results (Section~\ref{sec:architecture}).
+An appealing property of this memory paradigm is that handling a message is pure and repeatable: the output depends on nothing but the definition, state, and message. In contrast, an agent that carries its transcript in its memory has no such property---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution. By folding every event into the state memory we reverse these dynamics: noise in how an event was processed is discarded with the trace, and state, unlike a transcript, can re-converge---different paths that reach the same state, from which future output is identically distributed.
 
-% computational model as a core concept
+Existing LLM agent systems---frameworks such as LangGraph~\citep{langgraph} and live platforms such as OpenClaw~\citep{openclaw}---differ from \paradigmNameShort{} in when this computation happens. Their memory is a record of what happened, a transcript or notes distilled from it, and the current situation is computed from the record at each decision: every March 26th requires the scanning the memory, filtering, and summing again, over a record that has grown since last time. In \paradigmNameShort{}, the computation happens once, when the event is handled, a decision reads its result. 
+Our benchmark is built to separate the two: its decisive events are placed where the record is no longer available to recompute from, and only maintained state can answer.
 
-% nl program
-An \emph{NL program} is a collection of LLM-objects, defined entirely in natural
-language (name, role, tools, etc). LLM-objects borrow their computational model
-from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80, hewitt1973actor}:
-objects exchange messages, and in response to a message, an object can create
-new objects, send messages, and update its state. These primitives are sufficient
-to express an arbitrary program~\citep{Hewitt2010ActorMO}.
-%definitions together withtheir instantiations;
-Once running, the system listens for external events --- user inputs, arriving emails,
-new orders --- and forwards them as messages to LLM-objects, whose action initiates
-further message exchanges.
+We build \benchmarkName{} to measure that distance. Its samples are long-running workflows---derived from real automation scenarios on Zapier---partitioned into sessions with hard context resets, with concurrent workflow instances interleaved under shared constraints.  Their decisive events are constructed so that the correct action cannot be recovered from any visible transcript: it depends on state that had to be maintained when earlier events were handled. Every sample is certified solvable by construction. 
+Across systems, \paradigmNameShort{} passes XX\% of state-dependent decisions, against YY\% for agent frameworks that carry the transcript (LangGraph, OpenClaw); an ablation within our own runtime, holding everything fixed except the memory discipline, attributes the gap to the fold: XX\% against YY\% on identical events. % numbers pending final runs
 
-% persistent LLM based agents defined in NL that encapsulate domain logic and communicate
-% by NL messages---much like objects in object-oriented programming. The
-% descriptions \emph{are} the executable code.
-
-% \paradigmNameShort{} borrows from object-oriented and actor-based programming:
-% where computation is centered around non-blocking communication between state-maintaining
-% objects, but each object's role, state, and behavior are defined in NL and interpreted
-% by an LLM at runtime.
-
-%\rt{overall this paragraph is a bit messed up - one needs a clear logical order - starting from what an object is now, or starting from what an object used to be - and linerilt developing by adding more and more facets to them - from simple and intuitive like "role, responsibility" to more complex like "non blocking".}
-% The live emergent property of LLM-objects
-
-An appealing property of this paradigm is that programs are \emph{live}: they
-can be inspected and modified while running. Because behavior is specified in NL
-and interpreted by an LLM, an LLM-object can answer questions about its own
-behavior (``reflection'') and accept modifications to that behavior --- all
-through the same message interface, with no restart and no state loss. Unlike
-traditional software, where the system must be stopped, modified, and restarted to
-apply changes (Section~\ref{sec:implementation}).
-%\rt{the LLM role is implicit / absent in this para which makes it a vague and somewhat boring read}
-
-% Unlike static software, which has to be taken down, modified, and then run again
-% to reflect the modification, live systems modify themselves while they are running,
-% and maintain their existing state while changing their behavior.
-
-%% example showing the problem
-% Consider an admin that wishes to \rt{edited here, read} automate the process of handling
-% support tickets (Figure~\ref{fig:live-modification}). The admin can thus
-% implement a collection of LLM-objects \rt{but you only mention one here - the customer support handler - so why collection?}
-% --- each responsible for a domain concept --- by means of NL descriptions. For
-% example, there she can designate a {Customer Support Handler}, an LLM-object
-% responsible for listening to new support requests and creating tickets. Support requests
-% arrive continuously; each becomes a ticket that asks to be routed. While the system
-% runs, the administrator can query it \rt{what is "billingTema"?} (``BillingTema
-% , how many tickets are you handling right now?'') \rt{first say about modifying and only after about querying}
-% and modify its behavior by sending natural-language messages (``VIP requests go
-% to the VIP Team''). The change applies immediately and retroactively while
-% requests keep arriving. The system evolves and adapts to new instructions while maintaining
-% its state; it never stops, and no ad-hoc migration is needed.
-
-%%%
-% \rt{whats going on here? it seems like a better text originally that had been broken - filling in missing details above. consolidate}
-
-% A key characteristic of this paradigm is that unlike coding agents, where the user
-% builds software by instructing the agent to write code that is then executed as a
-% static artifact, with LLM-objects the user defines behaviors that are themselves
-% a live, running software.\rt{opaque sentence/para imo. be more accurate of what the strength is}
-
-%% introduce the paradigm
-% We propose building such systems using a new type of programming elements --
-% \emph{LLM-objects}. LLM-objects are agents responsible for a domain (e.g., a calendar,
-% support tickets, customer records) like components in a program, their logic is defined
-% in NL instead of code, they are live and preserve their state like
-% class instances, and their variables are persisted at runtime. A LLM-objects
-% program is group of LLM-objects coordinating together. We name this paradigm \emph{\paradigmName}
-% (or \paradigmNameShort{} for short), echoing the shift to flexible components
-% Plain Old Java Object (POJO) \citep{fowler2005pojo} brought to enterprise software.
-
-% We propose building such systems using a new type of programming elements -- LLM-objects:
-% a new type of programming elements that are live, communicating units,
-% each responsible for a domain (e.g. a calendar, support tickets, customer
-% records), each with private persistent state, each interpreting NL
-% messages at runtime. We compare this to the traditional paradigm of software
-% development, where the program is built with objects -- classes, instances and functions,
-% that communicate by calling each other. We call the paradigm \emph{\paradigmName}.
-
-%% what is the challenge
-% The systems we target evolve continuously through use, and their requirements
-% expose three challenges that current LLM-based systems do not address together. First,
-% the system must accept changes at runtime --- logic updated, new rules added,
-% old ones removed --- without restart or loss of state. Second, as the system
-% runs, it accumulates history (prior messages, responses, tool calls) and must keep
-% operating as this history grows. Third, the units of such a system must persist and
-% cooperate as a whole rather than spawn for a task and dissolve after passing artifacts
-% --- the units are the program, not the artifacts they produce.
-
-%% how the proposed paradigm addresses the challenge
-% \paradigmNameShort{} addresses these challenges by design. LLM-objects are defined
-% in NL and modified at runtime without restart or state loss. The
-% system executes continuously, interpreting instructions as they arrive and applying
-% them to the current state. LLM-objects are units of computations that call each
-% other like functions in traditional programming language, passing arguments to advance
-% to progress a shared computation. The objects update their private state across
-% messages, and the system scales as more objects are added and more events occur.
-% The program is the set of LLM-objects and their declared relationships, not a plan
-% executed by an orchestrator. A shared runtime mediates all communication, correlating
-% the messages to advance a shared computation. Furthermore, this paradigm of modeling
-% through LLM-objects mirrors the mental model of users who think in terms of domain
-% concepts.
-
-%% example showing the problem
-% Consider a business automating a customer support workflow (Figure~\ref{fig:live-modification}).
-% Requests arrive continuously; each becomes a ticket that asks to be routed. One
-% afternoon, the administrator updates tickets' logic: ``VIP requests go to VIP Team.''
-% The change applies immediately and retroactively while requests keep arriving. The
-% system never stopped, and no ad-hoc migration was needed.
-
-%% Where is code generation in this paradigm?
-% This reframes the role of code in LLM-driven software.
-% The dominant approach to generate
-% code employs large language models (LLMs). The developer inputs NL
-% specifications and the LLMs generate code artifacts. This approach has achieved remarkable
-% success \citep{chen2021evaluating,li2022competition,ziegler2022productivity,yang2024swe,kessel2024morescent}.
-% Yet, the program itself remains a code artifact: every modification to the program's
-% logic requires regenerating that artifact, validating it, and redeploying it ---
-% the progrm is restarted and state is lost. We move this boundary.
-% In \paradigmName, the program is its NL definition; code, when present,
-% lives inside an LLM-object --- as a tool it invokes. The program's source artifact
-% is NL, the LLM is its interpreter.
-
-LLM-objects are superficially similar to assistant-agents like OpenClaw~\cite{openclaw},
-which are also collections of live objects defined in NL, responding to NL messages,
-and able to send messages to each other. However, they were designed for short, local
-operations involving few tools and few inter-agent interactions, not for serving
-as building blocks of a software with control flow and business logic.
-%As a consequence, when used as software systems, they often failed to execute long chains of inter-object interactions, resulting in skipped calls and halted workflows.
-
-In order to empirically assess the efficacy of \paradigmNameShort{}, we focus on {\em workflows}
---- automation processes defined by individuals for diverse purposes. Consider
-for example the following workflow, that aims to automate the process of handling
-support tickets. %(Figure~\ref{fig:live-modification}).
-The administrator can define a few LLM-objects in NL --- a Customer Support Handler,
-a Support Team, a Billing Team, and a VIP Team --- instantiate them, and lets the
-system run (Figure~\ref{fig:live-modification}). Requests then arrive
-continuously; each becomes a ticket that asks to be routed. While the system
-runs, the administrator can query it (\textit{``Billing Team, how many open tickets
-do you handle?''}) and modify it by sending behavior modification requests (\textit{``VIP
-tickets should be handled by the VIP Team''}). The change applies immediately
-and retroactively while requests keep arriving. The system evolves and adapts to
-new instructions while maintaining its state; it never stops, and no ad-hoc migration
-is needed. Another example is brought in Section~\ref{sec:usage}.
-
-%=======
-
-% %% long running systems are becoming more common
-% AI agents are increasingly deployed on complex, long-running workflows that should
-% run over hours or even days rather than in a single interaction \citep{wang2025odysseybench, li2026agencybench, anthropic2025harness, Yu2026InfiAgentAI}.
-% The effective duration of tasks that frontier agents can complete has grown exponentially
-% in recent years \citep{kwa2026metr}. This exposes a structural limitation: An
-% agent operating over an extended horizon must therefore coordinate work across
-% multiple agents \citep{tran2025multi,Jaye2026CORPGENSC}, persist state across
-% sessions \citep{du2026memory}, and must accept changes at runtime --- logic
-% updated, new rules added, old ones removed --- without restart or loss of state
-% \citep{gao2025survey,Gao2025AgentScope1AA}.
-
-%% scope of the propose paradigm---for certain types of systems
-% Our paradigm targets a specific class of systems: automation workflows,
-% coordination logic, and evolving business rules---systems where requirements emerge
-% through use, where the user is often the operator, and where the overhead of traditional
-% development is not justified. We show this paradigm offers advantages for a
-% substantial category of software where code generation introduces unnecessary
-% friction. We do not claim this paradigm is universally superior. For systems
-% with stable requirements, performance constraints, or where the user is not the
-% operator, code generation may be preferable.
-
-%% validation and evaluation
-We release \benchmarkName{}, %(Sec.~\ref{sec:benchmark}),
-a benchmark of 498 automation workflows grounded in real-world scenarios from
-\href{https://zapier.com}{Zapier}, an automation platform. We use it to measure
-how well \paradigmNameShort{} executes workflows and incorporates runtime modifications,
-comparing against OpenClaw single- and multi-agent configurations. Our results
-show that \paradigmNameShort{} outperforms both, widens its lead as workflow
-complexity grows, and runs faster than a single agent despite distributing work across
-multiple objects. %(Sec.~\ref{sec:results}).
-%We invite the community to benchmark other approaches.
-
-%  --- and
-% compare against OpenClaw, a system of live agents that preserves state across agent
-% inferences. Traditional software metrics --- lines of code, test coverage,
-% cyclomatic complexity --- lose relevance when code is no longer the program
-% artifact. We propose metrics suited to live execution: correctness of input
-% interpretation, overhead of logic modifications, and resilience of system across
-% changes.
-%
-%% contributions
-% This paper makes four contributions. First, we propose \emph{\paradigmName}, a paradigm
-% in which NL serves as the executable medium rather than a source for
-% code generation. The paradigm is realized through \emph{LLM-objects}: live, stateful,
-% peer-communicating entities whose definitions are authored in NL
-% and modified at runtime without restart or state loss. Second, we present a
-% reference implementation in which LLM-objects are agents with a harness and tool-use
-% capabilities, fully defined in NL and modifiable through administrative
-% messages at runtime. Third, we construct \benchmarkName, a benchmark of 498 test
-% cases derived from 83 Zapier production workflows spanning sales, support,
-% operations, data synchronization, and notifications; each case evaluates a different
-% type of live modification, scored by metrics tailored to this setting. Fourth,
-% we evaluate \paradigmNameShort{} against an live-system-agent baseline (OpenClaw)
-% on \benchmarkName, finding that \paradigmNameShort{} executes longer inter-object
-% interaction chains, recovers from modifications without restart, and maintains consistent
-% state where the baseline drops calls and halts mid-workflow.
+Our contributions are threefold: (1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, with state carrying the semantics of program variables; (2) a runtime realizing the paradigm---asynchronous message bus, per-object state, NL-defined and NL-modified objects---released as software; and (3) \benchmarkName{}, a session-partitioned workflow benchmark whose decisive events isolate the availability of state, with a construction methodology that certifies every sample solvable.

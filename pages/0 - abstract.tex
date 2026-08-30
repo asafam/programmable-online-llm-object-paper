@@ -1,72 +1,11 @@
 \begin{abstract}
-    The dominant paradigm for building software with LLMs is agent-assisted code
-    generation. In this work we ask not whether LLMs can produce software, but whether
-    they can \emph{be} it. We propose to replace traditional software objects with
-    LLM-powered counterparts. The computation model behind object-oriented
-    programming is based on the metaphor of entities with internal private state
-    that communicate by sending messages to each other. With LLMs, this metaphor
-    can be realized directly, having the objects communicate in natural language.
-    As in Smalltalk, messages sent to objects can also communicate behavior changes.
-    Thus, object behavior can also be defined via natural language, and objects
-    can respond in natural language to queries about their behavior.
-    %In contrast to the current paradigm of communicating with agents in natural language in order to create and modify an external software system,
-    The act of programming now becomes communicating with objects in natural language
-    to query, define, and modify their behavior. The result is a flexible living
-    system that can be modified while it is running and being programmed without
-    any consideration of syntax. The system we propose is also asynchronous and concurrent,
-    borrowing ideas from the actor model. We provide a concrete realization of this
-    approach, including the technical details of asynchronous execution and
-    release software implementing this paradigm. We empirically demonstrate the efficacy
-    of this proposal in the realm of {\em workflows}, i.e., automation processes
-    defined by individuals for diverse real-time purposes. We deliver a benchmark
-    of 498 automation scenarios and show that our \paradigmNameShort{} paradigm
-    empirically outperforms the OpenClaw baselines on both workflow completion
-    and live modifications.\footnote{We will release our code and data upon
-    acceptance.}
-
-    %% Traditional paradigm
-    % The dominant paradigm for building software with LLMs is agent-assisted code   generation. We ask not whether LLMs can produce software, but whether they can   \emph{be} it.
-    %% The new paradigm + architecture
-    %    We propose \emph{\paradigmName} (\paradigmNameShort{}): a programming paradigm that brings object-oriented programming (OOP) to the LLM era. Software   is a set of persistent \emph{LLM-objects} that encapsulate domain logic, maintain state, and communicate through natural language (NL) messages. Each LLM-object    is backed by an agentic LLM runtime---LLMs are not the code generators, but   the runtime itself, operating directly on NL definitions. Under this  paradigm, programming means creating and modifying LLM-objects in NL, at   runtime, without stopping the program or losing state.
-    %% Scope   \paradigmNameShort{} targets systems that change constantly and are owned by   the people who run them, not engineering teams---workflow automation, assistant  orchestration, and evolving business rules.
-    %% Contributions  Our contributions are threefold: (1) a programming paradigm for building   live LLM-based systems with persistent LLM-objects; (2) \paradigmNameShort{},a harness implementing this paradigm that empirically outperforms the OpenClaw  baselines on both workflow completion and live modifications; and (3)   \benchmarkName, a paradigm-agnostic benchmark of 498 automation workflows with   modification scenarios to evaluate LLM-based systems. We invite the   community to extend and build on it.}
+The dominant paradigm for building software with LLMs is agent-assisted code generation. We ask not whether LLMs can produce software, but whether they can \emph{be} it. 
+We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running. 
+% state
+The paradigm's core proposition is a new memory dicipline: the state of an LLM-object has the semantics of program variables, not a record of what happenedthat an agent accumulated. Each message handling writes the new value, past values are not retained, conversation history is not preserved, and every handling depends only on the object's definition, its state, and the incoming message.
+With the rise of long-horizon, multi-agent workflows, this memory discipline is crucial: it makes handling a message pure and repeatable, and prevents the accumulation of irrelevant noise from prior events that can shift the model's output distribution.
+% benchmark
+We build \benchmarkName{}: long-running workflows whose events arrive as new inputs---with no history of earlier events---and whose correct handling depends on values built up over many earlier events, with every sample certified solvable.
+% results
+On \benchmarkName{}, every sample certified solvable by construction, \paradigmNameShort{} passes XX\% of state-dependent decisions, against YY\% for agent frameworks that carry the transcript (LangGraph, OpenClaw). Code, benchmark, and generator are released.
 \end{abstract}
-
-% \begin{abstract}
-%     %% Traditional paradigm
-%     The dominant paradigm for building software with LLMs is agent-assisted code
-%     generation. We ask not whether LLMs can produce software, but whether they can
-%     \emph{be} it.
-%     %The LLM agent interprets the user
-%     %instructions and produces a software artifact---code---which can be run.
-%     %% The new paradigm
-%     We propose an alternative approach for building multi-agents systems in which
-%     the software itself consists of \emph{Live LLM-objects} that interact with
-%     one another to achieve the desired behavior, and programming involves sending
-%     natural-language instructions to the different objects to modify their behavior.
-%     The system administrator can create new LLM-objects and modify existing ones
-%     without stopping or restarting the program.
-%     %% Architecture
-%     Much like a class object in Object-Oriented Programming, each LLM-object
-%     encapsulates its logic -- a clear domain of responsibility, maintains a
-%     state, and communicates in NL with other objects through messages. Its
-%     underlying engine is an agentic LLM harness.
-%     %% Scope
-%     We argue that this paradigm is especially useful for systems that are susceptible
-%     to constant changes, operated by individuals who also own the logic, yet are
-%     too generic to justify dedicated engineering teams. Target applications
-%     include workflow automation, assistant orchestration, coordination policies,
-%     and evolving business rules.
-%     %% experiments and results
-%     We demonstrate that as the workflow complexity grows our approach
-%     outperforms similar live single- and multi-agent system implementations,
-%     like OpenClaw.
-%     %% contributions
-%     Our contributions are threefold: (1) we introduce Live NL Programming with
-%     persistent LLM-objects as a paradigm for building LLM-based systems; (2) we present
-%     \paradigmNameShort{}, a harness that implements this paradigm and shows empirically
-%     that it preserves state and correctness under live program modification better
-%     than existing approaches; and (3) we release a benchmark of 498 automation
-%     workflows with modification scenarios for evaluating LLM-based systems.\footnote{We
-%     release out code and data at \url{https://github.com/XXXX}.}
-% \end{abstract}
