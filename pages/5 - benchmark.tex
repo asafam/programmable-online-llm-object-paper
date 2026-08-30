@@ -1,95 +1,54 @@
 \section{Benchmark}
 \label{sec:benchmark}
-% \rt{better framing of aim to this benchmark and why choose workflows as its basic "primitive" of evaluation and measurement}
-Workflows align naturally with \paradigmNameShort\ as they are defined in NL, span
-multiple domains, owned by non-developers, and  are susceptible to changes
-at runtime. This makes them a compelling testbed.
+Workflows align naturally with \paradigmNameShort: they are defined in NL, span multiple domains, are owned by non-developers, and are changed at runtime. But they also stress a capability that short interactions never touch: \emph{memory}. A workflow runs for weeks to months, and what it should do with an incoming event often depends on everything that came before---how many requests this customer has made, whether the team crossed its monthly quota, whether a rule was changed along the way. This makes workflows a compelling testbed for long-lived, stateful behavior.
 
 \subsection{\benchmarkName}
 
-We release \textsc{\benchmarkName}, a workflow benchmark that is paradigm-agnostic:
-Any system that executes and modifies NL workflows at runtime can be evaluated.
+We release \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows: correct behavior at each event depends on state accumulated over the whole stream, which spans weeks to months of simulated time.
 
 \paragraph{What is a workflow?}
-Workflows are how automation systems are specified in practice---tools like
-Zapier, n8n, and Make let non-developers describe how a system should respond to
-events. A workflow describes a process: when a new support ticket is created, classify
-it by content, route it to the appropriate team member (Alice for billing, Sarah
-for technical issues), and notify the team lead. As requirements evolve,
-workflows are modified while running: new steps may be added, existing steps
-changed or removed, and the conditions under which actions are taken updated (\textit{``Skip
-Sarah, she is on vacation until Friday''}). Both the workflow and its modifications
-are specified in natural language.
+Workflows are how automation is specified in practice---tools like Zapier, n8n, and Make let non-developers describe how a system should respond to events. A workflow describes a process with thresholds that accumulate over time: for example, \emph{``from a customer's 3rd request within the last 3 days, set its priority to high. From a team's 6th accepted request in a calendar month---message the team manager.''} Correct behavior therefore requires counting or arithmetic: the right response to an event depends on the history of events before it, not on the event alone. Mid-stream, an administrator modifies one rule in natural language (\emph{``lower the team limit to 4''}), and the system must apply the change from that point on.
 
 \paragraph{Input.}
-Each example is a tuple
-$\langle \textit{workflow}, \textit{events}, \textit{tools }\rangle$: the \emph{workflow}
-description in NL, \emph{events} with explicit ordering, and the \emph{tools}
-the system may call to interact with the environment. Events are of two kinds:
-external events that trigger workflow execution (e.g., an incoming email, a
-support ticket) and modification events that change the workflow (e.g., \textit{``enterprise
-customers get priority routing''}). See Appendix~\ref{app:benchmark} for a detailed
-example.
+Each example is a tuple $\langle \textit{workflow}, \textit{events}, \textit{tools}\rangle$: the \emph{workflow} description in NL, a stream of \emph{events} with absolute timestamps, and the \emph{tools} the system may call to act on the environment. Events are of two kinds: external events that trigger the workflow (an incoming request, a submitted form) and a single modification event that changes one of its rules. An example spans days to weeks of scenario time and contains 60--72 events. See Appendix~\ref{app:benchmark} for a full example.
 
 \paragraph{Expected behavior.}
-Each example is paired with a ground-truth expected behavior: the state changes and
-tool calls a system executing the workflow should produce at each event. Systems
-are evaluated against this ground truth (Section~\ref{sec:evaluation}).
+Each event is paired with ground truth: the tool calls a system executing the workflow should produce at that point, given the full history. Systems are scored against this ground truth event by event (Section~\ref{sec:evaluation}).
+
+\subsection{What makes an example test memory}
+\label{sec:design}
+
+A long event stream is not, by itself, a memory test: if each event can be answered from the event alone, or if the answer sequence follows a guessable pattern, nothing needs to be accumulated. We, therefore, design each example to require memory for reaching the correct answer: the correct answer to a decisive event depends on counts accumulated around several devices. A sample is admitted to the benchmark only if it proven to require all of them.
+
+\paragraph{Two interleaved counts.}
+Every workflow tracks two counts at once: over different subjects, different clocks, or both---e.g., a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the events stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
+
+\paragraph{Long-range dependence.}
+Decisive events depend on evidence from many events earlier in the stream. These are verified per event by counterfactual replays: we remove the earlier evidence, and expect the correct answers to change.
+
+\paragraph{Decoys.}
+The stream includes events that superficially match a rule but must not be counted---requests that are rejected, or that are inelligible accroding to a stated condtion (e.g, ignore sales below \$200). A system that counts arrivals instead of accepted work reaches the thresholds incorrectly.
+
+\paragraph{Reference agents.}
+To certify that these factors contribute to the difficulty of the benchmark and to bound what surface statistics alone can achieve, every example is scored against a board of deliberately defective agents before it ships. 
+Agents that remember too \emph{little}: an agent that forgets everything between events, one that sees a single count or a single window. 
+Agents that remember \emph{wrongly}: an agent that never ages out a rolling window or resets a calendar count, one that counts rejected requests. 
+Agents that mishandle the \emph{modification}: ignoring it, applying it retroactively, or applying it beyond its named scope. 
+Finally, degenerate agents---never escalate, always escalate, repeat the most common answer. 
+An example is admitted only if every one of these agents fails it. The same agents serve as reference floors when reporting results (Section~\ref{sec:evaluation}).
 
 \subsection{Curation}
 \label{sec:curation}
 
-We sourced 83 workflows from public Zapier templates, varying in size, from one-step
-automations to multi-step processes with conditional logic and chained events.
-Each was extended into 6 examples with modifications, yielding 498 examples ($83
-\times 6$).
-
-\paragraph{Construction pipeline.}
-Each example is built through a five-stage pipeline: grounding the workflow with
-concrete names for entities such as teams, systems, and people; generating
-modifications; generating events and validating the result. Four stages are LLM-driven,
-each followed by a manual sampling pass in which the authors inspect a fraction of
-outputs and either patch them or return the example for regeneration. See
-Appendix~\ref{app:curation} for the full pipeline.
-
-\paragraph{Modifications.}
-Each workflow was extended with six modifications, one from each category: \emph{Temporal}
-(activate/expire on time conditions), \emph{Contextual} (adjust behavior based on
-entity attributes), \emph{Exception} (override for specific cases), \emph{Correction}
-(fix workflow logic), \emph{Expansion} (add new behavior), and \emph{Removal} (retire
-an existing behavior).
-
-\paragraph{AI assistance and review.}
-The pipeline used \texttt{GPT-5.4}. After each stage, the authors iteratively
-reviewed samples with an LLM-judge validator and manual annotation, regenerating
-or patching examples. See Appendix~\ref{app:curation:ablation} for quality
-measurements.
+The benchmark contains 100 hand-authored workflows, all grounded in public Zapier templates, which supply each workflow's domain, systems, and vocabulary. From each workflow we build one example of 65.6 events on average (6,600 events in total, 6,000 of them graded). 
+Construction is programmatic: given a reviewed workflow specification, event layout and all expected answers are computed deterministically by a rule engine, and event text is rendered into natural language prose under validators that preserve every fact the answers depend on.
+Every generated workflow specification was reviewed and approved by the authors before any example was built from it. See Appendix~\ref{app:curation} for details.
 
 \subsection{Evaluation}
 \label{sec:evaluation}
 
-Each example introduces a modification event that changes the workflow while the
-system is running. We look at three kinds of triggering events: a baseline event
-that test the system under the original workflow (to establish a baseline), an
-event after the modification that tests its effect, and events unrelated to the modification
-that test unmodified behavior is preserved.
-
-\paragraph{Timing.}
-The system first receives the workflow and the tools. Events are then injected into
-the order the example specifies, independent of the system's state: each event is
-followed by a fixed wait before the next arrives.
+The system first receives the workflow and the tools. Events are then injected in the order the example specifies, with sessions delimited as described above. The system waits a fixed time for each event to be handled. After the last event, the system is reset to a clean state before the first event of the next example.
 
 \paragraph{Criteria.}
-After each event, the observed state changes and tool calls are compared against
-the expected behavior for a binary pass/fail verdict. We use an LLM judge, but other
-methodologies are possible.
-
-% \paragraph{State probing.}
-% Behavioral evaluation tests whether the system acted correctly; it does not test
-% whether the system holds a correct internal model of the world it acted on.
-% After the final event, we therefore probe the system with direct questions about
-% entity values---``what is the current status of ticket TIK-0X3?''---drawn from a
-% separate dataset built by the same procedure. The seeded data fixes the correct answer;
-% the LLM-judge only checks whether the system's answer matches it. We exclude probes
-% for which the system shows no observable indication of having received the relevant
-% events (no corresponding state update).
+After each event, the tool calls the system produced are compared against the expected behavior for a binary pass/fail verdict. The judge---an LLM, though other implementations are possible---sees only the actions taken for the event under judgment, not the system's replies or internal state, so credit is given for doing the right thing rather than for describing it. 
+We report overall pass rates and, separately, pass rates on the decisive events, alongside the reference-agent floors of Section~\ref{sec:design} 

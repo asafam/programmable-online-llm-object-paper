@@ -5,7 +5,7 @@ We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persiste
 The paradigm's core proposition is a new memory dicipline: the state of an LLM-object has the semantics of program variables, not a record of what happenedthat an agent accumulated. Each message handling writes the new value, past values are not retained, conversation history is not preserved, and every handling depends only on the object's definition, its state, and the incoming message.
 With the rise of long-horizon, multi-agent workflows, this memory discipline is crucial: it makes handling a message pure and repeatable, and prevents the accumulation of irrelevant noise from prior events that can shift the model's output distribution.
 % benchmark
-We build \benchmarkName{}: long-running workflows whose events arrive as new inputs---with no history of earlier events---and whose correct handling depends on values built up over many earlier events, with every sample certified solvable.
+We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on counts accumulated across the whole stream and on a mid-stream modification change to the rules. Every sample has a single correct outcome, and no system without memory can reach it.
 % results
-On \benchmarkName{}, every sample certified solvable by construction, \paradigmNameShort{} passes XX\% of state-dependent decisions, against YY\% for agent frameworks that carry the transcript (LangGraph, OpenClaw). Code, benchmark, and generator are released.
+On \benchmarkName{}, \paradigmNameShort{} passes XX\% of state-dependent  decisions, against  YY\% for agent frameworks that carry the transcript  (LangGraph, Letta, CrewAI, and OpenClaw). Code, benchmark, and generator are released.
 \end{abstract}
