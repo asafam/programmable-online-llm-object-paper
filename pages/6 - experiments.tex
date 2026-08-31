@@ -41,13 +41,13 @@ After each event, an LLM judge compares what the system did against the example'
 Each verdict is the majority vote of a panel of three judges~\citep{verga2024poll} drawn from three model families---\texttt{GPT-5.4}, \texttt{Claude Sonnet 4.6}, and \texttt{Gemini 3.1 Pro}---so no single model family's biases decide the outcome, in particular the documented preference of LLM judges for their own family's generations~\citep{panickssery2024selfpreference}.
 
 \paragraph{Pass rate.}
-The fraction of events judged passing, averaged over runs. We report pass rate separately for pre-modification events (\textbf{Base}), post-modification events (\textbf{On-Mod}), and post-modification regression events (\textbf{Off-Mod}). We additionally report \textbf{Gated} events: events whose correct handling depends on state accumulated over earlier events---act only after the third strike, rotate assignees across requests, stop once a weekly cap is reached. A gated event cannot be answered from the event alone; the system must have retained the effect of prior events and read it at decision time, so this slice isolates memory under sequences from single-event execution.
+The fraction of events judged passing, averaged over runs. We report pass rate separately for pre-modification events (\textbf{Base}), post-modification events , and post-modification regression events. We additionally report \emph{Decisive} events: events whose correct handling depends on state accumulated over earlier events---act only after the third strike, rotate assignees across requests, stop once a weekly cap is reached. A gated event cannot be answered from the event alone; the system must have retained the effect of prior events and read it at decision time, so this slice isolates memory under sequences from single-event execution.
 
 \paragraph{pass$^k$.}
 LLM inference is non-deterministic: a system may handle an event correctly in one run and fail it in the next. Following \citet{yao2024taubench}, we run each example $k$ times ($k=3$) and report pass$^k$, the fraction of events that pass in \emph{all} $k$ runs. The gap between the mean pass rate (pass$^1$) and pass$^k$ measures reliability: it separates a system that is dependably correct from one that is correct on average but varies from run to run.
 
 \paragraph{Cost.}
-We report the mean wall-clock time to process an event, the total input/output tokens, and the resulting dollar cost per example at the provider's published prices. Judge calls are excluded from cost---they are part of the evaluation, not of the systems being measured.
+We report the mean wall-clock time to process an event, the total input/output tokens, and the resulting dollar cost per example and the cost per success at the provider's published prices. Judge calls are excluded from cost---they are part of the evaluation, not of the systems being measured.
 
 \paragraph{Workflow complexity.}
 To analyze how the systems scale, we measure the number of distinct domains each workflow example touches (e.g., email, ticketing, team routing).
