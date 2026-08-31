@@ -48,12 +48,6 @@ The fold is how an event becomes memory. When an event's processing ends, its re
 \subparagraph{Returning a result.}
 The reply to a message is not a plan step but a special result of the event processing by the LLM-object. When a reply is expected, the harness collects the reply from the executor and returns it as a message back to the sender.
 
-\paragraph{Division of Labor.}
-\label{sec:paradigm:division}
-
-The model reads the rules, updates the state, and decides what to do. The harness does the rest: it delivers messages in order, checks them against declared peers, saves the state each handling produces, and gives the next handling exactly three things---the definition, the saved state, and the incoming message.
-Because the state--memory is a snapshot of a complete value, the harness can save a copy, hand it back after a restart, or replay messages against it---the classical state patterns of object-oriented design, such as Memento and Command~\citep{gamma1994design}, available here without extra machinery---shifting burden to the deterministic harness. None of this works for memory kept as notes: an old note cannot be restored or replayed, only re-read.
-
 \paragraph{Emitters and external events.}
 LLM-objects only receive NL messages, but external events---an incoming email, a
 new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this

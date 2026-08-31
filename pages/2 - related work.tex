@@ -4,13 +4,19 @@
 \subsection{Agent Memory}
 \label{sec:related-work:memory}
 
-Work on agent memory falls into three families.
-The first keeps \emph{records}: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion,park2023generative}, stored records searched at decision time~\citep{zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}. These remember notes about what happened: the notes pile up until pruned, and at every decision the model must reconstruct the current situation from them again. 
-The second family \emph{folds while reading}: a long input is compressed into a fixed-size memory, rewritten chunk by chunk~\citep{yu2025memagent,li2026multihead}, sometimes with no access to the raw history at all~\citep{li2026supersede}. 
-The third family \emph{tracks state while acting}: an explicit description of the agent's situation---goal, inventory, location, or beliefs about the environment---kept alongside or instead of the history~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}.
+\subsection{Agent Memory}
+\label{sec:related-work:memory}
 
-All three keep memory of the same generic shape---notes, a summary, a belief list---orthogonal to the task. In \paradigmNameShort{}, memory takes the shape and data structures of the program. A budget is not a note---it is a running total number. A rotation is an ordered list and held requests are a queue. Prefering primitive data structures in the state over prose also contributes to the purity and repeatability of each handling: two semantically equivalent prose in the inputs are treated as different inputs.
-State-memory does not observe its domain, it is the record of it. The state is a snapshot, not a summary: current values are folded into the state, not described. Each object owns its variables, encapsulated from every other's. And because the state is values rather than prose, the harness can save it, restore it, and replay against it (Section~\ref{sec:paradigm:division}), and it can be checked mechanically---which is what lets every benchmark sample be deterministically verified (Section~\ref{sec:benchmark}). The three families are also scoped to an episode: the fold ends with its document, the tracked state with its task. \paradigmNameShort{}'s state has no episode---it lives for the duration of the program, across sessions and restarts, which is where our benchmark places its decisive events.
+Work on agent memory falls into three families. 
+The first keeps \emph{records} about what happened: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion,park2023generative}, stored records searched at decision time~\citep{zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}.
+The second family \emph{compresses the trajectory} as the agent works: chunk by chunk~\citep{yu2025memagent,li2026multihead}, or by collapsing spans of past steps into summaries~\citep{ye2025agentfold}.
+The third family \emph{tracks state while acting}: an explicit description of the agent's situation---goal, inventory, location, or beliefs about the environment---kept alongside or instead of the history~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}, in some cases externalized to files and recombined with a window of recent actions~\citep{yu2026infiagent}.
+
+The families divide on two questions: whether the memory outlives a run, and what it holds. The first family's records do outlive a run---blocks and files
+persist across sessions---but what they hold is notes, and the current situation must be reconstructed from them at every decision. The second and
+third families hold something closer to state, bounded and rewritten as the agent proceeds, but that state belongs to one run: it is created when a task
+begins and discarded when the answer is given. 
+\paradigmNameShort{}'s state is both. It is persistent, surviving across workflow events, and it holds the situation itself rather than notes about it: values, not prose---a budget is a running total, a rotation is an ordered list, held requests are a queue---so the current situation is already there, and nothing is re-derived at read time.
 
 \subsection{Natural Language and Code}
 
@@ -40,6 +46,13 @@ LLM-objects follow the actor model~\citep{hewitt1973actor}: each object owns its
 
 \subsection{Long-Running Systems and Memory Benchmarks}
 
-AI agents are increasingly deployed on workflows spanning hours or days~\citep{wang2025odysseybench,li2026agencybench,anthropic2025harness,Yu2026InfiAgentAI,kwa2026metr}, where they must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC}, persist state~\citep{du2026memory}, and survive restarts without losing what they know~\citep{gao2025survey,Gao2025AgentScope1AA}. Existing benchmarks measure this setting from two directions. Workflow benchmarks such as OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} score task completion over long horizons, but the history a decision depends on remains visible in context at decision time: a system can pass by re-reading its transcript, and no maintained state is ever required. Memory benchmarks~\citep{du2026memory,clawforge} remove the transcript but largely test retrieval---whether a stored fact can be recalled---rather than whether state was correctly \emph{updated}: superseded by later events, accumulated across interleaved streams, or reset at a period boundary.
+AI agents are increasingly deployed on workflows spanning hours or days~\citep{wang2025odysseybench,li2026agencybench,anthropic2025harness,kwa2026metr}, where they must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC}, persist state~\citep{du2026memory}, and survive restarts without losing what they remember~\citep{gao2025survey,Gao2025AgentScope1AA}. Existing benchmarks measure this setting from two directions. 
+\emph{Workflow} benchmarks such as OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} score task completion over long horizons, but they do not necessitate memory---the decisive events can be handled correctly from the event data alone.
+\emph{Memory} benchmarks have moved from recall toward update and action: 
+LoCoMo~\citep{maharana2024locomo} and LongMemEval~\citep{wu2025longmemeval} assess whether an agent can recall information from a long history.
+Memora~\citep{uddin2026recall} moves to memory consolidation and mutation of what was stored, and penalizes reliance on invalidated memory.
+And MemoryArena~\citep{he2026memoryarena} evaluates task execution under constraints stated earlier.
+In all of these, what must be remembered is one user's own past conversation.
 
-\textsc{\benchmarkName} isolates this axis: whether the information a decision needs is available at the moment of decision. Events arrive as independent invocations---no history spans them---and each sample interleaves concurrent workflow instances under a shared constraint. Its decisive events are constructed so that the correct action (i) changes under a different history, (ii) is not derivable from the event and the seeded reference data alone, and (iii) is not contained in any single instance's events. Counters reset on schedule and entities are superseded mid-stream, so a system must fold updates down as well as up. A rule-following program replays every sample and scores 100\%, so each has a single correct outcome; the same model given perfect state bounds what memory alone can explain. Scoring is by conjunction over decisive events, so a system's pass rate measures its memory discipline rather than its average performance on routine steps.
+In \textsc{\benchmarkName}, events arrive independently with no history provided. A decisive event is not answered by recalling one earlier event but by combining many---counting them, windowing them, comparing the result to a limit---so the decision is arithmetic over accumulated state. 
+\textsc{\benchmarkName{}} makes this aggregation hard: distractors to exclude, count-windows that reset different counts, and totals that build across multiple events (Section~\ref{sec:benchmark}).
