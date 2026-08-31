@@ -17,7 +17,7 @@ In all four, the past survives as records of what happened---a transcript replay
 The frameworks also differ in whether a modification can become part of an  agent's standing definition. OpenClaw is built for live administration---an agent's instructions can be changed while it runs---and is our primary baseline for this setting. 
 A Letta agent can fold an instruction into the memory blocks it carries forward.  In LangGraph the modification survives only as one more turn in the replayed history, and CrewAI has no mechanism for changing an agent while it runs.
 We deliver modifications to every system as ordinary messages through its native input and measure whether the system incorporates them correctly and whether it preserves prior behavior.
-\footnote{To confirm this delivery choice does not cap CrewAI's scores, Appendix~\ref{app:experiment} reports an upper bound in which the harness instead splices each modification into the agents' instructions and rebuilds them, preserving transcript and memory---a retention guarantee no other system gets.}
+% \footnote{To confirm this delivery choice does not cap CrewAI's scores, Appendix~\ref{app:experiment} reports an upper bound in which the harness instead splices each modification into the agents' instructions and rebuilds them, preserving transcript and memory---a retention guarantee no other system gets.}
 
 % experiments setup
 \paragraph{Instantiation.}
