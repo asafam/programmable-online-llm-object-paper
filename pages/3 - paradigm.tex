@@ -25,7 +25,29 @@ Nothing enters an invocation except the definition, state, and message. Tool res
 The two constraints make invocations \emph{pure}: the output depends on nothing but definition, state, and message, so an object in the same state receiving the same message faces the same problem instance every time. 
 In contrast, an agent that carries its transcript in its memory has no such property---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution. The fold reverses this dynamic: noise in how an event was processed is discarded with the trace, and state, unlike a transcript, can re-converge---different paths that reach the same state, from which future output is identically distributed. Purity confines the stochasticity of a model to a single invocation instead of letting it accumulate over the program's lifetime.
 
-\paragraph{Processing an event.}
+\begin{algorithm}[t]
+\caption{Handling one event in an LLM-object}
+\label{alg:handling}
+\begin{algorithmic}[1]
+\Require definition $D$, state $\Sigma$, message $m$
+\State $P \gets \textsc{Plan}(D, \textit{kind}(m))$ \Comment{cached; recompiled when $D$ changes}
+\State $\sigma \gets \Sigma$ \Comment{working copy}
+\While{some step of $P$ is not terminal}
+  \ForAll{ready $s \in P$}
+    \If{$s$ is a branch or loop}
+      \State resolve its condition; skip the untaken steps
+    \Else
+      \State $(\textit{actions}, \Delta\sigma) \gets \textsc{Execute}(D, \sigma, m, s)$
+      \State emit \textit{actions}; $\ \sigma \gets \sigma + \Delta\sigma$; $\ s \gets \textit{pending}$
+    \EndIf
+  \EndFor
+  \State \textbf{await} a result; bind it; mark its step \textit{done} or \textit{failed}
+\EndWhile
+\State re-execute any step the executor left unacted \Comment{verify}
+\State $\Sigma \gets \sigma$ \Comment{fold: values rewritten, nothing appended}
+\end{algorithmic}
+\end{algorithm}
+
 When an LLM-object receives a message, the harness carries it over 4 different stages:
 compile, execute, verify, and fold.
 
@@ -67,17 +89,17 @@ We define a formal NL message-delivery protocol. Each message is a tuple $\langl
 % actor model and being non blocking
 Communication follows the Actor model~\citep{hewitt1973actor}: an object that sends an Ask does not block waiting for the Response, and the runtime correlates each Respond with its originating Ask when it arrives. Tool invocations are modeled the same way---an Ask to the tool, returned as a Response. Synchronous tool APIs are wrapped to fit this model.
 
-\subsection{A Natural Language Program}
-An \emph{NL program} is a collection of persistent LLM-objects, their state, and
-their interactions. The program has no static code artifact: its logic is the
-LLM-objects' NL definitions, which evolve as objects are modified during
-execution. There is no central orchestrator---the program's structure emerges from
-each object's role and peer declarations, which together dictate how processing
-flows across the program.
+% \subsection{A Natural Language Program}
+% An \emph{NL program} is a collection of persistent LLM-objects, their state, and
+% their interactions. The program has no static code artifact: its logic is the
+% LLM-objects' NL definitions, which evolve as objects are modified during
+% execution. There is no central orchestrator---the program's structure emerges from
+% each object's role and peer declarations, which together dictate how processing
+% flows across the program.
 
-\subsection{Runtime}
-The runtime is an interactive system --- the medium --- to define LLM-objects, and
-interact with them through NL administrative messages. Its design draws on
-Smalltalk~\citep{goldberg1983smalltalk80}: a uniform computational medium, a live-persistent
-system image, and message passing as the sole mechanism of computation---here, with
-NL as the message medium.
+% \subsection{Runtime}
+% The runtime is an interactive system --- the medium --- to define LLM-objects, and
+% interact with them through NL administrative messages. Its design draws on
+% Smalltalk~\citep{goldberg1983smalltalk80}: a uniform computational medium, a live-persistent
+% system image, and message passing as the sole mechanism of computation---here, with
+% NL as the message medium.
