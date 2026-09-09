@@ -46,6 +46,7 @@ An incorrect state update can still affect later handlings; discarding the trace
 \begin{algorithm}[t]
 \caption{Handling an operational message in an LLM-object}
 \label{alg:handling}
+\small
 \begin{algorithmic}[1]
 \Require definition $D$, persistent state $\Sigma$, message $m$
 \State $P \gets \textsc{FreshPlan}(D, \mathit{kind}(m))$
