@@ -2,70 +2,113 @@
 \label{sec:paradigm}
 
 %
-Our proposed paradigm is built around three main pillars. 
-First, LLM-based elements that \emph{form} the program (rather than generate the program). 
-Second, these elements are defined and communicate solely in natural language. 
-Third, a liveprogram amenable to updates runs continuously without losing state or resetting. This section describes the core components that realize these pillars.
+Our proposed paradigm is built around three main pillars.
+First, LLM-based elements that \emph{form} the program (rather than generate the program).
+Second, these elements are defined and communicate solely in natural language.
+Third, a live program amenable to updates runs continuously without losing state or resetting. This section describes the core components that realize these pillars.
 
 \subsection{LLM-Objects}
 
 % base definition of llm-object
-An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed). 
+An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed).
 An object's definition specifies the object's name, its role, the peers it communicates with through NL messages, tools it can use, and the behavior that governs how it processes messages---all expressed in NL. The object's definition can be modified at runtime, and the object continues from its current state.
 
-Unlike traditional agents, an LLM-object reads only three things on each invocation: its definition, state, and the incoming message. The definition is a fixed, while the state and message are what vary. Two constraints govern what may enter.
+An LLM-object reads only three things on each invocation: its definition, state, and the incoming message.
+For a fixed model and inference configuration $\theta$, we write this as
+\begin{equation}
+\label{eq:three-input-contract}
+    (o_t, \sigma_{t+1}) \sim \mathsf{Agent}_{\theta}(D_t, \sigma_t, m_t).
+\end{equation}
+Here, $D_t$ is the object's current definition, $\sigma_t$ its state, and $m_t$ the incoming message, including its sender and intent.
+The output $o_t$ consists of outgoing messages, tool requests, and any reply; $\sigma_{t+1}$ is the updated state.
+An administrative message can also produce an updated definition.
+The sampling notation allows different outputs from the same inputs: the contract fixes the conditional output distribution, not a deterministic answer.
+No earlier transcript or other object's private state is an additional input.
+The definition remains fixed between administrative updates; a change to it invalidates cached plans.
+Two constraints govern what may enter.
 
 \subparagraph{Temporal.}
-An LLM-object has no episodic or other trace-like memory. It holds no record of what it processed before. Each invocation is folded into its state, and the prior state is overwritten. An object stores the current value directly, so there is nothing to re-derive.
+An LLM-object keeps no episodic transcript of completed handlings.
+Each handling writes its retained effects into state, and prior values are overwritten.
+An object stores the current value directly, so it need not reconstruct that value from past events.
 
 \subparagraph{Spatial.}
-Nothing enters an invocation except the definition, state, and message. Tool results and peer replies are folded into the state like any other input. Therefore, a verbose tool or a chatty peer-object cannot inflate what the object reads next.
+Nothing enters an invocation except the definition, state, and message.
+Tool results and peer replies arrive as messages, and their retained effects are written into state.
+Once a handling is complete, its processing trace is not carried into later handlings.
 
-\paragraph{Purity and repeatability.}
-The two constraints make invocations \emph{pure}: the output depends on nothing but definition, state, and message, so an object in the same state receiving the same message faces the same problem instance every time. 
-In contrast, an agent that carries its transcript in its memory has no such property---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution. The fold reverses this dynamic: noise in how an event was processed is discarded with the trace, and state, unlike a transcript, can re-converge---different paths that reach the same state, from which future output is identically distributed. Purity confines the stochasticity of a model to a single invocation instead of letting it accumulate over the program's lifetime.
+\paragraph{History independence.}
+The two constraints make the output depend on nothing but definition, state, and message, so an object in the same state receiving the same message faces the same problem instance every time.
+An agent that carries its transcript also carries the path that produced its current situation: its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution.
+The fold discards the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and message yield the same output distribution under a fixed model and inference configuration.
+An incorrect state update can still affect later handlings; discarding the trace does not erase an error already written into state.
 
 \begin{algorithm}[t]
-\caption{Handling one event in an LLM-object}
+\caption{Handling an operational message in an LLM-object}
 \label{alg:handling}
 \begin{algorithmic}[1]
-\Require definition $D$, state $\Sigma$, message $m$
-\State $P \gets \textsc{Plan}(D, \textit{kind}(m))$ \Comment{cached; recompiled when $D$ changes}
-\State $\sigma \gets \Sigma$ \Comment{working copy}
-\While{some step of $P$ is not terminal}
-  \ForAll{ready $s \in P$}
-    \If{$s$ is a branch or loop}
-      \State resolve its condition; skip the untaken steps
-    \Else
-      \State $(\textit{actions}, \Delta\sigma) \gets \textsc{Execute}(D, \sigma, m, s)$
-      \State emit \textit{actions}; $\ \sigma \gets \sigma + \Delta\sigma$; $\ s \gets \textit{pending}$
+\Require definition $D$, persistent state $\Sigma$, message $m$
+\State $P \gets \textsc{FreshPlan}(D, \mathit{kind}(m))$
+\State $\sigma \gets \textsc{WorkingState}(\Sigma, P)$
+\Repeat
+  \While{$P$ has ready steps or outstanding results}
+    \ForAll{ready steps $s$ in $P$}
+      \If{$s$ is a branch or loop}
+        \State resolve $s$ using $\sigma$; update $P$
+      \Else
+        \State $(a, \Delta\sigma, r) \gets \textsc{Execute}(D, \sigma, m, s)$
+        \State apply $\Delta\sigma$ and retain reply $r$ in $\sigma$
+        \State dispatch $a$; update the status of $s$
+      \EndIf
+    \EndFor
+    \If{no step is ready but a result is outstanding}
+      \State \textbf{await} a result; update $\sigma$ and $P$
     \EndIf
-  \EndFor
-  \State \textbf{await} a result; bind it; mark its step \textit{done} or \textit{failed}
-\EndWhile
-\State re-execute any step the executor left unacted \Comment{verify}
-\State $\Sigma \gets \sigma$ \Comment{fold: values rewritten, nothing appended}
+  \EndWhile
+  \State verify $P$; reopen retryable missing work
+\Until{$P$ is terminal and no repair is pending}
+\State $\Sigma \gets \textsc{CommitState}(\sigma)$ \Comment{fold}
+\State \Return the collected reply, if requested
 \end{algorithmic}
 \end{algorithm}
 
-When an LLM-object receives a message, the harness carries it over 4 different stages:
-compile, execute, verify, and fold.
+Algorithm~\ref{alg:handling} expands a handling into its internal steps.
+While a plan is open, $\sigma$ includes the object's working values and the current execution state: the plan $P$, its step statuses, bound results, and any reply being prepared.
+The selected step $s$ is part of that state, not a fourth source of information in Equation~\ref{eq:three-input-contract}.
+The equation applies at each invocation; a later tool result or peer reply enters as a new message and updates the working state before execution continues.
+The message $m$ in the algorithm identifies the original request; results received while it is open become part of $\sigma$.
+\textsc{FreshPlan} instantiates a cached template, or compiles one if needed, with fresh bindings and step statuses.
+Applying $\Delta\sigma$ writes replacement values and deletions, rather than adding the update to a history.
+A plan is terminal when every step is done, failed, or skipped.
+
+When an LLM-object receives a message, the harness carries it through four stages: compile, execute, verify, and fold.
 
 \subparagraph{Compile.}
-The NL instructions in the definition are compiled by an LLM call into a \emph{plan} for how to process the message. A plan is a small program: a set of steps---tool calls and messages to peer LLM-objects---connected by data dependencies and control-flow nodes (branches and loops). Event values, and expected tool call and peer message results are left symbolic, to be filled in with the actual values during execution. Conditions are left open, carrying the different branches of the plan. 
-When new message arrives, the harness retrieves the compiled plan for its kind from the cache, otherwise it compiles it and stores it along with the plan's message description in the cache.
+The NL instructions in the definition are compiled by an LLM call into a \emph{plan} for how to process the message. A plan is a small program: a set of steps---tool calls and messages to peer LLM-objects---connected by data dependencies and control-flow nodes (branches and loops). Event values, and expected tool call and peer message results are left symbolic, to be filled in with the actual values during execution. Conditions are left open, carrying the different branches of the plan.
+When a new message arrives, the harness retrieves the compiled plan for its kind from the cache, otherwise it compiles it and stores it along with the plan's message description in the cache.
 A modification to the definition invalidates the cache, and the next message triggers a new compilation.
 
 \subparagraph{Execute.}
-The executor receives the LLM-object's instructions, the current state, and the incoming message, together with the event's current plan-driven execution state. The harness walks the plan by readiness: the executor dispatches every step whose inputs are available---binding the plan's symbolic references to the event's concrete values---and emits the step's tool calls and peer messages, along with any updates to the object's state and its reply to the sender. Every dispatched step is marked \textit{pending}. Results arrive as messages, like the event itself. When a step's result arrives, the step is marked \textit{done} and dispatch continues with any steps whose inputs are now ready. 
-A step that fails is marked \textit{failed}\footnote{The harness can be configured to retry failed steps or move on.}.
-Control steps---branches and loops---are never dispatched to the executor: the harness resolves each with a separate LLM call that sees only the condition and the observed values and returns the condition's truth value. The control body steps are then executed. The steps behind the untaken branch are marked \textit{skipped}. Execution ends when every step is terminal---done, failed, or skipped.
+The executor receives the object's definition, working state, and incoming message.
+The working state includes the current plan and the results needed by its remaining steps.
+The harness walks the plan by readiness: the executor dispatches steps whose inputs are available, binding the plan's symbolic references to the event's concrete values, and emits tool calls and peer messages together with state updates and any reply.
+A step awaiting a tool result or peer reply is marked \textit{pending}; a local step or a send that requires no reply can complete without waiting for an incoming result.
+When a result arrives, it is bound into the working state, its step is marked \textit{done} or \textit{failed}, and execution continues with any newly ready steps.
+A failed step is handled according to the configured retry policy.
+Control steps---branches and loops---are resolved by the harness with an LLM call using the condition and the observed values in the working state.
+Resolving a control step updates which steps are ready or skipped, including any further loop iterations.
+The harness waits only when no step is ready and a result is outstanding.
 
 \subparagraph{Verify.}
-Verification closes the gap between what the plan required and what the executor actually did. In the execution stage, the harness traverse steps deterministically, but acting on a step was done by a stochastic model that may leave it unacted. The verifier repairs it by re-engaging the executor on that step alone. The check leaves no plan step unaccounted for.
+Verification checks what the plan required against what the executor actually did.
+A step that the executor left unacted is held for verification rather than treated as a completed action or an outstanding reply.
+The verifier reopens only the missing work, leaving completed work intact, and sends the repair back through execution before state is committed.
+Steps that cannot proceed or have exhausted the configured retries are marked \textit{failed}.
+The plan closes when every step is done, failed, or skipped and no repair remains pending.
 
 \subparagraph{Fold.}
-The fold is how an event becomes memory. When an event's processing ends, its result is folded into the object's state: the state's values are rewritten to reflect it. The result is not appended as a record of what happened. Instead, the state says only what is true now---it holds the new total, not every results the object has ever produced to be recounted later. The event survives only as the difference it made to the state: results are folded as they are observed, never stored raw to be re-interpreted later. Mechanically, the fold is a commit: state updates accumulate in a working copy while the plan is open, and the harness writes it to the object's state when the plan closes.
+The fold is how an event becomes memory. When an event's processing ends, its result is folded into the object's state: the state's values are rewritten to reflect it. The result is not appended as a record of what happened. Instead, the state says only what is true now---it holds the new total, not every result the object has ever produced to be recounted later. The event survives only as the difference it made to the state: results are folded as they are observed, never stored raw to be re-interpreted later. Mechanically, the fold is a commit: state updates accumulate in a working copy while the plan is open, and the harness writes the retained values to the object's persistent state when the plan closes.
+The completed plan and processing trace are discarded.
 
 \subparagraph{Returning a result.}
 The reply to a message is not a plan step but a special result of the event processing by the LLM-object. When a reply is expected, the harness collects the reply from the executor and returns it as a message back to the sender.
@@ -79,7 +122,7 @@ to emitters and interpret each event against their role and state, just like any
 other message.
 
 \subsection{Communication Protocol}
-An LLM-object interprets each incoming message in light of its own definition, its state, and the sender.
+An LLM-object interprets each incoming message in light of its own definition and state; the sender is part of the message.
 % categories of messages
 Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program
 itself.
@@ -87,7 +130,7 @@ itself.
 We define a formal NL message-delivery protocol. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response. The \emph{intent} field captures the conversational shape: \emph{Ask}---a request for information or action that expects a reply; \emph{Tell}---a notification with no reply expected; and \emph{Response}---a reply to a prior Ask.
 
 % actor model and being non blocking
-Communication follows the Actor model~\citep{hewitt1973actor}: an object that sends an Ask does not block waiting for the Response, and the runtime correlates each Respond with its originating Ask when it arrives. Tool invocations are modeled the same way---an Ask to the tool, returned as a Response. Synchronous tool APIs are wrapped to fit this model.
+Communication follows the Actor model~\citep{hewitt1973actor}: an object that sends an Ask does not block waiting for the Response, and the runtime correlates each Response with its originating Ask when it arrives. Tool invocations are modeled the same way---an Ask to the tool, returned as a Response. Synchronous tool APIs are wrapped to fit this model.
 
 % \subsection{A Natural Language Program}
 % An \emph{NL program} is a collection of persistent LLM-objects, their state, and

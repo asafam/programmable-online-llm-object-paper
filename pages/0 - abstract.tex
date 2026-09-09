@@ -1,11 +1,15 @@
 \begin{abstract}
-The dominant paradigm for building software with LLMs is agent-assisted code generation. We ask not whether LLMs can produce software, but whether they can \emph{be} it.
+The dominant paradigm for building software with LLMs is agent-assisted code generation.
+We ask not whether LLMs can produce software, but whether they can \emph{be} it.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 % state
-The paradigm core proposition is a new memory discipline: an LLM-object holds a structured, dynamic, and private state that has the semantics of program variables, not a record of what happened. Each message handling writes the new value, past values are not retained, and every handling is pure and repeatable---depends only on the object's definition, its state, and the incoming message, however long the system has been running.
+The paradigm's core proposition is a memory discipline: an LLM-object holds structured, private state with the semantics of program variables, whose schema is derived from the object's natural language definition and can change with it.
+Each message handling writes the new values, past values are not retained, and every handling depends only on the object's definition, its state, and the incoming message, however long the system has been running.
 % benchmark
-We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on counts accumulated across the entire history of the workflow, and on rule changes arriving mid-stream.
+We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on accumulated data across the entire history of the workflow, and on rule changes arriving mid-stream.
 % results
-We evaluate on \benchmarkName{} and on Memora, an external long-term memory benchmark, against agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw). \paradigmNameShort{} passes XX\% of state-dependent decisions against YY\%, at ZZ\% of the tokens per event, and ablations changing only the memory discipline attributes the gap to it.
+We evaluate on \benchmarkName{} and on Memora, an external long-term memory benchmark, against agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw).
+\paradigmNameShort{} passes XX\% of state-dependent decisions against YY\%, at ZZ\% of the tokens per event, and ablations changing only the memory discipline attribute the gap to it.
+% artifacts
 Code, benchmark, and generator are released.
 \end{abstract}

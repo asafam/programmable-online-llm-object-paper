@@ -4,16 +4,15 @@
 \subsection{Agent Memory}
 \label{sec:related-work:memory}
 
-Work on agent memory falls into three families. 
-The first keeps \emph{records} about what happened: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion,park2023generative}, stored records searched at decision time~\citep{zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}.
+We group work on agent memory into three families.
+The first keeps \emph{records} about what happened: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion}, stored experiences and records searched at decision time~\citep{park2023generative,zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}.
 The second family \emph{compresses the trajectory} as the agent works: chunk by chunk~\citep{yu2025memagent,li2026multihead}, or by collapsing spans of past steps into summaries~\citep{ye2025agentfold}.
 The third family \emph{tracks state while acting}: an explicit description of the agent's situation---goal, inventory, location, or beliefs about the environment---kept alongside or instead of the history~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}, in some cases externalized to files and recombined with a window of recent actions~\citep{yu2026infiagent}.
+Concurrent work, SKILL.state~\citep{badhe2026skill}, also conditions each step only on the specification, current state, and latest observation, discarding intermediate reasoning after a validated state update. State specification is immutable, and its schema is authored once per domain before execution.
 
-The families divide on two questions: whether the memory outlives a run, and what it holds. The first family's records do outlive a run---blocks and files
-persist across sessions---but what they hold is notes, and the current situation must be reconstructed from them at every decision. The second and
-third families hold something closer to state, bounded and rewritten as the agent proceeds, but that state belongs to one run: it is created when a task
-begins and discarded when the answer is given. 
-\paradigmNameShort{}'s state is both. It is persistent, surviving across workflow events, and it holds the situation itself rather than notes about it: values, not prose---a budget is a running total, a rotation is an ordered list, held requests are a queue---so the current situation is already there, and nothing is re-derived at read time.
+\paradigmNameShort{} maintains current values across handlings---a budget is a running total, a rotation is an ordered list, held requests are a queue.
+The distinction is not persistence or replacing history with state alone: each object's state schema is derived from its NL definition and can change when that definition is modified while running.
+The definition sets both what the object does and what it tracks, and each object holds its own private state.
 
 \subsection{Natural Language and Code}
 
