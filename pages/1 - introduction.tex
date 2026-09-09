@@ -11,9 +11,9 @@ This reframes the role of code: the NL definition is the code, an LLM interprets
 Programs are also live: an object can be modified through the same message interface, while running, without restart or state loss.
 
 % our memory discipline
-That private state is where the paradigm departs from agents: a standard agent remembers by accumulating records of what happened---its transcript, or notes distilled from it---and at every input, the output is computed from these records. 
-We introduce a new memory model, where an LLM-object's state works like a program's variables instead: the definition declares in NL what the object tracks, each input message handling writes the new values, and past values are not retained. 
-Resolution happens once, when the event is handled, not repeatedly, whenever the past is read. Each handling depends on three things only: the object's definition, its state, and the incoming message.
+That private state is where the paradigm departs from agents: a standard agent remembers by accumulating records of what happened---its transcript, or notes distilled from it---and at every input, the output is computed from these records.
+We introduce a new memory model, where an LLM-object's state works like a program's variables instead. Each message handling writes the new values, and past values are not retained. The state persists across events. It is structured but not fixed, derived from the object's NL definition and changed when the definition changes. State is also private, shared with no other peer object. 
+Handling a message therefore depends on three things only: the object's definition, its state, and the incoming message.
 
 % why we position our agentic propostion as programmatic
 The LLM-object interprets what it tracks from its NL definition, so the state holds only what the object's behavior needs. A change in the definition changes what the object tracks. The memory stems from the definition---not from a fix set of fields a developer authored in advance. 
@@ -22,9 +22,9 @@ We target systems whose defintions are given in NL, and whose behavior can be mo
 
 % example
 We illustrate with a small example. A department reimburses students for conference expenses: an expense is approved if the student stays within a \$500 per-conference allowance, anything over goes to the department coordinator, and all approvals count against a \$10,000 department annual budget. 
-In \paradigmNameShort{}, it is three objects with private states: an \texttt{Expense Approver} holds a total per student, a \texttt{Department Budget} holds the year's budget and spending, a \texttt{Coordinator} holds the escalation protocol---none sees the others' memory, and the communicate with each other through NL messages.
+In \paradigmNameShort{}, it is three objects with private states: an \texttt{Expenses Approver} holds a total per student\footnote{An alternative object per student demonstrates a similar principle.}, a \texttt{Department Budget} holds the year's budget and spending, a \texttt{Coordinator} holds the escalation protocol---none sees the others' memory, and communicate with each other through NL messages.
 On March 3rd, Maya submits a \$200 expense, her total was \$180, so it is approved and becomes \$380. On March 26th she submits another \$200, her total stands at \$380, so approving would exceed \$500 and the \texttt{Expense Approver} forwards it to the \texttt{Coordinator}. The two inputs are identical, but (only) the state has changed, so the results differ. 
-With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, ignore cancelled expenses noise, count each once, sum, and compare---every time, over a record that has grown. The Approver holds Maya's number, written when each expense was handled, and reads it.
+With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, ignore irrelevant expenses noise, count each once, sum, and compare---every time, over a record that has grown. The Approver holds Maya's number, written when each expense was handled, and reads it.
 
 An appealing property of this memory paradigm is that handling a message is pure and repeatable. In contrast, an agent that carries its transcript in its memory has no such property---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution. By folding every event into the state memory we reverse these dynamics: noise in how an event was processed is discarded with the trace, and state, unlike a transcript, can re-converge---different paths reach the same state, from which future output is identically distributed.
 

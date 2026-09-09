@@ -51,5 +51,5 @@ Memora~\citep{uddin2026recall} moves to memory consolidation and mutation of wha
 And MemoryArena~\citep{he2026memoryarena} evaluates task execution under constraints stated earlier.
 In all of these, what must be remembered is one user's own past conversation.
 
-In \textsc{\benchmarkName}, events arrive independently with no history provided. A decisive event is not answered by recalling one earlier event but by combining many---counting them, windowing them, comparing the result to a limit---so the decision is arithmetic over accumulated state. 
+In \textsc{\benchmarkName}, events arrive independently with no history provided. A decisive event is not answered by recalling one earlier event but by combining many---counting them, windowing them, comparing the result to a limit---so the decision depends on the accumulated state. 
 \textsc{\benchmarkName{}} makes this aggregation hard: distractors to exclude, count-windows that reset different counts, and totals that build across multiple events (Section~\ref{sec:benchmark}).
