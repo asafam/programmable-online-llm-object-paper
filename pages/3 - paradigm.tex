@@ -13,6 +13,9 @@ Third, a live program amenable to updates runs continuously without losing state
 An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed).
 An object's definition specifies the object's name, its role, the peers it communicates with through NL messages, tools it can use, and the behavior that governs how it processes messages---all expressed in NL. The object's definition can be modified at runtime, and the object continues from its current state.
 
+The object's persistent domain state is \emph{self-authored}: the object derives its schema from its NL definition and maintains its values as it handles messages.
+When the definition changes, the object can revise the schema to match.
+
 An LLM-object reads only three things on each invocation: its definition, state, and the incoming message.
 For a fixed model and inference configuration $\theta$, we write this as
 \begin{equation}
@@ -40,7 +43,7 @@ Once a handling is complete, its processing trace is not carried into later hand
 \paragraph{History independence.}
 The two constraints make the output depend on nothing but definition, state, and message, so an object in the same state receiving the same message faces the same problem instance every time.
 An agent that carries its transcript also carries the path that produced its current situation: its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution.
-The fold discards the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and message yield the same output distribution under a fixed model and inference configuration.
+The state update discards the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and message yield the same output distribution under a fixed model and inference configuration.
 An incorrect state update can still affect later handlings; discarding the trace does not erase an error already written into state.
 
 \begin{algorithm}[t]
@@ -68,7 +71,7 @@ An incorrect state update can still affect later handlings; discarding the trace
   \EndWhile
   \State verify $P$; reopen retryable missing work
 \Until{$P$ is terminal and no repair is pending}
-\State $\Sigma \gets \textsc{CommitState}(\sigma)$ \Comment{fold}
+\State $\Sigma \gets \textsc{CommitState}(\sigma)$ \Comment{update state}
 \State \Return the collected reply, if requested
 \end{algorithmic}
 \end{algorithm}
@@ -82,7 +85,7 @@ The message $m$ in the algorithm identifies the original request; results receiv
 Applying $\Delta\sigma$ writes replacement values and deletions, rather than adding the update to a history.
 A plan is terminal when every step is done, failed, or skipped.
 
-When an LLM-object receives a message, the harness carries it through four stages: compile, execute, verify, and fold.
+When an LLM-object receives a message, the harness carries it through four stages: compile, execute, verify, and state update.
 
 \subparagraph{Compile.}
 The NL instructions in the definition are compiled by an LLM call into a \emph{plan} for how to process the message. A plan is a small program: a set of steps---tool calls and messages to peer LLM-objects---connected by data dependencies and control-flow nodes (branches and loops). Event values, and expected tool call and peer message results are left symbolic, to be filled in with the actual values during execution. Conditions are left open, carrying the different branches of the plan.
@@ -107,8 +110,8 @@ The verifier reopens only the missing work, leaving completed work intact, and s
 Steps that cannot proceed or have exhausted the configured retries are marked \textit{failed}.
 The plan closes when every step is done, failed, or skipped and no repair remains pending.
 
-\subparagraph{Fold.}
-The fold is how an event becomes memory. When an event's processing ends, its result is folded into the object's state: the state's values are rewritten to reflect it. The result is not appended as a record of what happened. Instead, the state says only what is true now---it holds the new total, not every result the object has ever produced to be recounted later. The event survives only as the difference it made to the state: results are folded as they are observed, never stored raw to be re-interpreted later. Mechanically, the fold is a commit: state updates accumulate in a working copy while the plan is open, and the harness writes the retained values to the object's persistent state when the plan closes.
+\subparagraph{Update State.}
+This is how an event becomes memory. When an event's processing ends, its result is written into the object's state: the state's values are rewritten to reflect it. The result is not appended as a record of what happened. Instead, the state says only what is true now---it holds the new total, not every result the object has ever produced to be recounted later. The event survives only as the difference it made to the state: results are written as they are observed, never stored raw to be re-interpreted later. Mechanically, this stage is a commit: state updates accumulate in a working copy while the plan is open, and the harness writes the retained values to the object's persistent state when the plan closes.
 The completed plan and processing trace are discarded.
 
 \subparagraph{Returning a result.}

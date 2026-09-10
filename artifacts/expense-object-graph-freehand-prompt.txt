@@ -1,0 +1,29 @@
+Generated with the built-in image_gen tool.
+Reference: artifacts/expense-object-graph-pencil.png
+
+Use case: style-transfer.
+Edit target: the attached pencil diagram. The user says its arrows and geometry are still too straight. Make a STRONGLY FREEHAND version: ALL drawing elements must look drawn by an actual human with a soft graphite pencil without a ruler. This must be a substantial visible change in the geometry, not merely a pencil texture overlay.
+
+All arrows must have naturally bowed, slightly wandering paths, pressure variation, lightly retraced strokes, imperfect hand-flicked open arrowheads, and organically rounded turns. No mechanically straight connectors, crisp geometric triangles, exact right-angle elbows, perfectly circular junction dots, uniform dashes, or parallel machine hatching. All box outlines and dividers must visibly wobble, bow, and have small corner overshoots or slight asymmetry. The outer program boundary should be a casually drawn large outline with broad natural freehand bends. External system boxes use uneven hand-drawn broken strokes. Notification paths must also be clearly freehand, with light irregular pencil junction marks. Private-state areas use loose varied pencil shading rather than repetitive parallel lines. Text should be neat but natural handwritten technical print with slight individual variation. Retain clean white background, grayscale graphite, restrained academic whiteboard character, generous spacing and full legibility. No hands, pencil props, board frame, photographs, shadows, decorative icons, cartoons, or watermark.
+
+Preserve ALL CONTENT and topology from the input. Keep the same approximate arrangement but permit subtle tilts and uneven alignments to make it feel hand drawn. Exactly nine object boxes and two university-system boxes. Every existing label must remain complete and correctly spelled. Keep ALL arrowheads and their directions correct. Curving edges must never create extra connections or run through text.
+
+Headings: "LLM-object program", "University systems".
+Nine object titles with private-state labels:
+"Expense Intake" / "incomplete submissions"
+"Expense Approver" / "queue; active checks"
+"Student Allowance" / "approved totals" / "per student / conference"
+"University Funding Check" / "unfinished" / "university queries"
+"Lab Budget" / "month; approved total"
+"Travel and Reimbursements" / "pending reviews;" / "deadlines; reminder flags"
+"Payment Coordinator" / "pending payments;" / "references; current status"
+"Finance ERP" / "unresolved ERP requests"
+"Student Notifications" / "undelivered messages"
+External boxes: "Academic records" / "and funding policy" / "current allowance"; "University" / "finance ERP" / "payments and status".
+Edge labels: "current allowance", "check / record" twice, "review / decision", "notification requests".
+Legend: "Object messages", "Notifications", "External tools", "Below each divider: private state".
+
+Exact principal links: Expense Intake -> Expense Approver; Expense Approver <-> Student Allowance; Student Allowance <-> University Funding Check; Expense Approver <-> Lab Budget; Expense Approver <-> Travel and Reimbursements; Expense Approver -> Payment Coordinator; Payment Coordinator <-> Finance ERP.
+Broken-line bidirectional external links: University Funding Check <-> Academic records and funding policy; Finance ERP <-> University finance ERP.
+Four light notification paths from Expense Intake, Expense Approver, Travel and Reimbursements, and Payment Coordinator converge to Student Notifications. Keep their topology intact but draw the entire collection route freehand with curved imperfect segments, no ruler-straight rail.
+High resolution, same landscape proportions, fully contained with clean margins.

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Hand-drawn expense-program figure, matching the provided sequence diagram",
+  "dependencies": {
+    "roughjs": "4.6.6"
+  }
+}

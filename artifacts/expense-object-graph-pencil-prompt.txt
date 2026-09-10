@@ -1,0 +1,27 @@
+Generated with the built-in image_gen tool.
+Reference: artifacts/expense-object-graph.png
+
+Use case: style-transfer.
+Edit target: the attached expense-object-graph.png, an accurate scientific diagram for a research paper.
+Task: Restyle this exact diagram as an elegant hand-drawn pencil sketch on a clean white whiteboard-like surface. This is a flat, front-facing diagram, not a photograph of a board. Use dark graphite pencil outlines, very restrained pencil hatching for the private-state compartments, slightly imperfect hand-drawn rectangles and arrows, and exceptionally clear hand-lettered technical print. Crisp high resolution suitable for an academic paper. White background, grayscale pencil only; no hands, pencils, erasers, desk, board frame, shadows, decorative doodles, icons, logos, or watermark. Keep the original landscape aspect ratio and generous white spacing. The impression should be a carefully prepared researcher's whiteboard drawing, not a playful cartoon or messy napkin.
+
+ABSOLUTE CONTENT INVARIANTS: Preserve the entire original graph, layout, all nine object boxes, two external-system boxes, surrounding program boundary, dividers, exact label spelling, all directed and bidirectional arrows, the light notification collection paths and their junctions, and the dashed external-system links. Do not add, drop, duplicate, reconnect, or reverse any edge. Change only the visual style.
+
+Top headings: "LLM-object program" and "University systems".
+Nine object titles and text BELOW each divider:
+1. "Expense Intake" / "incomplete submissions".
+2. "Expense Approver" / "queue; active checks".
+3. "Student Allowance" / "approved totals" / "per student / conference".
+4. "University Funding Check" / "unfinished" / "university queries".
+5. "Lab Budget" / "month; approved total".
+6. "Travel and Reimbursements" / "pending reviews;" / "deadlines; reminder flags".
+7. "Payment Coordinator" / "pending payments;" / "references; current status".
+8. "Finance ERP" / "unresolved ERP requests".
+9. "Student Notifications" / "undelivered messages".
+External boxes: "Academic records" / "and funding policy" / "current allowance"; and "University" / "finance ERP" / "payments and status".
+Edge labels: "current allowance", two instances of "check / record", "review / decision", and "notification requests".
+Bottom legend: "Object messages", "Notifications", "External tools", "Below each divider: private state".
+
+Exact principal edges: Expense Intake -> Expense Approver; Expense Approver <-> Student Allowance; Student Allowance <-> University Funding Check; Expense Approver <-> Lab Budget; Expense Approver <-> Travel and Reimbursements; Expense Approver -> Payment Coordinator; Payment Coordinator <-> Finance ERP. Dashed bidirectional external links: University Funding Check <-> Academic records and funding policy; Finance ERP <-> University finance ERP.
+Four notification senders (Expense Intake, Expense Approver, Travel and Reimbursements, Payment Coordinator) converge through the light collection rail into Student Notifications. The rail is a visual grouping of message paths, not another object. Keep it connected exactly as shown.
+Make all text readable and correctly spelled. Avoid labels touching arrows. All elements must remain inside the image with clean margins.

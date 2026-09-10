@@ -12,7 +12,7 @@ Programs are also live: an object can be modified through the same message inter
 
 % our memory discipline
 That private state is where the paradigm departs from transcript- and notes-based memory: an agent using these strategies remembers by accumulating records of what happened---its transcript, or notes distilled from it---and at every input, the output is computed from these records.
-We introduce a memory discipline, where an LLM-object's state works like a program's variables instead. Each message handling writes the new values, and past values are not retained. The state persists across events. It is structured but not fixed, derived from the object's NL definition and able to change when the definition changes. State is also private, shared with no other peer object. 
+We introduce a memory discipline, where an LLM-object's state works like a program's variables instead. Each message handling writes the new values, and past values are not retained. The state persists across events. It is structured but not fixed, and \emph{self-authored}: the object derives its state schema from its NL definition and can revise it when the definition changes. State is also private, shared with no other peer object.
 Handling a message therefore depends on three things only: the object's definition, its state, and the incoming message.
 
 % why we position our agentic propostion as programmatic
