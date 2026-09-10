@@ -16,8 +16,14 @@ An object's definition specifies the object's name, its role, the peers it commu
 The object's persistent domain state is \emph{self-authored}: the object derives its schema from its NL definition and maintains its values as it handles messages.
 When the definition changes, the object can revise the schema to match.
 
-An LLM-object reads only three things on each invocation: its definition, state, and the incoming message.
-For a fixed model and inference configuration $\theta$, we write this as
+For a fixed model and inference configuration $\theta$, the object's initial state is derived from its initial NL definition:
+\begin{equation}
+\label{eq:state-initialization}
+    \sigma_0 \sim \mathsf{Init}_{\theta}(D_0).
+\end{equation}
+The agent self--authors the initial state schema and initializes its values $\mathsf{Init}_{\theta}$ from the instructions in $D_0$.
+An LLM-object then reads only three things on each invocation: its definition, state, and the incoming message.
+We write this as
 \begin{equation}
 \label{eq:three-input-contract}
     (o_t, \sigma_{t+1}) \sim \mathsf{Agent}_{\theta}(D_t, \sigma_t, m_t).

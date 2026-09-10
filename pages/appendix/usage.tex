@@ -1,9 +1,23 @@
+\begingroup
+\raggedbottom
+\newtcolorbox{conversationprompt}[1]{
+    title={#1}, fonttitle=\bfseries\small, fontupper=\small,
+    colback=promptbg, colframe=promptframe, boxrule=0.5pt,
+    top=4pt, bottom=4pt, left=4pt, right=4pt,
+    before skip=6pt, after skip=6pt, unbreakable}
+
 \section{Programming with LLM-Objects}
-\label{sec:usage}
 \label{app:usage}
 
-In this section, we show how a \paradigmNameShort{} program of LLM-objects is written, run, and changed while running.
-The example uses nine objects, defined in plain language, whose responsibilities connect through messages.
+In this section, we show how a \paradigmNameShort{} program of LLM-objects is created through conversation, run, and changed while running.
+The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{artifacts/expense-object-graph-hand/expense-object-graph-hand.pdf}
+    \caption{The nine-object expense program. Each box names an object above the divider and its private state below it. Solid arrows show messages between objects; two-headed arrows include replies. Light arrows carry notification requests, and dashed arrows connect to university systems. Routine acknowledgments, student emails, manager decisions, and heartbeats are omitted.}
+    \label{fig:expense-object-graph}
+\end{figure*}
 
 \subsection{Example: Expense Approvals}
 
@@ -12,166 +26,93 @@ Students email their expenses---a receipt and a short note---as they occur, with
 
 \paragraph{Requirements.}
 
-Each expense under \$250 is approved automatically if it fits within both the student's allowance for that conference and the lab's remaining monthly budget.
-The student's allowance is obtained from the university systems, according to the student's recorded academic achievements and the university's current funding policy; it is not a fixed amount written into the program.
-The lab has a \$3{,}000 monthly budget, which starts fresh each month.
-Student spending is tracked separately for each conference and does not reset when the month changes.
-All approvals in this workflow, including those requested by a manager, pass through \texttt{Expense Approver} and count against both totals.
-The month is determined by when the expense is approved.
+Each expense under \$250 is approved automatically if it fits within both the student's allowance for that conference and the lab's \$3{,}000 monthly budget.
+The university determines each student's allowance according to their academic achievements and its current funding policy.
+The lab budget starts fresh each month; the student's conference spending does not.
+Larger expenses, expenses beyond either limit, and incomplete allowance checks go to a manager through \texttt{Travel and Reimbursements}.
+The manager can decline, defer, or request approval, but every approval must still fit within both current limits.
 
-Expenses of \$250 or more, expenses that would exceed either limit, and expenses whose allowance cannot be established are forwarded to \texttt{Travel and Reimbursements} for a manager's decision.
-The manager can decline an expense, defer it, or request approval subject to fresh checks of the current limits.
-An expense beyond a limit cannot be approved unless that limit is changed by the responsible authority.
-Forwarding an expense does not consume either allowance.
-The student is notified when a decision is made.
-After approval, the program submits the reimbursement to the university finance ERP and follows it until payment is confirmed.
-Approval and payment are reported separately: a payment request being accepted by the ERP does not mean that the student has been paid.
-The spending totals count approved commitments, so payment confirmation does not add the amount again, and a payment delay does not release it.
-If an expense awaits a manager's response for 48 hours, the manager receives one reminder.
+Approved expenses count against both totals in the month of approval, then go to the university finance ERP for payment.
+Payment confirmation does not count the expense again.
+Students receive separate approval and payment updates.
+If the manager has not responded to an expense after 48 hours, they receive one reminder.
 
-\paragraph{Create the LLM-object program.}
+\subsection{Creating Objects Through Conversation}
 
-An automation for this task consists of nine LLM-objects.
-\texttt{Expense Intake} turns each incoming email into an expense request and follows up on missing details.
-\texttt{Expense Approver} handles the decision and asks its peers for the checks it needs.
-\texttt{Student Allowance} keeps approved spending per student and conference, and asks \texttt{University Funding Check} for the applicable allowance.
-\texttt{University Funding Check} consults the university systems to obtain that allowance.
-\texttt{Lab Budget} keeps the month's approved spending across all students and conferences.
-\texttt{Travel and Reimbursements} holds expenses awaiting a manager's decision.
-\texttt{Payment Coordinator} holds approved expenses awaiting payment and follows their current status.
-\texttt{Finance ERP} submits payment requests to the university finance system and checks their status.
-\texttt{Student Notifications} delivers messages to students, including approval and payment updates.
+The administrator starts with a request: ``Set up expense approvals for our lab.''
+They then introduce the objects through short messages like the ones below.
+Each message names a responsibility and the other objects to work with.
 
-Figure~\ref{fig:expense-object-graph} shows the objects and their connections.
-Two pairs separate an internal responsibility from an external lookup: \texttt{Student Allowance} consults \texttt{University Funding Check}, and \texttt{Payment Coordinator} consults \texttt{Finance ERP}.
-The first object in each pair holds the workflow's current state; the second obtains information or acts through a university system.
+\begin{conversationprompt}{Expense Intake}
+\small
+Create Expense Intake. Watch the expenses inbox and send complete expenses to Expense Approver. Make sure each has a student, conference, amount, receipt, and reference. If something is missing, ask Student Notifications to request it. Keep the expense until the student fills in the details.
+\end{conversationprompt}
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{artifacts/expense-object-graph-hand/expense-object-graph-hand.pdf}
-    \caption{The nine-object expense program. Each object box names its private state below the divider. Solid arrows show the principal messages between objects; two-headed arrows include replies. Light arrows collect requests to \texttt{Student Notifications}, and dashed links connect integration objects to external university systems. Routine acknowledgments, student email connections, manager decisions, and heartbeats are omitted.}
-    \label{fig:expense-object-graph}
-\end{figure*}
 
-The administrator saves each definition below in the named Markdown file.
-The administrator creates the program, registers the nine definitions, and starts it:
+\begin{conversationprompt}{Expense Approver}
+\small
+Create Expense Approver. Check each expense with Student Allowance and Lab Budget. Approve it if it is under \$250 and both say it fits; otherwise send it to Travel and Reimbursements with the reasons. For approvals, have both totals updated, then ask Payment Coordinator to arrange payment and Student Notifications to tell the student.
 
-\begin{lstlisting}
-polo program new expenses
-polo expenses new objects/expense-intake.md
-polo expenses new objects/expense-approver.md
-polo expenses new objects/student-allowance.md
-polo expenses new objects/university-funding-check.md
-polo expenses new objects/lab-budget.md
-polo expenses new objects/travel-and-reimbursements.md
-polo expenses new objects/payment-coordinator.md
-polo expenses new objects/finance-erp.md
-polo expenses new objects/student-notifications.md
-polo expenses start
-\end{lstlisting}
+\medskip
+\textit{A follow-up:} Handle one expense at a time until both updates are confirmed. When the manager requests approval, check both limits again. They can approve larger expenses, but the limits still apply. Tell Travel and Reimbursements the outcome.
+\end{conversationprompt}
 
-The runtime hosts the program and delivers messages between its objects.
-The first command creates a program namespace, the next nine register its object definitions, and the final command starts the objects on the message bus.
-The commands register the objects; the definitions describe how they work together.
-This example assumes that the runtime has connections for incoming expense emails, university lookups, manager decisions, finance ERP operations, and outgoing notifications.
-External events enter through emitters, and the objects access external services through tools, as described in Section~\ref{sec:paradigm}.
-The definitions below describe how to use these connections; they do not implement the connections themselves.
-For this example, the ERP accepts a unique payment reference and supports looking up an existing request by that reference, so a repeated submission with the same reference identifies the same payment.
 
-\subsection{Object Definitions}
+\begin{conversationprompt}{Student Allowance}
+\small
+Create Student Allowance. Keep approved spending separately for each student and conference, across months. When Expense Approver asks whether an expense fits, ask University Funding Check for the current allowance and compare it with what the student has spent. Reply with whether it fits and how much remains. Only add spending when Expense Approver confirms approval, then confirm the update.
+\end{conversationprompt}
 
-\begin{promptbox}{Expense Intake: objects/expense-intake.md}
-\begin{lstlisting}
-You are Expense Intake. When an expense email arrives, check that it includes the student's identity, the conference, the amount, and a receipt. Use the expense reference supplied with the email, or assign one if it has none, and include it in messages about that expense.
 
-If anything is missing, ask Student Notifications to request it from the student. Keep the incomplete expense until the student's reply supplies the missing details. Once the details are complete, send the expense to Expense Approver and remove it from your pending requests.
-\end{lstlisting}
-\end{promptbox}
+\begin{conversationprompt}{University Funding Check}
+\small
+Create University Funding Check. When Student Allowance asks, check the university systems for the student's current conference allowance, based on their academic achievements and the funding policy. Return the amount and any conditions. If you cannot get an answer, say the check is incomplete and keep the request pending.
+\end{conversationprompt}
 
-\begin{promptbox}{Expense Approver: objects/expense-approver.md}
-\begin{lstlisting}
-You are Expense Approver. Expense Intake sends you complete expenses. Ask Student Allowance whether the expense fits within the student's allowance for that conference, and Lab Budget whether it fits within this month's budget. Keep the expense and its replies while you wait.
 
-If the expense is under $250 and both checks pass, record its approval. Otherwise, send it to Travel and Reimbursements with the reasons and the amounts remaining under each limit. An incomplete check does not count as a pass.
+\begin{conversationprompt}{Lab Budget}
+\small
+Create Lab Budget. The lab has \$3{,}000 each month. Keep its approved spending and start fresh each month. Tell Expense Approver whether an expense fits and how much remains. Only add spending when it confirms approval, then confirm the new total.
+\end{conversationprompt}
 
-Handle the checks and spending updates for one expense at a time; keep other arriving expenses in a queue. To record an approval, tell Student Allowance and Lab Budget to add the expense to their totals. Wait for both to confirm, then send the approved expense to Payment Coordinator with its reference, student identity, conference, amount, and receipt. Ask Student Notifications to tell the student it is approved and payment is pending. You can then move to the next expense without waiting for the payment to finish. A forwarded or declined expense must not be added to either total.
 
-When Travel and Reimbursements returns a manager's approval request, check both limits again. The manager can approve an expense of $250 or more, but it must still fit within both current limits. If it fits, record it in the same way and confirm completion to Travel and Reimbursements. Otherwise, return it with the updated reasons. Forwarding an expense for review frees you to handle the next queued expense.
-\end{lstlisting}
-\end{promptbox}
+\begin{conversationprompt}{Travel and Reimbursements}
+\small
+Create Travel and Reimbursements. Bring forwarded expenses to the manager with the receipt and reason for review. Keep them until resolved. Remind the manager once after 48 hours without a reply. Send approval requests back to Expense Approver for fresh checks; bring failed checks back to the manager. Ask Student Notifications to report declines. Leave deferred expenses on hold.
+\end{conversationprompt}
 
-\begin{promptbox}{Student Allowance: objects/student-allowance.md}
-\begin{lstlisting}
-You are Student Allowance. Keep the total approved spending separately for each student and conference. Start a new student's conference total at zero. These totals do not reset when the month changes.
 
-When Expense Approver asks whether an expense fits, ask University Funding Check for that student's current allowance for the conference. Keep the request while you wait. Compare the returned allowance with the student's approved spending and the new expense. Tell Expense Approver whether it fits, how much remains, and any applicable conditions. If the university check is incomplete, report that you cannot complete the check. If spending already exceeds the current allowance, report that fact and that nothing remains.
+\begin{conversationprompt}{Payment Coordinator}
+\small
+Create Payment Coordinator. Ask Finance ERP to pay approved expenses. Keep track until payment and notification are confirmed. Check pending payments regularly, always using the same expense reference. If a request times out, check what happened before trying again. Ask Student Notifications to report payment or a new delay. Don't count the spending again.
+\end{conversationprompt}
 
-A check does not change the spending total. Add an expense only when Expense Approver tells you to record its approval, then confirm the new total. Remove completed check requests; keep the spending totals.
-\end{lstlisting}
-\end{promptbox}
 
-\begin{promptbox}{University Funding Check: objects/university-funding-check.md}
-\begin{lstlisting}
-You are University Funding Check. Student Allowance asks you for a student's funding allowance for a conference. Consult the university systems to obtain the current total allowance according to the student's recorded academic achievements and the university's funding policy.
+\begin{conversationprompt}{Finance ERP}
+\small
+Create Finance ERP. Handle Payment Coordinator's requests in the university finance system. Look up the expense reference before submitting a payment, so an existing request is not submitted again. Return the payment reference and current status. If the result is unclear, keep checking it. Only report payment when the university confirms it.
+\end{conversationprompt}
 
-Return the allowance and any applicable conditions to Student Allowance. If information is missing or the system is unavailable, report that the check is incomplete. Do not invent an allowance or reuse an earlier result without checking that it is still current.
 
-Keep requests awaiting information until you can return their results, then remove them. You obtain funding allowances; you do not track approved spending or decide expenses.
-\end{lstlisting}
-\end{promptbox}
+\begin{conversationprompt}{Student Notifications}
+\small
+Create Student Notifications. Send students the requests, decisions, and payment updates the other objects give you. Include the expense reference. Keep messages until delivery is confirmed and tell the requesting object whether delivery succeeded.
+\end{conversationprompt}
 
-\begin{promptbox}{Lab Budget: objects/lab-budget.md}
-\begin{lstlisting}
-You are Lab Budget. The lab has $3,000 to spend each month. Keep the current month and its total approved spending across all students and conferences. On the first handling in a new month, start that month's total at zero.
-
-When Expense Approver asks about an expense, tell it whether the expense fits and how much of the monthly budget remains. A check does not change the total. Add an expense only when Expense Approver tells you to record its approval, then confirm the new total.
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Travel and Reimbursements: objects/travel-and-reimbursements.md}
-\begin{lstlisting}
-You are Travel and Reimbursements. Keep the expenses Expense Approver forwards to you until they are resolved. Show the manager the receipt, the reason for review, and the amount remaining under each applicable limit. For each expense awaiting the manager's response, keep a reminder deadline 48 hours after it was forwarded and whether you have already reminded the manager.
-
-On each heartbeat, check the current time against those deadlines. If an expense is still awaiting a response and its deadline has been reached, remind the manager once and mark it as reminded. Keep the expense pending; sending a reminder does not approve or decline it.
-
-If the manager requests approval, stop waiting for a manager response and send the decision to Expense Approver for fresh checks and recording. Keep the expense pending until Expense Approver confirms completion, then remove it. If it does not pass the checks, bring it back to the manager, start a new 48-hour reminder deadline, and mark it as not yet reminded. If the manager declines it, remove it and ask Student Notifications to tell the student. Keep deferred expenses pending, but stop reminding the manager unless they request another reminder.
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Payment Coordinator: objects/payment-coordinator.md}
-\begin{lstlisting}
-You are Payment Coordinator. Expense Approver sends you approved expenses after both spending totals have been updated. Keep each expense until its payment is confirmed and the student has been notified. Keep its reference, student identity, amount, current payment status, and any ERP payment reference returned.
-
-Ask Finance ERP to arrange payment for the approved expense. Use the same expense reference on every request about it. A submission acknowledgment means payment is pending, not paid. If the outcome is unknown, ask Finance ERP to look up the existing request before attempting it again.
-
-On each heartbeat, ask Finance ERP for the current status of payments not yet confirmed. If payment is blocked or rejected, keep the expense with the reason and ask Student Notifications to tell the student when that status changes. Keep checking the existing request; do not create a replacement payment unless the university confirms that the original cannot pay.
-
-When Finance ERP confirms payment, ask Student Notifications to tell the student the amount and payment reference. While a paid expense awaits notification delivery, wait for Student Notifications rather than requesting payment again. After notification delivery is confirmed, remove the completed expense from your pending payments. Do not add the amount to either spending total again or release it because payment is delayed.
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Finance ERP: objects/finance-erp.md}
-\begin{lstlisting}
-You are Finance ERP. Payment Coordinator asks you to submit or check reimbursements in the university finance ERP system. For a new payment request, match the student to the university's payee record and look up the expense reference in the ERP. If a payment request already exists, return its current status. Otherwise, submit the approved amount using that expense reference as the ERP's unique payment reference.
-
-If a submission times out or its outcome is unclear, look up the same reference before trying again. For each status request, consult the ERP and return its current payment reference, status, and any reason for a delay or rejection. Report payment as confirmed only when the ERP confirms it; an accepted submission is not a completed payment.
-
-Keep unfinished ERP requests with their expense references until their outcomes are known, then return the results to Payment Coordinator and remove the requests. The ERP holds the accounting record. You provide access to it; you do not decide expenses or maintain student and lab spending totals.
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Student Notifications: objects/student-notifications.md}
-\begin{lstlisting}
-You are Student Notifications. Expense Intake asks you to request missing details from students. Expense Approver and Travel and Reimbursements ask you to tell students the outcome of their expenses. Payment Coordinator asks you to send payment updates.
-
-Send a short message with the expense reference and the request or decision provided. Keep messages awaiting delivery, and remove them when delivery is confirmed. Report delivery confirmation or failure to the requesting object. You deliver messages; you do not decide expenses or keep spending totals.
-\end{lstlisting}
-\end{promptbox}
 
 The definitions are plain language.
 They answer, in passing, what each object is responsible for, what it keeps track of, how it acts, and who it works with---the four aspects of Section~\ref{sec:paradigm}---without any of them being marked as such.
-The administrator names the other objects as one would name colleagues to ask for help; no state fields or update functions are written separately.
-The runtime reads meaning, not markup.
+The administrator names peers as one would name colleagues to ask for help.
+Each object authors its own state from these instructions; the administrator supplies neither a state schema nor update functions.
+Further messages can refine a responsibility without starting over.
+
+Two pairs make the modularity explicit: \texttt{Student Allowance} asks \texttt{University Funding Check} for an allowance, and \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange or check payment.
+\texttt{Student Allowance} owns the conference spending totals; \texttt{Payment Coordinator} owns the pending payments.
+The university-facing objects handle the external systems.
+
+This example assumes the runtime is already connected to the expense inbox, university records, manager, finance ERP, and outgoing email.
+Every expense carries the same reference through the program, and the ERP treats repeated submissions with that reference as the same payment request.
+Once the objects are in place, the administrator says: ``Start watching for expenses.''
 
 \subsection{Running the Program}
 \label{app:usage:run}
@@ -187,11 +128,13 @@ Each object handles these messages in the same way as a message from a peer, usi
 \paragraph{An expense moves through the objects.}
 
 An incoming email starts the workflow through \texttt{Expense Intake}.
-For a manual walkthrough, the administrator can also inject an expense message:
+For a manual walkthrough, the administrator can also send it a message:
 
-\begin{lstlisting}
-polo expenses provider openai send expense-intake 'March 3, 2026: expense E17 from Maya (student M17), $200 for Conference A. Receipt R17 confirms a $200 registration payment.'
-\end{lstlisting}
+\begin{conversationprompt}{To Expense Intake}
+\small
+March 3, 2026: expense E17 from Maya (student M17), \$200 for Conference A. Receipt R17 confirms a \$200 registration payment.
+\end{conversationprompt}
+
 
 Consider the program after earlier approvals have brought Maya's spending for Conference A to \$180 and the lab's March spending to \$740.
 The following messages illustrate the flow; their wording need not be fixed in advance.
@@ -249,9 +192,11 @@ On each heartbeat before the deadline, it leaves the expense pending.
 If the manager has not responded when the deadline passes, it sends a reminder and changes the flag, so later heartbeats do not trigger the same reminder again.
 For a manual walkthrough, a heartbeat can also be supplied as a message:
 
-\begin{lstlisting}
-polo expenses provider openai send travel-and-reimbursements 'Heartbeat: March 28, 2026, 10:00.'
-\end{lstlisting}
+\begin{conversationprompt}{To Travel and Reimbursements}
+\small
+Heartbeat: March 28, 2026, 10:00.
+\end{conversationprompt}
+
 
 The object holds the current review status, deadline, and reminder flag, not the sequence of heartbeats that brought it there.
 Once the expense is resolved, it removes the pending entry.
@@ -262,7 +207,7 @@ This timed behavior belongs to \texttt{Travel and Reimbursements}; the spending 
 These states persist between events, but they are not combined into one shared memory.
 When \texttt{Lab Budget} handles a message, it receives its definition, its own month and spending total, and the incoming message---not Maya's conference spending or the manager's pending queue.
 When \texttt{Student Allowance} handles a message, it receives its own conference totals and pending checks, not the lab's monthly spending.
-\texttt{University Funding Check} keeps unfinished university queries, \texttt{Expense Intake} keeps incomplete submissions, \texttt{Expense Approver} keeps its queue and current checks, \texttt{Travel and Reimbursements} keeps unresolved reviews, \texttt{Payment Coordinator} keeps unfinished payments, \texttt{Finance ERP} keeps unresolved ERP requests, and \texttt{Student Notifications} keeps messages awaiting delivery.
+\texttt{University Funding Check} keeps unfinished university queries, \texttt{Expense Intake} keeps expenses awaiting details, \texttt{Expense Approver} keeps its queue and current checks, \texttt{Travel and Reimbursements} keeps unresolved reviews, \texttt{Payment Coordinator} keeps unfinished payments, \texttt{Finance ERP} keeps unresolved ERP requests, and \texttt{Student Notifications} keeps messages awaiting delivery.
 
 The distinction matters: \$420 remaining for Maya at one conference and \$100 remaining for the lab in March answer different questions.
 Treating one as the other would change the approval decision.
@@ -280,9 +225,11 @@ The payment status and approved total are different state values with different 
 Following our example, December is a busy month, and the department decides to raise this month's lab budget.
 The administrator updates \texttt{Lab Budget} by sending it a message in plain NL:
 
-\begin{lstlisting}
-polo expenses provider openai send lab-budget 'December is busy---the lab can spend $4,000 in December 2026. Keep what it has already spent. Go back to $3,000 per month in January.'
-\end{lstlisting}
+\begin{conversationprompt}{To Lab Budget}
+\small
+December is busy---the lab can spend \$4,000 in December 2026. Keep what it has already spent. Go back to \$3,000 per month in January.
+\end{conversationprompt}
+
 
 The budget it checks against is now \$4{,}000 for December, while its running total---the state accumulated so far this month---is untouched.
 The student allowance calculation is unchanged: \texttt{Student Allowance} still obtains the university's current allowance through \texttt{University Funding Check}.
@@ -293,9 +240,11 @@ Subsequent expenses are handled under the changed definition without recreating 
 The university may also change how allowances are determined.
 For example, if its funding policy now includes an achievement-based supplement recorded in a separate system, the administrator can update only \texttt{University Funding Check}:
 
-\begin{lstlisting}
-polo expenses provider openai send university-funding-check 'The university now includes the achievement supplement in conference funding. For each allowance request, check the base allowance and the supplement in the university systems and return the combined allowance with its conditions.'
-\end{lstlisting}
+\begin{conversationprompt}{To University Funding Check}
+\small
+Conference funding now includes the achievement supplement. Check it along with the base allowance in the university systems, and return the combined amount and conditions.
+\end{conversationprompt}
+
 
 The example assumes the supplement is accessible through the connected university tools.
 \texttt{Student Allowance} continues to ask the same question and compare the returned allowance with its own spending total.
@@ -308,10 +257,13 @@ The payment pair follows the same pattern: if the university replaces its financ
 Changing the December limit adjusts a value without requiring a new kind of state.
 The administrator can also add a responsibility that requires additional state:
 
-\begin{lstlisting}
-polo expenses provider openai send lab-budget 'From now on, also count how many expenses the lab approves. Start the count at zero now, reset it at the start of each month, and include it whenever you report the remaining budget.'
-\end{lstlisting}
+\begin{conversationprompt}{To Lab Budget}
+\small
+From now on, also count how many expenses the lab approves. Start the count at zero now, reset it at the start of each month, and include it whenever you report the remaining budget.
+\end{conversationprompt}
+
 
 \texttt{Lab Budget} now maintains an approval count alongside its spending total.
 In the month of the change, the count covers only approvals after the change; it does not reconstruct earlier approvals from discarded history.
 The definition sets both the additional state and how the object uses it.
+\endgroup
