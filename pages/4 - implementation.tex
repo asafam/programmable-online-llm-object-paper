@@ -30,14 +30,16 @@ is modified during execution, and when the executor reaches a step with
 $r(s_{i}) = 1$.
 
 \paragraph{Executor.}
-The executor advances the plan one cycle at a time. Given the current plan, the object's
-state, the incoming message, and any verifier feedback, it produces
+The executor advances the plan one cycle at a time. Given the object's definition $D$,
+working state $\sigma_k$, and incoming message $m$, it produces
 \[
-    \mathcal{E}(m,\ \pi_{k}) = (a_{k+1},\ T_{k+1},\ \sigma_{k+1},\ \pi_{k+1}),
+    \mathcal{E}(D,\ \sigma_k,\ m) = (a_{k+1},\ T_{k+1},\ \sigma_{k+1},\ \pi_{k+1}),
 \]
 the outgoing messages $a_{k+1}$, the tool-call log $T_{k+1}$, the resulting
 state $\sigma_{k+1}$, and the updated plan $\pi_{k+1}$ with completed steps marked
-\textsf{done}. The executor does not block within a cycle: peer messages and
+\textsf{done}. The working state contains the domain values and transient execution data,
+including the current plan and any verifier feedback.
+The executor does not block within a cycle: peer messages and
 tool calls are issued asynchronously, with responses arriving in later cycles.
 
 \paragraph{Verifier.}
@@ -65,8 +67,9 @@ ReAct may still operate within a single $\mathcal{E}$ call.
 
 LLM-objects in our paradigm are persistent, long-lived entities. This state is crucial
 for them to make informed decisions, adapt to changing circumstances, and maintain
-continuity in their behavior. State is implemented as a JSON object, updated by the
-executor in delta form rather than full replacements---a design that avoids context
+continuity in their behavior. The initial domain state is authored from the object's
+NL definition before any message is planned. State is implemented as a JSON object,
+updated by the executor in delta form rather than full replacements---a design that avoids context
 bloat as state grows. The planner and verifier have read access to the state, while
 the executor has read-write access.
 

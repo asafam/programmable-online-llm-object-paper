@@ -21,7 +21,7 @@ For a fixed model and inference configuration $\theta$, the object's initial sta
 \label{eq:state-initialization}
     \sigma_0 \sim \mathsf{Init}_{\theta}(D_0).
 \end{equation}
-The agent self--authors the initial state schema and initializes its values $\mathsf{Init}_{\theta}$ from the instructions in $D_0$.
+Through $\mathsf{Init}_{\theta}$, the agent self-authors the initial state schema and initializes its values from the instructions in $D_0$.
 An LLM-object then reads only three things on each invocation: its definition, state, and the incoming message.
 We write this as
 \begin{equation}
@@ -58,8 +58,9 @@ An incorrect state update can still affect later handlings; discarding the trace
 \small
 \begin{algorithmic}[1]
 \Require definition $D$, persistent state $\Sigma$, message $m$
+\State $\sigma \gets \textsc{WorkingCopy}(\Sigma)$
 \State $P \gets \textsc{FreshPlan}(D, \mathit{kind}(m))$
-\State $\sigma \gets \textsc{WorkingState}(\Sigma, P)$
+\State attach $P$ to $\sigma$ as transient execution state
 \Repeat
   \While{$P$ has ready steps or outstanding results}
     \ForAll{ready steps $s$ in $P$}
@@ -83,7 +84,9 @@ An incorrect state update can still affect later handlings; discarding the trace
 \end{algorithm}
 
 Algorithm~\ref{alg:handling} expands a handling into its internal steps.
-While a plan is open, $\sigma$ includes the object's working values and the current execution state: the plan $P$, its step statuses, bound results, and any reply being prepared.
+The persistent domain state $\Sigma$ is initialized from the object's definition at creation (Equation~\ref{eq:state-initialization}); each handling starts with a working copy of that existing state.
+While a handling is open, $\sigma$ also carries transient execution state: the plan $P$, its step statuses, bound results, and any reply being prepared.
+The plan organizes execution; it does not determine the domain state's schema or initialize its values.
 The selected step $s$ is part of that state, not a fourth source of information in Equation~\ref{eq:three-input-contract}.
 The equation applies at each invocation; a later tool result or peer reply enters as a new message and updates the working state before execution continues.
 The message $m$ in the algorithm identifies the original request; results received while it is open become part of $\sigma$.
@@ -100,7 +103,7 @@ A modification to the definition invalidates the cache, and the next message tri
 
 \subparagraph{Execute.}
 The executor receives the object's definition, working state, and incoming message.
-The working state includes the current plan and the results needed by its remaining steps.
+The working state contains the existing domain values together with the transient plan and results needed by its remaining steps.
 The harness walks the plan by readiness: the executor dispatches steps whose inputs are available, binding the plan's symbolic references to the event's concrete values, and emits tool calls and peer messages together with state updates and any reply.
 A step awaiting a tool result or peer reply is marked \textit{pending}; a local step or a send that requires no reply can complete without waiting for an incoming result.
 When a result arrives, it is bound into the working state, its step is marked \textit{done} or \textit{failed}, and execution continues with any newly ready steps.
