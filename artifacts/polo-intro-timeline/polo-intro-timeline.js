@@ -13,7 +13,9 @@ function line(x1,y1,x2,y2,o={}){shape('line',[x1,y1,x2,y2],o);}
 function curve(d,o={}){shape('path',[d],o);}
 function ellipse(x,y,w,h,o={}){shape('ellipse',[x,y,w,h],o);}
 function card(x,y,w,h,o={}){const r=Math.min(o.radius??2,3);curve(`M ${x+r} ${y} Q ${x} ${y} ${x} ${y+r} L ${x} ${y+h-r} Q ${x} ${y+h} ${x+r} ${y+h} L ${x+w-r} ${y+h} Q ${x+w} ${y+h} ${x+w} ${y+h-r} L ${x+w} ${y+r} Q ${x+w} ${y} ${x+w-r} ${y} Z`,{fill:WHITE,fillStyle:'solid',...o});}
-function text(x,y,value,size=22,color=INK,anchor='middle',bold=false,font=null){items.push({type:'text',x,y,text:value,size,color,anchor,bold,font:font||(bold?'LabelBold':'LabelRegular')});}
+// Font-size revision: titles gain 3 pt; all other labels gain 2 pt.
+const titleLabels=new Set(['POLO','Transcript memory','Structured, Self-Authored,','State Memory','Department Budget','Student Allowance','Expense Approver','Payments','Coordinator','APPROVED','PENDING REVIEW','RULE UPDATED','Memory']);
+function text(x,y,value,size=22,color=INK,anchor='middle',bold=false,font=null,sizeAdjusted=false){if(!sizeAdjusted)size+=titleLabels.has(value)?3:2;items.push({type:'text',x,y,text:value,size,color,anchor,bold,font:font||(bold?'LabelBold':'LabelRegular')});}
 function tip(x,y,a,color=INK){for(const d of [-.46,.46])line(x,y,x-12*Math.cos(a+d),y-12*Math.sin(a+d),{stroke:color,strokeWidth:2.8,roughness:.8});}
 function arrow(x1,y1,x2,y2,color=INK,dashed=false){line(x1,y1,x2,y2,{stroke:color,strokeWidth:2.7,...(dashed?{strokeLineDash:[7,6]}:{})});tip(x2,y2,Math.atan2(y2-y1,x2-x1),color);}
 function lock(cx,cy,s=1){curve(`M${cx-7*s} ${cy} L${cx-7*s} ${cy-7*s} C${cx-7*s} ${cy-19*s} ${cx+7*s} ${cy-19*s} ${cx+7*s} ${cy-7*s} L${cx+7*s} ${cy}`,{strokeWidth:2.7,roughness:.55});card(cx-11*s,cy,22*s,22*s,{fill:INK,strokeWidth:1.2,roughness:.6,radius:3});ellipse(cx,cy+7*s,4*s,5*s,{fill:WHITE,stroke:WHITE,fillStyle:'solid',roughness:.15,strokeWidth:1});line(cx,cy+8*s,cx,cy+15*s,{stroke:WHITE,strokeWidth:1.8,roughness:.2});}
@@ -91,6 +93,7 @@ function agentIcon(cx,cy,role='approve'){
 }
 // Syntax-colored JSON with a quiet background and explicit changed-row highlights.
 function jsonState(x,y,rows,size=16,leading=21,style={}){
+ size+=2;leading+=2;
  JSON.parse(rows.join('\n').replaceAll('\\n','\n'));
  const blockW=style.width??(Math.max(...rows.map(row=>measure(row,size,'Mono')))+16);
  const blockH=(rows.length-1)*leading+size+13;
@@ -103,7 +106,7 @@ function jsonState(x,y,rows,size=16,leading=21,style={}){
   let px=x;
   for(const token of row.match(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?|[^"\d]+/g)||[]){
    const color=token.startsWith('"')?'#365a75':/^-?\d/.test(token)?'#765270':'#616a72';
-   text(px,y+i*leading,token,size,color,'start',false,'Mono');px+=measure(token,size,'Mono');
+   text(px,y+i*leading,token,size,color,'start',false,'Mono',true);px+=measure(token,size,'Mono');
   }
  });
 }
@@ -118,7 +121,7 @@ for(const [x,label] of [[85,'3 March'],[685,'26 March']]){
  timelineMessage(x,26,415,66,'#1768ff');text(x+25,51,`Maya | ${label}`,16,WHITE,'start',true,'Emphasis');text(x+25,78,'$200 expense',24,WHITE,'start',true,'Emphasis');
 }
 timelineMessage(1285,26,435,66,'#4c00ff');cogwheel(1315,59,17);
-text(1346,46,'Modification',15,WHITE,'start',true,'Emphasis');text(1346,69,'$600 allowance',23,WHITE,'start',true,'Emphasis');text(1346,86,'for conf1',15,WHITE,'start',true,'Emphasis');
+text(1346,51,'Modification',15,WHITE,'start',true,'Emphasis');text(1346,78,'$600 allowance for conf1',23,WHITE,'start',true,'Emphasis');
 shape('polygon',[[[35,111],[1734,111],[1734,101],[1770,123],[1734,145],[1734,133],[35,133]]],{fill:INK,fillStyle:'solid',strokeWidth:1});
 italic(1805,129,'Time',16,INK);
 for(const [x,n] of [[295,'1'],[895,'2'],[1495,'3']]){ellipse(x,123,30,30,{fill:WHITE,fillStyle:'solid',strokeWidth:1});text(x,130,n,20);}
@@ -127,19 +130,19 @@ function edge(d,tx,ty,angle,active,color='#526471'){
  const ink=active?'#ff6d00':'#d8dde1';curve(d,{stroke:ink,strokeWidth:active?1.35:.8});tip(tx,ty,angle,ink);
 }
 function edgeLabel(x,y,label,color=GRAY){
- const w=measure(label,16,'LabelItalic')+12;
- shape('rectangle',[x-w/2,y-15,w,20],{fill:WHITE,fillStyle:'solid',stroke:'none'});italic(x,y,label,16,color);
+ const w=measure(label,18,'LabelItalic')+12;
+ shape('rectangle',[x-w/2,y-18,w,24],{fill:WHITE,fillStyle:'solid',stroke:'none'});italic(x,y,label,16,color);
 }
 function node(x,y,title,role,rows){
  // White knockouts keep graph edges clear of labels and JSON, without visible boxes.
- const titleW=measure(title,19,'LabelBold')+8;
- shape('rectangle',[x-titleW/2,y-58,titleW,21],{fill:WHITE,fillStyle:'solid',stroke:'none'});
+ const titleW=measure(title,22,'LabelBold')+8;
+ shape('rectangle',[x-titleW/2,y-62,titleW,26],{fill:WHITE,fillStyle:'solid',stroke:'none'});
  text(x,y-42,title,19,INK,'middle',true);agentIcon(x,y,role);
  const sx=role==='approve'?x-65:(role==='budget'||role==='payment'?x-70:x-99);
  const sy=role==='approve'?y+78:y+72;
  shape('rectangle',[sx-3,sy-39,130,23],{fill:WHITE,fillStyle:'solid',stroke:'none'});
- const codeW=Math.max(...rows.map(row=>measure(row,13.2,'Mono')))+8;
- shape('rectangle',[sx-3,sy-14,codeW,(rows.length-1)*18+20],{fill:WHITE,fillStyle:'solid',stroke:'none'});
+ const codeW=Math.max(...rows.map(row=>measure(row,15.2,'Mono')))+8;
+ shape('rectangle',[sx-3,sy-17,codeW,(rows.length-1)*20+24],{fill:WHITE,fillStyle:'solid',stroke:'none'});
  lock(sx+8,sy-32,.38);italic(sx+20,sy-23,'private state',14,GRAY,'start');
  const stage=Math.floor(x/600)+1;
  let changed=[];
@@ -169,16 +172,16 @@ function snapshot(ox,stage){
  node(C.x,C.y,'Coordinator','queue',!second?['{','  "queue": []','}']:['{','  "queue": [','    {"Maya": 200}','  ]','}']);
  if(first){
   edgeLabel(ox+215,291,'Budget check');edgeLabel(ox+355,294,'Check $200');
-  edgeLabel(ox+192,526,'Pay $200');italic(ox+500,367,'$180 → $380',18,'#365a75');
-  text(ox+300,778,'APPROVED',20,'#365d42','middle',true,'Emphasis');
+  edgeLabel(ox+192,526,'Pay $200');italic(ox+500,389,'$180 → $380',18,'#365a75');
+  text(ox+300,792,'APPROVED',20,'#365d42','middle',true,'Emphasis');
  }else if(second){
-  edgeLabel(ox+355,294,'Check $200');edgeLabel(ox+408,526,'Please review');
-  italic(ox+500,367,'$380 + $200 > $500',15);
-  text(ox+300,778,'PENDING REVIEW',20,'#725c39','middle',true,'Emphasis');
+  edgeLabel(ox+355,294,'Check $200');edgeLabel(ox+408,550,'Please review');
+  italic(ox+500,389,'$380 + $200 > $500',15);
+  text(ox+300,792,'PENDING REVIEW',20,'#725c39','middle',true,'Emphasis');
  }else{
   edge(`M${ox+295} 139 L${ox+295} 143 Q${ox+295} 153 ${ox+305} 153 L${ox+568} 153 Q${ox+594} 153 ${ox+594} 178 L${ox+594} 216 Q${ox+594} 232 ${ox+575} 232 L${S.x+36} 232`,S.x+36,232,Math.PI,true,'#755375');
-  italic(ox+500,367,'$380 → $580',18,'#755375');
-  text(ox+300,778,'RULE UPDATED',20,'#755375','middle',true,'Emphasis');
+  italic(ox+500,389,'$380 → $580',18,'#755375');
+  text(ox+300,792,'RULE UPDATED',20,'#755375','middle',true,'Emphasis');
  }
 }
 snapshot(0,1);snapshot(600,2);snapshot(1200,3);
@@ -218,14 +221,14 @@ text(28,554,'Transcript memory',22,INK,'start',true);
 italic(28,578,'Keep the history; reconstruct',16,GRAY,'start');italic(28,598,'the current situation at each decision',16,GRAY,'start');
 const history=[['Maya: $80',INK],['Noah: $45 / lunch',GRAY],['...',GRAY],['Maya: $100',INK],['tool: email sent',GRAY],['...',GRAY],['Maya: $200',INK]];
 // Editor-like memory view: line numbers are visual references, not stored fields.
-card(28,611,300,142,{fill:'#fafbfc',stroke:'#d5dce1',strokeWidth:.8});
+card(28,611,300,148,{fill:'#fafbfc',stroke:'#d5dce1',strokeWidth:.8});
 shape('rectangle',[29,612,298,22],{fill:'#edf0f2',fillStyle:'solid',stroke:'none'});
 text(40,627,'Memory',12,GRAY,'start',false,'Mono');
-shape('rectangle',[29,635,33,117],{fill:'#f0f2f4',fillStyle:'solid',stroke:'none'});
-line(63,635,63,752,{stroke:'#dce1e5',strokeWidth:.65});
+shape('rectangle',[29,635,33,123],{fill:'#f0f2f4',fillStyle:'solid',stroke:'none'});
+line(63,635,63,758,{stroke:'#dce1e5',strokeWidth:.65});
 history.forEach(([t,c],i)=>{
- text(55,650+i*15,String(41+i),11.7,'#919aa2','end',false,'Mono');
- text(75,650+i*15,t,13.3,c,'start',false,'Mono');
+ text(55,650+i*17,String(41+i),11.7,'#919aa2','end',false,'Mono');
+ text(75,650+i*17,t,13.3,c,'start',false,'Mono');
 });
 italic(128,777,'filter + sum',17,INK);arrow(30,787,239,787,'#53616c');text(290,790,'$380',25,INK,'middle',true);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
