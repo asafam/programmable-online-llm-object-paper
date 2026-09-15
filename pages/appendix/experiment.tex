@@ -316,21 +316,24 @@ used a pool of up to 32 isolated OpenClaw worker containers (Docker 29.4.0) runn
 concurrently on the host. LLM inference was performed remotely via the Azure
 OpenAI API.
 
-\begin{table*}
-  [ht]
+\begin{table}[ht]
+\caption{Structural comparison of the three evaluated configurations. All three
+  are given the same benchmark example but in the form that matches each configuration's
+  architecture; downstream infrastructure (modifications, events, tools, judge) is
+  identical across the row.}
+\label{tab:configs}
+
+
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}l l l l l@{}}
+  \begin{tabularx}{\linewidth}{@{}p{2.2cm}p{2.0cm}XXX@{}}
     \toprule \textbf{Configuration} & \textbf{Agents per TC} & \textbf{Input form}            & \textbf{System prompt}       & \textbf{Routing}                          \\
     \midrule OpenClaw single-agent  & 1                      & Original workflow instructions & Step sequence + tool catalog & Agent decides internally                  \\
     OpenClaw multi-agent            & $|V|$ (one per node)   & Derived agent graph            & Per-node role+behavior text  & OpenClaw A2A protocol over $E$            \\
     \paradigmNameShort{}            & $|V|$ (one per node)   & Derived agent graph            & Per-node role+behavior text  & \paradigmNameShort{} message bus over $E$ \\
     \bottomrule
-  \end{tabular}
-  \caption{Structural comparison of the three evaluated configurations. All three
-  are given the same benchmark example but in the form that matches each configuration's
-  architecture; downstream infrastructure (modifications, events, tools, judge) is
-  identical across the row.}
-  \label{tab:configs}
-\end{table*}
+  \end{tabularx}
+  
+  
+\end{table}

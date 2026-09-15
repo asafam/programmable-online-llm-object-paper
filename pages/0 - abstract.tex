@@ -3,7 +3,7 @@ The dominant paradigm for building software with LLMs is agent-assisted code gen
 We ask not whether LLMs can produce software, but whether they can \emph{be} it.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 % state
-The paradigm's core proposition is a memory discipline: an LLM-object holds structured, private, and self-authored state with the semantics of program variables.
+The paradigm's core proposition is a new memory discipline: an LLM-object holds structured, private, and self-authored state with the semantics of program variables.
 The object derives its state schema from its natural language definition and can revise it when that definition changes.
 Each message handling writes the new values, past values are not retained, and every handling depends only on the object's definition, its state, and the incoming message, however long the system has been running.
 % benchmark

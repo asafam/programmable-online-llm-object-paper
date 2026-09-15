@@ -4,18 +4,20 @@
 We run three experiments: the full evaluation on \benchmarkName{}, an ablation of \paradigmNameShort{}'s design choices, and an external evaluation on Memora~\citep{uddin2026recall}. All systems use a. low thinking model\footnote{\texttt{GPT-5-nano}} at temperature 0.0 and act on the same deterministic mock environment. Full configurations, baseline descriptions, judging protocol, and metric definitions are in Appendix~\ref{app:experiment}.
 
 \paragraph{\benchmarkName{}.}
-We compare \paradigmNameShort{} against four agent frameworks---OpenClaw~\citep{openclaw}, LangGraph~\citep{langgraph}, CrewAI~\citep{crewai}, and Letta~\citep{packer2023memgpt}---each in a single-agent and a multi-agent configuration built from the same LLM-derived decomposition, so all systems face the same task split. The four frameworks keep the past as records---a transcript replayed, notes searched, interactions retrieved, memory blocks the agent may edit---whereas in \paradigmNameShort{} folding is a mandatory stage and the folded state is all that survives an event. Modifications are delivered to every system as ordinary messages through its native input. An LLM judge panel from three model families scores the tool calls each system makes against the example's expected calls, per event; we report pass rate over all graded events and over the \emph{decisive} events---those whose correct handling depends on accumulated state---plus pass$^3$ for run-to-run reliability and cost per event.
+To evaluate the complete paradigm, we compare \paradigmNameShort{} against four agent frameworks---OpenClaw~\citep{openclaw}, LangGraph~\citep{langgraph}, CrewAI~\citep{crewai}, and Letta~\citep{packer2023memgpt}---each in a single-agent and a multi-agent configuration built from the same LLM-derived decomposition, so all systems face the same task split. The four frameworks keep the past as records---a transcript replayed, notes searched, interactions retrieved, memory blocks the agent may edit---whereas in \paradigmNameShort{} folding is a mandatory stage and the folded state is all that survives an event. Modifications are delivered to every system as ordinary messages through its native input. An LLM judge panel from three model families scores the tool calls each system makes against the example's expected calls, per event; we report pass rate over all graded events and over the \emph{decisive} events---those whose correct handling depends on accumulated state---plus pass$^3$ for run-to-run reliability and cost per event.
 
 \paragraph{Ablations.}
 We ablate the three choices that define \paradigmNameShort{}, changing one at a time. 
 \emph{Memory}: folded state versus the conversational transcript versus both, testing the central claim that state is a better carrier of the past than a record of it. 
-\emph{Stages}: disabling compile, dispatch, verify, and fold in turn, attributing performance to each stage of event processing.
+\emph{Stages}: disabling compile, dispatch, verify, and state update in turn, attributing performance to each stage of event processing.
 \emph{Topology}: multi-objects versus a single-object holding the workflow. 
 
 \paragraph{Memora.}
-To test the memory discipline outside our own benchmark, we evaluate on Memora's reasoning task, whose structure matches our regime: quantities accumulated over months of sessions against standing goals, with updates and invalidations. We map each session to an event and declare the persona's memory types (budgets, activities, goals) as the object's state. We rerun Memora's published memory-agent baselines under our model for a matched comparison, and report FAMA across the weekly, monthly, and quarterly durations, where published systems degrade as histories grow.
-
-
-
-
-
+To test the memory discipline---state representation and schema authorship---outside our own benchmark, we evaluate on Memora's reasoning task, whose structure matches our regime: quantities accumulated over months of sessions against standing goals, with updates and invalidations. 
+We compare self-authored and hand-authored schemas within the same multi-object architecture, using identical bookkeeping requirements, routing, tools, and answering procedure. Both retain raw dated entries for later querying; they differ in who specifies the state schema.
+We also evaluate a single-agent ReAct + search baseline, a plain single-agent transcript, and a no-memory baseline. The comparison with ReAct + search changes both memory and architecture and therefore does not isolate the memory discipline.
+We report FAMA and token cost across the evaluated durations, using repeated runs and paired comparisons by persona.
+We measure memory-building cost per persona and duration, and input tokens per question separately. POLO's question-answering costs are profiled on one persona per duration; plain-transcript input tokens are counted from the answer prompt.
+% TODO: Document the answering fallback used by the reported runs and confirm
+% that the cost profiles use the same setting. The source matrix reports a 7.5%
+% fallback rate in an audit, with raw state passed directly to the answerer.

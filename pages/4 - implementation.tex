@@ -31,22 +31,22 @@ $r(s_{i}) = 1$.
 
 \paragraph{Executor.}
 The executor advances the plan one cycle at a time. Given the object's definition $D$,
-working state $\sigma_k$, and incoming message $m$, it produces
+working context $w_k$, and incoming message $m$, it produces
 \[
-    \mathcal{E}(D,\ \sigma_k,\ m) = (a_{k+1},\ T_{k+1},\ \sigma_{k+1},\ \pi_{k+1}),
+    \mathcal{E}(D,\ w_k,\ m) = (a_{k+1},\ T_{k+1},\ w_{k+1},\ \pi_{k+1}),
 \]
 the outgoing messages $a_{k+1}$, the tool-call log $T_{k+1}$, the resulting
-state $\sigma_{k+1}$, and the updated plan $\pi_{k+1}$ with completed steps marked
-\textsf{done}. The working state contains the domain values and transient execution data,
+working context $w_{k+1}$, and the updated plan $\pi_{k+1}$ with completed steps marked
+\textsf{done}. The working context contains a copy of the persistent domain state $\sigma_t$ and transient execution data,
 including the current plan and any verifier feedback.
 The executor does not block within a cycle: peer messages and
 tool calls are issued asynchronously, with responses arriving in later cycles.
 
 \paragraph{Verifier.}
 The verifier $\mathcal{V}$ compares the execution against the plan, given the resulting
-state, and returns a verdict with feedback:
+working context, and returns a verdict with feedback:
 \[
-    \mathcal{V}(a_{k+1},\ \sigma_{k+1},\ \pi_{k+1}) = (v_{k+1},\ \phi_{k+1}).
+    \mathcal{V}(a_{k+1},\ w_{k+1},\ \pi_{k+1}) = (v_{k+1},\ \phi_{k+1}).
 \]
 The verdict $v$ is \textsf{pass} when every step the executor should have
 completed is marked \textsf{done} and the resulting state is consistent with the

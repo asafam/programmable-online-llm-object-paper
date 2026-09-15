@@ -1,172 +1,319 @@
 \section{Results}
 \label{sec:results}
 
-\begin{table*}
+% TODO: Replace every numerical placeholder and check every interpretation
+% against the completed runs before removing the visible draft markers.
+% Memora FAMA scores are supplied results; other numerical entries remain placeholders.
+% TODO: Aggregate repetitions within workflow/persona before computing between-unit SD.
+% TODO: Count all setup, retries, auxiliary calls, and billed reasoning; exclude judging.
+% TODO: Keep repetitions together when resampling workflows; log startup time separately.
+\newcommand{\resultzero}{\ensuremath{0.0 \pm 0.0}}
+\newcommand{\resultdraft}[1]{\par\noindent\textit{[Draft interpretation: #1]}}
+\newcommand{\resultsquare}{%
+    \begin{tikzpicture}
+        \draw[line width=0.6pt] (0,0) rectangle (2.6,2.6);
+    \end{tikzpicture}%
+}
+
+\noindent\textbf{Draft.} Memora scores and cost measurements are provided results. Other
+findings, including their headings, are provisional; zeros and squares are placeholders.
+
+\subsection{\benchmarkName{}: Performance and Efficiency}
+\label{sec:results:workmem}
+
+We test whether \paradigmNameShort{} can handle ongoing workflows accurately
+and efficiently compared with single-agent and multi-agent systems.
+
+\paragraph{\paradigmNameShort{} makes more correct decisions.}
+\resultdraft{\paradigmNameShort{} correctly handles $0.0\%$ of events that depend
+on accumulated state, compared with $0.0\%$ for [strongest baseline]. It handles
+$0.0\%$ correctly in all three runs, compared with $0.0\%$
+(Table~\ref{tab:live-modification}).}
+
+\begin{table}[htbp]
+\caption{\benchmarkName{} pass rates (\%; mean $\pm$ SD across
+    workflows, after averaging runs). Base: before a rule change; On-Mod: later
+    events affected by it; Off-Mod: later events unaffected by it.
+    Pass$^3$: percentage of events passing all three runs.}
+\label{tab:live-modification}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{llrrrrrr}
+        \toprule
+        System & Agents & All & Decisive & Base & On-Mod & Off-Mod & Pass$^3$ \\
+        \midrule
+        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        \midrule
+        LangGraph & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        LangGraph & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        Letta     & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        Letta     & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        CrewAI    & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        CrewAI    & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        OpenClaw  & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        OpenClaw  & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+
+\paragraph{Lower token use and faster responses.}
+\resultdraft{\paradigmNameShort{} uses $0.0\%$ of [baseline]'s tokens per event
+and responds in a median of $0.0$ seconds, compared with $0.0$ seconds
+(Table~\ref{tab:results:efficiency}). Figure~\ref{fig:results:tradeoff} compares
+accuracy against cost and response time.}
+
+\begin{table}[htbp]
+\caption{Cost per event, including setup spread across events
+    and all processing, excluding judging. Values are means $\pm$ SD across
+    workflow averages. Response times are the median and 95th percentile (P95).
+    Output counts include reasoning tokens.}
+\label{tab:results:efficiency}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{llrrrrrr}
+        \toprule
+        & & \multicolumn{2}{c}{Tokens/event} & Calls/event & Cost/event & \multicolumn{2}{c}{Latency (s)} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){7-8}
+        System & Agents & Input & Output & LLM & USD & Median & P95 \\
+        \midrule
+        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        \midrule
+        LangGraph & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        LangGraph & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        Letta     & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        Letta     & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        CrewAI    & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        CrewAI    & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        OpenClaw  & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        OpenClaw  & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Accuracy vs. cost
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Accuracy vs. latency
+    \end{minipage}
+    \caption{Accuracy on state-dependent events versus
+    (a) cost per event and (b) median response time. Each point is one system configuration.}
+    \label{fig:results:tradeoff}
+\end{figure}
+
+\paragraph{Cost stays stable as events accumulate.}
+\resultdraft{\paradigmNameShort{} maintains its accuracy and token use per event
+as the workflow continues, while [baseline] requires more tokens
+(Figure~\ref{fig:results:over-time}).}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Tokens per event
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Decisive pass rate
+    \end{minipage}
+    \caption{Tokens per event and accuracy on state-dependent
+    events as workflows progress from start to finish. The planned 95\%
+    confidence intervals resample complete workflows.}
+    \label{fig:results:over-time}
+\end{figure}
+
+\paragraph{Rule changes preserve ongoing work.}
+\resultdraft{\paradigmNameShort{} correctly handles $0.0\%$ of events affected
+by a rule change and $0.0\%$ of unaffected events
+(Table~\ref{tab:live-modification}). Its lead grows with the number of workflow
+domains and is largest for [modification type]
+(Figure~\ref{fig:complexity-modifications}).}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Workflow complexity
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Modification type
+    \end{minipage}
+    \caption{Accuracy by (a) number of workflow domains
+    and (b) type of rule change. Panel (a) uses state-dependent events; panel (b)
+    uses events affected by the change. Planned intervals: 95\%, resampling workflows.}
+    \label{fig:complexity-modifications}
+\end{figure}
+
+\paragraph{Error taxonomy.}
+We group \paradigmNameShort{} failures by what goes wrong:
+\emph{definition or schema} (a rule is misunderstood or a needed field is missing),
+\emph{state update} (a value is lost, duplicated, or changed incorrectly),
+\emph{communication} (a message is missing, misdirected, or out of order),
+\emph{decision} (the wrong action is chosen from correct information), or
+\emph{tool use} (the wrong tool or arguments are used).
+We label the first visible error in each failed event; unclear cases remain unresolved.
+\resultdraft{[Category] accounts for $0.0\%$ of [N] inspected failures,
+followed by [category] at $0.0\%$.}
+% TODO: Specify failure sampling, annotators, and adjudication before reporting counts.
+
+\FloatBarrier
+\subsection{Design Ablations}
+\label{sec:results:ablations}
+
+We test which parts of \paradigmNameShort{} contribute to accuracy and cost by
+changing one design choice at a time on \benchmarkName{}
+(Table~\ref{tab:results:ablations}).
+
+\begin{table}[htbp]
+\caption{One design choice changed at a time.
+    Scores and costs are averaged as in Tables~\ref{tab:live-modification}
+    and~\ref{tab:results:efficiency}. Making states visible lets objects read
+    each other's state, but each object still writes only its own.
+    Processing variants: Appendix~\ref{sec:ablations}.}
+\label{tab:results:ablations}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{llrrrrr}
+        \toprule
+        Choice & Configuration & All (\%) & Decisive (\%) & Pass$^3$ (\%) & Tokens/event & Median latency (s) \\
+        \midrule
+        Reference & Full \paradigmNameShort{} & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        \midrule
+        Memory & Transcript only & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+               & State + transcript & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        \midrule
+        Stages & No compile & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+               & Single-call execution & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+               & No verify & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+               & Append records instead of folding & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        \midrule
+        Topology & Single object & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        Visibility & All object states visible & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+% TODO: Specify the visibility variant in the experiment protocol
+% before running it. It is distinct from merging all objects into one.
+
+\paragraph{State improves accuracy at lower cost.}
+\resultdraft{Replacing the transcript with state raises accuracy on
+state-dependent events by $0.0$ points and reduces token use by $0.0\%$.
+Keeping the transcript alongside state yields [result].}
+
+\paragraph{Processing stages improve execution.}
+\resultdraft{Removing [stage] lowers accuracy by $0.0$ points, the largest drop
+among the stages. Removing [stage] shortens response time by $0.0\%$ with
+[change in accuracy].}
+
+\paragraph{Separate objects and private state improve accuracy.}
+\resultdraft{Using one object for the entire workflow lowers accuracy by $0.0$
+points. Keeping separate objects but letting them read all states lowers it by
+$0.0$ points.}
+
+\FloatBarrier
+\subsection{Memora: Schema Authorship}
+\label{sec:results:memora}
+
+We test whether an LLM can define a useful state structure without a developer specifying its fields. We compare self-authored and hand-authored state under the same bookkeeping instructions. Both store individual values and dates and compute totals when answering questions. The Hand-authored structured state instructions were composed by a seasoned human developer. 
+
+\begin{table}[htbp]
+\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores.
+    Weekly and monthly authored-state runs build separate memories; quarterly
+    runs repeat answering over one memory, so their intervals cover answering
+    variation only.}
+\label{tab:results:memora}
     \centering
     \small
-    \begin{tabular}{l|c|c|c|c|c|c}
-        \hline
-        \textbf{System}         & \textbf{Base}           & \textbf{On-Mod}         & \textbf{Off-Mod}        & $\,\overline{\mathbf{H}}\,$ & \textbf{Time (s)} & \textbf{Tokens}       \\
-        \hline
-        Ours                    & \textbf{67.6 $\pm$ 3.1} & \textbf{57.0 $\pm$ 2.9} & \textbf{61.5 $\pm$ 3.6} & 0.352                       & \textbf{169.39}   & 770,314/38,031        \\
-        OpenClaw (single-agent) & 43.7 $\pm$ 3.4          & 49.0 $\pm$ 3.1          & 49.2 $\pm$ 3.7          & 0.298                       & 348.76            & \textbf{74,375/1,723} \\
-        OpenClaw (multi-agent)  & 32.7 $\pm$ 4.7          & 42.6 $\pm$ 4.6          & 42.0 $\pm$ 5.6          & \textbf{0.164}              & 360.11            & 336,042/4,910         \\
-        \hline
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Configuration & Weekly & Monthly & Quarterly \\
+        \midrule
+        Hand-authored & $56.1 \pm 13.3$ & $22.1 \pm 11.3$ & $10.0 \pm 4.5$ \\
+        Self-authored & $47.1 \pm 15.3$ & $28.0 \pm 5.9$ & $8.2 \pm 5.9$ \\
+        \midrule
+        ReAct + search & $20.9 \pm 0.9$ & $13.3 \pm 8.0$ & $5.7 \pm 2.9$ \\
+        Plain transcript & $15.5 \pm 5.9$ & $9.5 \pm 9.2$ & $4.0 \pm 6.4$ \\
+        No memory & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        \bottomrule
     \end{tabular}
-    \caption{Results on \benchmarkName{}. \paradigmNameShort{} outperforms both OpenClaw
-    baselines on pre- (\textbf{Base}), post- (\textbf{On-Mod}), and regression (\textbf{Off-Mod})
-    modification events.}
-    \label{tab:live-modification}
-\end{table*}
+    
+    
+\end{table}
+% TODO: Document the plain-transcript and no-memory answering
+% procedures, along with sample counts and the unit used to estimate each CI.
 
-\begin{figure*}
+\paragraph{No evidence that hand-authored state is better.}
+The weekly and quarterly advantages of hand-authored state are not statistically significant. The self-authored state performs better on the monthly benchmark. This does not establish equivalence: the weekly paired 95\% confidence interval for hand minus self spans $[-19.6, +37.6]$ FAMA points, allowing substantial differences in either direction.
+Figure~\ref{fig:results:memora} shows scores across personas and repeated runs.
+
+
+\paragraph{\paradigmNameShort{} scores above the single-agent baselines.}
+Both self-authored and hand-authored state have higher mean scores than ReAct + search and plain transcript. 
+All methods with memory score lower on longer histories.
+
+
+\paragraph{Fewer tokens per question in initial profiling.}
+In the profiled examples, self-authored state uses 8.0\% of the plain single-agent transcript's input tokens per question monthly and 6.2\% quarterly (Table~\ref{tab:results:memora-cost}).
+As session count grows from 155 to 1,991, its question-answering input stays within 15.4--20.7K tokens. 
+However, \paradigmNameShort{}'s memory-building cost makes it more expensive overall than the plain transcript.
+
+\begin{table}[htbp]
+\caption{Preliminary input tokens per question, not averages across personas.
+    POLO uses one profiled persona per duration; plain-transcript tokens are
+    counted from the answer prompt. Dashes: not reported.
+    $^{*}$The quarterly transcript is truncated to the context window.}
+\label{tab:results:memora-cost}
     \centering
-    \includegraphics[width=0.47\textwidth]{
-        artifacts/mod_types_by_objects_completion.pdf
-    }
-    \hfill
-    \includegraphics[width=0.47\textwidth]{artifacts/mod_types_post_mod.pdf}
-    \caption{%
-    (Left) Completion rate is more robust as complexity grows for
-    \paradigmNameShort{} than both OpenClaw variants.
-    %
-    (Right) \paradigmNameShort{} handles all types of modification consistently
-    better than both OpenClaw variants. The performance gap is largest on the most
-    complex modification type, which requires reasoning across multiple domains.}
-    \label{fig:complexity-modifications}
-\end{figure*}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        & Weekly & Monthly & Quarterly \\
+        \midrule
+        Sessions & 155 & 615 & 1,991 \\
+        \midrule
+        POLO (self-authored) & 20,715 & 18,704 & 15,437 \\
+        Plain transcript & 59,880 & 232,882 & 249,825$^{*}$ \\
+        ReAct + search & --- & --- & --- \\
+        \midrule
+        POLO / plain transcript (\%) & 34.6 & 8.0 & 6.2 \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+% TODO: Replace these profiles with mean query tokens across all 10 personas
+% and matched repetitions for self-authored POLO, plain transcript, and ReAct + search.
+% Average questions and repetitions within persona before averaging personas.
+% TODO: Sum input tokens over every LLM call needed to answer each question,
+% including ReAct search iterations, internal object calls, and retries; exclude judging.
+% TODO: Record output tokens and monetary cost separately from answering input tokens.
+% The inspected outputs/memora_turns.jsonl contains fold calls only; it cannot
+% supply query-cost averages. Do not treat the existing figures as benchmark means.
 
-\paragraph{\paradigmNameShort{} wins on execution and modification.}
-\paradigmNameShort{} wins on all three event categories leading single-agent
-OpenClaw by 7--25 points and multi-agent OpenClaw by 19--35 points (Table~\ref{tab:live-modification}).
-% single agent OC > multi agent OC, but our system > both.
-Prior work reports that single-agent systems often outperform multi-agent ones
-at modest task complexity~\citep{Tran2026SingleAgentLOA,Xu2026RethinkingTVA,Zhao2026WhenDMA};
-our results corroborate that ordering between the two OpenClaw variants, yet \paradigmNameShort{}---a
-multi-object system---surpasses both.
+% Source: programmable-online-llm-objects/evaluations/MEMORA_FINAL_MATRIX.md.
+% TODO: Verify that cost profiles and score runs use the same answer-time fallback
+% setting; the source reports some answers bypassing the object graph.
 
-\paragraph{\paradigmNameShort{}'s lead widens with workflow complexity.}
-In the 3--6 domain range, \paradigmNameShort{}'s completion rate stays above 49\%
-while single-agent OpenClaw drops from 60\% to 21\% and multi-agent OpenClaw drops
-from 21\% to 7\% (Figure~\ref{fig:complexity-modifications}, left). At extreme complexity
-(7+ domains), OpenClaw variants collapse to near zero, while
-\paradigmNameShort{} still completes 17\% of workflows.
-
-\paragraph{Non-blocking execution keeps \paradigmNameShort{} fast.}
-\paradigmNameShort{} issues more LLM calls per example than single-agent
-OpenClaw, yet runs $2\times$ faster wall-clock time (169s vs.\ 349s) (Table~\ref{tab:live-modification}).
-Multi-agent OpenClaw, configured in async mode, runs slower than single-agent OpenClaw
-(360s vs.\ 349s). The non-blocking design of LLM-objects (Section~\ref{sec:plan-execute-verify})---peer
-messages and tool calls yield immediately rather than serializing---it lets calls overlap.
-Compared to multi-agent OpenClaw, \paradigmNameShort{} uses roughly $2\times$
-the input tokens, reflecting the cost of plan-execute-verify reasoning per object.
-
-\paragraph{Consistency reflects correctness, not the other way around.}
-Multi-agent OpenClaw has the lowest entropy ($\overline{H}= 0.164$), but this reflects
-consistent failure rather than reliable behavior: it pairs with the lowest pass
-rates across the board. \paradigmNameShort{} and single-agent OpenClaw show
-similar entropy ($\sim$0.30--0.35), indicating comparable run-to-run variation;
-\paradigmNameShort{}'s higher pass rates mean its variation occurs at a higher correctness
-baseline.
-
-% \paragraph{LLM-objects outperform both baselines.}
-% The multi-agent OpenClaw baseline performs the worst, completing the fewest workflows
-% and showing the lowest pass rate. The single-agent OpenClaw variant performed
-% better than its multi-agent counterpart but still trails our LLM-object
-% implementation, which achieves the highest pass rate of the three and handles all
-% types of modifications better.
-% % complexity
-% Moreover, as workflow complexity grows---more domains per workflow---\paradigmNameShort{}'s
-% shows a growing difference in workflow completion rate compared to both OpenClaw
-% variants, which degrade (Figure~\ref{fig:complexity-modifications}).
-% % our mult-agent system's design > Single-agent OC > multi-agent OC.
-% Prior work reports that single-agent systems are often stronger than multi-agent
-% ones on tasks of modest complexity~\citep{Tran2026SingleAgentLOA,Xu2026RethinkingTVA,Zhao2026WhenDMA};
-% our results corroborate that ordering between the two OpenClaw variants, but show
-% that a multi-object system with the right architecture outperforms both and scales
-% where they do not.
-% % LLM-object issues
-% The residual LLM-object failures are not coordination failures but reduce to
-% model-capacity limits---malformed tool arguments, weak plan construction, or
-% misjudged step evaluations.
-
-% \paragraph{Architecture, not scale, decides the failure mode.}
-% Multi-agent OpenClaw fails at the macro level---on inter-agent communication: an
-% agent is forgotten in a chain, or a hand-off drops mid-sequence. The single-agent
-% variant masks these coordination failures by collapsing the system into one
-% agent, and so its failures concentrate at the micro level---incorrect or missing
-% tool calls along a sequence---a signature of weaker ability to carry the logic of
-% a long workflow end-to-end. The LLM-object paradigm addresses both aspects
-% within a single mechanism: peer messages and tool calls are uniformly steps inside
-% a plan that the object executes and self-verifies (Section~\ref{sec:plan-execute-verify}).
-
-% \paragraph{Non-blocking LLM-objects run as fast as a one agent.}
-% Despite issuing more LLM calls---multiple objects, each running a plan-execute-verify
-% loop---the LLM-object mean time to process an event is comparable to the single-agent
-% baselines ($\times 2$ better than the multi-agent variant). Concurrency is
-% facilitate by the non-blocking design of the LLM- objects. The corresponding
-% trade-off is token consumption, which is roughly $\times 10$ that of the single-agent
-% baseline.
-% Two design choices drive this: the plan-execute-verify loop on every
-% step, and the design prior of distributing work across many object-local plans rather
-% than a single monolithic one.
-
-% \subsection{\paradigmNameShort{} vs. OpenClaw: better performance and scale}
-% % The headline result: pass rate on live modification.
-% % Before/after/irrelevant-event design.
-% % POLO vs OpenClaw-single vs OpenClaw-multi.
-% Table~\ref{tab:live-modification} summarizes the pass rates when running the
-% \benchmarkName{} benchmark with \paradigmNameShort{} and OpenClaw's single- and multi-agent.
-% We observe that \paradigmNameShort{}'s pass rate exceeded OpenClaw's multi-agent,
-% and matched OpenClaw's single-agent on the live modification benchmark (Figure~\ref{tab:live-modification}).
-% Figure~\ref{fig:complexity-modifications} shows that as the task complexity increases
-% --- more domains in the workflow --- \paradigmNameShort{}'s pass rate remains
-% stable while OpenClaw's setups degrade.
-% % while \paradigmNameShort{} scales its agents and coordinates them through a plan-execute-verify
-% % loop. OpenClaw's multi-agent configuration performs significantly worse across all
-% % conditions, indicating that its design is not robust to the coordination
-% % challenges of this workflow.
-% LLM-based systems cannot fully replace traditional code because of their inherent
-% non-determinism, visible as nonzero entropy ($\bar{H}$) for \paradigmNameShort{}
-% and OpenClaw's single- and multi-agent configuration.
-% % OpenClaw's multi-agent configuration
-% % exhibits lower entropy only because it fails consistently.
-
-% This performance comes at a token cost: \paradigmNameShort{} consumes more than
-% 7$\times$ the input tokens of OpenClaw's single-agent and more than 2$\times$
-% its multi-agent configuration, since the plan-execute-verify loop requires multiple
-% LLM interactions while OpenClaw runs a single agent end-to-end. The performance
-% gap suggests this cost is justified at this complexity level. Prompt caching techniques
-% can mitigate this to some extent. The system's non-determinism is observed in
-% its entropy and instability rates.
-
-% \subsection{Error Analysis}
-% % Cross-cutting error analysis.
-% % What patterns emerge across the four experiments above?
-% % Are \paradigmNameShort and OpenClaw's failure modes structurally different?
-
-% \paragraph{Coordinating agents to reason through workflows is a real challenge.}
-% % multi-agent OpenClaw
-% The multi-agent OpenClaw's major root cause of failures is the lack of
-% coordination between its sub-agents. The OpenClaw single-agent masks this failure
-% mode by running a single agent through the entire workflow, but the multi-agent's
-% design surfaces it. This failure mode accounts for 43\% of the multi-agent's
-% failures. Mid-chain agent emits incomplete or wrong dispatch; downstream agent
-% fails to call all of its peer agents or dont call them at all. The plan-execute-verify
-% (Section~\ref{sec:plan-execute-verify}) loop in \paradigmName mitigate this issue
-% successfully. The rest of the multi-agent's failures are the same weak model
-% failure mode as the other two systems.
-
-% \paragraph{Weak model is a common source of failure.}
-% % both POLO and OpenClaw
-% The leading failure mode for both \paradigmNameShort{} and OpenClaw's single-agent
-% configuration is the same: tool-calling errors --- invoking the wrong tool, or
-% omitting required arguments. This accounts for 31\% and 42\% of the observed failures,
-% respectively. These kinds of failures a stronger model will most likely fix.
-% % Just OC single-agent
-% The OpenClaw single-agent also falesfaly claimed to complete the necessary steps
-% in the workflow prematurely. This failure is 3x the magnitude of this phenomenon
-% in \paradigmNameShort{}, suggesting that the \emph{single} agent is producing
-% one long narrative response covering many action and thus gets confused about
-% reasoning through the workflow. A stronger model may mitigate this failure mode,
-% but will likely meet it at scale as the workflow grows in complexity.
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Paired persona scores
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Repeated runs
+    \end{minipage}
+    \caption{Planned authorship comparison for [duration]:
+    (a) each persona's mean hand-authored score against its self-authored score;
+    (b) scores from repeated runs for each persona and method.}
+    \label{fig:results:memora}
+\end{figure}

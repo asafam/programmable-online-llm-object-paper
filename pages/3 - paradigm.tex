@@ -57,39 +57,40 @@ An incorrect state update can still affect later handlings; discarding the trace
 \label{alg:handling}
 \small
 \begin{algorithmic}[1]
-\Require definition $D$, persistent state $\Sigma$, message $m$
-\State $\sigma \gets \textsc{WorkingCopy}(\Sigma)$
+\Require definition $D$, persistent state $\sigma_t$, message $m$
+\State $w \gets \textsc{WorkingCopy}(\sigma_t)$
 \State $P \gets \textsc{FreshPlan}(D, \mathit{kind}(m))$
-\State attach $P$ to $\sigma$ as transient execution state
+\State attach $P$ to $w$ as transient execution state
 \Repeat
   \While{$P$ has ready steps or outstanding results}
     \ForAll{ready steps $s$ in $P$}
       \If{$s$ is a branch or loop}
-        \State resolve $s$ using $\sigma$; update $P$
+        \State resolve $s$ using $w$; update $P$
       \Else
-        \State $(a, \Delta\sigma, r) \gets \textsc{Execute}(D, \sigma, m, s)$
-        \State apply $\Delta\sigma$ and retain reply $r$ in $\sigma$
+        \State $(a, \Delta\sigma, r) \gets \textsc{Execute}(D, w, m, s)$
+        \State apply $\Delta\sigma$ and retain reply $r$ in $w$
         \State dispatch $a$; update the status of $s$
       \EndIf
     \EndFor
     \If{no step is ready but a result is outstanding}
-      \State \textbf{await} a result; update $\sigma$ and $P$
+      \State \textbf{await} a result; update $w$ and $P$
     \EndIf
   \EndWhile
   \State verify $P$; reopen retryable missing work
 \Until{$P$ is terminal and no repair is pending}
-\State $\Sigma \gets \textsc{CommitState}(\sigma)$ \Comment{update state}
+\State $\sigma_{t+1} \gets \textsc{CommitState}(w)$ \Comment{update state}
 \State \Return the collected reply, if requested
 \end{algorithmic}
 \end{algorithm}
 
 Algorithm~\ref{alg:handling} expands a handling into its internal steps.
-The persistent domain state $\Sigma$ is initialized from the object's definition at creation (Equation~\ref{eq:state-initialization}); each handling starts with a working copy of that existing state.
-While a handling is open, $\sigma$ also carries transient execution state: the plan $P$, its step statuses, bound results, and any reply being prepared.
+The persistent domain state is denoted by $\sigma$ throughout: $\sigma_0$ is initialized from the definition, and $\sigma_t$ is the state before invocation $t$.
+The working context $w$ holds a copy of that state together with transient execution data: the plan $P$, its step statuses, bound results, and any reply being prepared.
+\textsc{CommitState} retains the updated domain values as $\sigma_{t+1}$ and discards the transient execution data.
 The plan organizes execution; it does not determine the domain state's schema or initialize its values.
-The selected step $s$ is part of that state, not a fourth source of information in Equation~\ref{eq:three-input-contract}.
-The equation applies at each invocation; a later tool result or peer reply enters as a new message and updates the working state before execution continues.
-The message $m$ in the algorithm identifies the original request; results received while it is open become part of $\sigma$.
+At internal executor invocations, the state argument is the working context $w$, which also contains the selected step $s$.
+A later tool result or peer reply enters as a new message and updates $w$ before execution continues.
+The message $m$ in the algorithm identifies the original request; results received while it is open become part of $w$.
 \textsc{FreshPlan} instantiates a cached template, or compiles one if needed, with fresh bindings and step statuses.
 Applying $\Delta\sigma$ writes replacement values and deletions, rather than adding the update to a history.
 A plan is terminal when every step is done, failed, or skipped.
@@ -102,13 +103,13 @@ When a new message arrives, the harness retrieves the compiled plan for its kind
 A modification to the definition invalidates the cache, and the next message triggers a new compilation.
 
 \subparagraph{Execute.}
-The executor receives the object's definition, working state, and incoming message.
-The working state contains the existing domain values together with the transient plan and results needed by its remaining steps.
+The executor receives the object's definition, working context $w$, and incoming message.
+The working context contains a copy of the domain state $\sigma_t$ together with the transient plan and results needed by its remaining steps.
 The harness walks the plan by readiness: the executor dispatches steps whose inputs are available, binding the plan's symbolic references to the event's concrete values, and emits tool calls and peer messages together with state updates and any reply.
 A step awaiting a tool result or peer reply is marked \textit{pending}; a local step or a send that requires no reply can complete without waiting for an incoming result.
-When a result arrives, it is bound into the working state, its step is marked \textit{done} or \textit{failed}, and execution continues with any newly ready steps.
+When a result arrives, it is bound into the working context, its step is marked \textit{done} or \textit{failed}, and execution continues with any newly ready steps.
 A failed step is handled according to the configured retry policy.
-Control steps---branches and loops---are resolved by the harness with an LLM call using the condition and the observed values in the working state.
+Control steps---branches and loops---are resolved by the harness with an LLM call using the condition and the observed values in the working context.
 Resolving a control step updates which steps are ready or skipped, including any further loop iterations.
 The harness waits only when no step is ready and a result is outstanding.
 

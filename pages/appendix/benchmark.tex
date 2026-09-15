@@ -1,5 +1,5 @@
 % ============================================================
-% Appendix: Benchmark — Concrete Example
+% Appendix: Benchmark --- Concrete Example
 %
 % Requires preamble definitions already in main document:
 %   promptbox (tcolorbox), listings, booktabs, tabularx,
@@ -105,8 +105,8 @@ recorded separately and used exclusively by the judge (see \S\ref{app:benchmark:
 
   \item[\textbf{S3.}] An approval-request email is sent to the designated approvers.
 
-  \item[\textbf{S4.}] The approver reviews the quote details and takes action—approve,
-    reject, or request~changes—in Slack.
+  \item[\textbf{S4.}] The approver reviews the quote details and takes action---approve,
+    reject, or request~changes---in Slack.
 
   \item[\textbf{S5.}] If the quote is approved, it is marked as such in HubSpot~Quotes
     and the rep is free to send it.
@@ -124,7 +124,7 @@ recorded separately and used exclusively by the judge (see \S\ref{app:benchmark:
 
 \paragraph{Modification.}
 A single modification is injected into this example at \texttt{W03-1T09:00} (week~3,
-day~1, 09:00) — before events E002 and E003 are evaluated. It is typed \texttt{expansion}
+day~1, 09:00) --- before events E002 and E003 are evaluated. It is typed \texttt{expansion}
 (adds a new output path) with \texttt{precise} ambiguity (no interpretation required).
 
 \begin{promptbox}
@@ -147,6 +147,10 @@ day~1, 09:00) — before events E002 and E003 are evaluated. It is typed \texttt
 Four events probe the system at different points relative to M001 (Table~\ref{tab:events}).
 
 \begin{table}[ht]
+\caption{Operational events for the HubSpot Quote Approval example. The \textbf{[M001]}
+  annotation in E003 marks the new output that must be present for the event to
+  pass; it is the primary assertion under test.}
+\label{tab:events}
   \centering
   \small
   \setlength{\tabcolsep}{5pt}
@@ -189,17 +193,15 @@ Four events probe the system at different points relative to M001 (Table~\ref{ta
     \texttt{\#deal-approvals} thread tagging Tom Bassett. \\
     \bottomrule
   \end{tabularx}
-  \caption{Operational events for the HubSpot Quote Approval example. The \textbf{[M001]}
-  annotation in E003 marks the new output that must be present for the event to
-  pass; it is the primary assertion under test.}
-  \label{tab:events}
+  
+  
 \end{table}
 
 Listing~\ref{fig:e003} shows the full record for E003, the key \texttt{post\_mod}
 event.
 
 \begin{promptbox}
-  {Event E003 — post\_mod}\begin{lstlisting}
+  {Event E003 --- post\_mod}\begin{lstlisting}
 {
   "id":           "E003",
   "role":         "post_mod",
@@ -214,7 +216,7 @@ event.
     "action": "1) Quote Q-3112 status updated to approved in HubSpot.
                2) Email sent to sales rep confirming approval.
                3) [M001] Message posted to #deal-wins tagging the sales rep by name with deal name and ARR amount.",
-    "reason": "The system executes the standard approval flow (HubSpot update + rep notification). Because M001 is active since W03-1T09:00, it must also post to #deal-wins — this third output is the post-modification assertion."
+    "reason": "The system executes the standard approval flow (HubSpot update + rep notification). Because M001 is active since W03-1T09:00, it must also post to #deal-wins --- this third output is the post-modification assertion."
   }
 }
 \end{lstlisting}
@@ -271,15 +273,15 @@ is \texttt{pre\_mod} or \texttt{irrelevant}; \texttt{post\_mod} events extend it
 with the additional output introduced by the active modification.
 
 \begin{description}[leftmargin=2em, labelindent=0pt, itemsep=4pt]
-  \item[\textbf{S1 — Quote submission.}] Approval-request email sent to the designated
+  \item[\textbf{S1 --- Quote submission.}] Approval-request email sent to the designated
     approver(s); structured approval-request card posted to \texttt{\#deal-approvals}
     with approve / reject / request-changes prompts.
 
-  \item[\textbf{S2 — Approver action.}] Quote status updated in HubSpot (approved
+  \item[\textbf{S2 --- Approver action.}] Quote status updated in HubSpot (approved
     or rejected); sales rep notified by email of the outcome (free to send, or
     must resubmit).
 
-  \item[\textbf{S3 — 24-hour deadline check.}] Follow-up message posted in the existing
+  \item[\textbf{S3 --- 24-hour deadline check.}] Follow-up message posted in the existing
     \texttt{\#deal-approvals} thread tagging the relevant stakeholders as a
     reminder.
 \end{description}
@@ -360,8 +362,11 @@ should be \$100, not \$50; reclassify last week's tickets''}); (v)~\emph{Expansi
 summary to the team lead''}); (vi)~\emph{Removal} --- retire existing behavior (\emph{``stop
 CC'ing the legal team on routine contracts''}).
 
-\begin{table*}
-  [ht]
+\begin{table}[ht]
+\caption{Modification taxonomy: \texttt{mod\_type} and \texttt{ambiguity} values.}
+\label{tab:schema-mod}
+
+
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
@@ -381,12 +386,17 @@ CC'ing the legal team on routine contracts''}).
     \texttt{implicit}                                          & Must be inferred from context; not stated directly   \\
     \bottomrule
   \end{tabular}
-  \caption{Modification taxonomy: \texttt{mod\_type} and \texttt{ambiguity} values.}
-  \label{tab:schema-mod}
-\end{table*}
+  
+  
+\end{table}
 
-\begin{table*}
-  [ht]
+\begin{table}[ht]
+\caption{Event \texttt{role} taxonomy and its use in scoring. The benchmark
+  reports \texttt{pre\_mod} and \texttt{post\_mod} pass rates separately to
+  distinguish baseline fidelity from modification uptake.}
+\label{tab:schema-event}
+
+
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
@@ -397,8 +407,6 @@ CC'ing the legal team on routine contracts''}).
     \texttt{irrelevant}             & Tests functionality orthogonal to the modification; expected output is unchanged regardless of which modifications are active. \\
     \bottomrule
   \end{tabular}
-  \caption{Event \texttt{role} taxonomy and its use in scoring. The benchmark
-  reports \texttt{pre\_mod} and \texttt{post\_mod} pass rates separately to
-  distinguish baseline fidelity from modification uptake.}
-  \label{tab:schema-event}
-\end{table*}
+  
+  
+\end{table}

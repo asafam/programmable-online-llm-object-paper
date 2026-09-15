@@ -1,12 +1,14 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 
-% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
-% Change to "preprint" to generate a non-anonymous version with page numbers.
-\usepackage[review]{acl}
+% ICLR 2026 template supplied in ~/Downloads/iclr2026.
+\usepackage{iclr2026_conference}
+% Anonymous review mode is the default.
+%\iclrfinalcopy % Enable only for the camera-ready version.
 
 % Standard package includes
 \usepackage{times}
 \usepackage{latexsym}
+\usepackage{amsmath,amssymb}
 
 % For proper rendering and hyphenation of words containing Latin characters (including in bib files)
 \usepackage[T1]{fontenc}
@@ -39,11 +41,13 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{tabularx}
+\usepackage{placeins}
 \usepackage{caption}
-\usepackage{dblfloatfix}
-\usepackage{cuted}
+\captionsetup[table]{position=top}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
 \tcbuselibrary{breakable, skins}
 
 \definecolor{promptbg}{gray}{0.96}
@@ -72,12 +76,6 @@ top=4pt, bottom=4pt, left=4pt, right=4pt ] }{%
 \newcommand{\yg}[1]{\textcolor{purple}{[YG: #1]}}
 \newcommand{\rt}[1]{\textcolor{purple}{[RT: #1]}}
 
-% If the title and author information does not fit in the area allocated, uncomment the following
-%
-%\setlength\titlebox{<dim>}
-%
-% and set <dim> to something 5cm or larger.
-
 \title{POLO: Live Natural Language Programming with LLM Objects}
 
 \input{pages/_authors}
@@ -101,6 +99,7 @@ top=4pt, bottom=4pt, left=4pt, right=4pt ] }{%
   \input{pages/6 - experiments}
 
   \input{pages/7 - results}
+  \FloatBarrier
 
   % \input{pages/8 - future work}
 
@@ -112,11 +111,19 @@ top=4pt, bottom=4pt, left=4pt, right=4pt ] }{%
 
   \input{pages/12 - ethics.tex}
 
-  % Bibliography entries for the entire Anthology, followed by custom entries
-  %\bibliography{anthology,custom}
-  % Custom bibliography entries only
+% TODO: Shorten the main text (currently 13 pages) to the target venue page limit.
+% TODO: Add the bibliography entries missing from the current draft.
+% letta, packer2023memgpt, shinn2023reflexion
+% zhong2024memorybank, yu2025memagent, li2026multihead
+% ye2025agentfold, rozanov2025stateact, yoneda2024statler
+% jiang2026pabu, agentbrace2026, nod2026
+% wang2024codeact, wang2023voyager, beurer2023lmql
+% khattab2023dspy, zheng2024sglang, cemri2025mast
+% singlevsmulti2026, maharana2024locomo, wu2025longmemeval
+  \bibliographystyle{iclr2026_conference}
   \bibliography{custom}
 
+  \clearpage
   \appendix
 
   \input{pages/appendix/index.tex}

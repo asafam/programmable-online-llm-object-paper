@@ -15,8 +15,10 @@ That private state is where the paradigm departs from transcript- and notes-base
 We introduce a memory discipline, where an LLM-object's state works like a program's variables instead. Each message handling writes the new values, and past values are not retained. The state persists across events. It is structured but not fixed, and \emph{self-authored}: the object derives its state schema from its NL definition and can revise it when the definition changes. State is also private, shared with no other peer object.
 Handling a message therefore depends on three things only: the object's definition, its state, and the incoming message.
 
-Programmatic tasks specify what the system must do, providing a basis for determining what it must remember. Open-ended conversations may leave future information needs unspecified.
-An LLM-object derives its state schema from its NL definition and can change it when the definition changes. The schema need not be fixed or authored by a developer in advance.
+% gravitating the whole story towards software for non-developers
+Traditional programs use variables to hold the current situation. They do not need a transcript of past events. Variables have different access level (e.g., private, public, protected) and different lifetimes (e.g., local, static). They are structured, typed, and named. They are the current state of the program.
+In \paradigmNameShort{}, each LLM-object's uses a variable-like state. This state is structured, private or public, local (i.e., limited to the current inference) or static (i.e., persistent), and self-authored.
+The objects are the software, designed for non-developers to define their behavior in simple NL without writing code or specifying state fields.
 We target workflows, automations, policies, and other processes defined and modified in NL while running.
 
 % example
@@ -25,7 +27,8 @@ In \paradigmNameShort{}, it is three objects with private states: an \texttt{Exp
 On March 3rd, Maya submits a \$200 expense, her total was \$180, so the expense is approved and her total becomes \$380. On March 26th she submits another \$200, her total stands at \$380, so approving would exceed \$500 and the \texttt{Expense Approver} forwards it to the \texttt{Coordinator}. The two inputs are otherwise identical, but (only) the state has changed, so the results differ. 
 With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, ignore irrelevant expenses, count each once, sum, and compare---every time, over a record that has grown. The Approver holds Maya's number, written when each expense was handled, and reads it.
 
-An appealing property of this memory paradigm is that handling a message depends on the current definition and state, not on the path that produced them.
+% pure and repeatable execution
+An appealing property of this memory paradigm is that handling a message depends on the current definition and state, not on the historical path that produced them.
 In contrast, an agent that carries its transcript in its memory also carries that path---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution.
 By updating the state on each input, we discard the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and incoming message yield the same output distribution under a fixed model and inference configuration.
 

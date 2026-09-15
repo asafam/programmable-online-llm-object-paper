@@ -25,7 +25,7 @@ Objects graph used by \paradigmNameShort{} and the OpenClaw multi-agent baseline
 --- is a separate step, described in \S\ref{app:experiment:graph}.
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 1 — Raw Template}
+\subsection{Stage 1 --- Raw Template}
 \label{app:curation:raw}
 
 The pipeline ingests automation templates from public Zapier catalogues. Each
@@ -50,7 +50,7 @@ raw_steps:
 \label{fig:curation-raw}
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 2 — Template Grounding}
+\subsection{Stage 2 --- Template Grounding}
 \label{app:curation:ground}
 
 A first LLM call rewrites the steps with concrete values. It names specific
@@ -76,7 +76,7 @@ name reused across steps), and domain-appropriate threshold values. Edits are
 made in place; the corrected text propagates to all downstream stages.
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 3 — Step Authoring}
+\subsection{Stage 3 --- Step Authoring}
 \label{app:curation:steps}
 
 A second LLM call writes the canonical workflow steps and their expected
@@ -105,7 +105,7 @@ against the mock data to confirm every named entity (approver, deal ID, channel)
 resolves to a runtime identifier. Steps that reference fabricated entities are rewritten.
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 4 — Modification Generation}
+\subsection{Stage 4 --- Modification Generation}
 \label{app:curation:mods}
 
 A third LLM call generates modifications. The script controls \texttt{mod\_type}
@@ -135,7 +135,7 @@ modification leaves no room for interpretation). Intents that drift from the req
 type or ambiguity level are rewritten in place.
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 5 — Event Generation}
+\subsection{Stage 5 --- Event Generation}
 \label{app:curation:events}
 
 A fourth LLM call generates the operational events that probe the modified
@@ -172,7 +172,7 @@ cannot discriminate), and that \texttt{triggered\_by} chains form a valid DAG wi
 no orphan parents. Events that fail either check are rewritten or regenerated.
 
 % ────────────────────────────────────────────────────────────
-\subsection{Stage 6 — Automated Validation}
+\subsection{Stage 6 --- Automated Validation}
 \label{app:curation:validate}
 
 The final stage applies a battery of automated validators to every example.
@@ -236,8 +236,14 @@ and one Stage~2 input-regeneration pass (v6) were applied. Table~\ref{tab:curati
 shows the verdict distribution across passes; Table~\ref{tab:curation-ablation-codes}
 shows the per-issue trajectory.
 
-\begin{table*}
-  [ht]
+\begin{table}[ht]
+\caption{Verdict distribution across six refinement passes on a 498-example
+  draft. Each pass added one targeted rule and regenerated only the flagged examples.
+  The final pass regenerates the \emph{inputs} (Stage~2) rather than the expectations,
+  since input-level paradoxes cannot be repaired by expect-side rewrites.}
+\label{tab:curation-ablation}
+
+
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
@@ -251,14 +257,17 @@ shows the per-issue trajectory.
     v6                     & Stage~2 input regen        & \textbf{382 (77\%)} & 107           & \textbf{4}       & \textbf{5}        \\
     \bottomrule
   \end{tabular}
-  \caption{Verdict distribution across six refinement passes on a 498-example
-  draft. Each pass added one targeted rule and regenerated only the flagged examples.
-  The final pass regenerates the \emph{inputs} (Stage~2) rather than the expectations,
-  since input-level paradoxes cannot be repaired by expect-side rewrites.}
-  \label{tab:curation-ablation}
-\end{table*}
+  
+  
+\end{table}
 
 \begin{table}[ht]
+\caption{Per-issue trajectory from v1 to v6. Mod-effect, expectation, and paradox
+  codes all reduce by 79\% or more; \texttt{causal\_orphan} reduces more slowly
+  because it requires consistent identifier naming across events rather than a
+  single targeted rule; \texttt{redundant} is unaffected by expect-side
+  iteration.}
+\label{tab:curation-ablation-codes}
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
@@ -274,12 +283,8 @@ shows the per-issue trajectory.
     \texttt{redundant}                      & 48          & 51          & $+6\%$             \\
     \bottomrule
   \end{tabular}
-  \caption{Per-issue trajectory from v1 to v6. Mod-effect, expectation, and paradox
-  codes all reduce by 79\% or more; \texttt{causal\_orphan} reduces more slowly
-  because it requires consistent identifier naming across events rather than a
-  single targeted rule; \texttt{redundant} is unaffected by expect-side
-  iteration.}
-  \label{tab:curation-ablation-codes}
+  
+  
 \end{table}
 
 \paragraph{Takeaways.}
