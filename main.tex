@@ -2,6 +2,13 @@
 
 % ICLR 2026 template supplied in ~/Downloads/iclr2026.
 \usepackage{iclr2026_conference}
+
+% Ignore cached ACL/lineno records left in .aux files after changing templates.
+% ICLR supplies its own review line numbers.
+\makeatletter
+\providecommand{\@LN@col}[1]{}
+\providecommand{\@LN}[2]{}
+\makeatother
 % Anonymous review mode is the default.
 %\iclrfinalcopy % Enable only for the camera-ready version.
 
@@ -109,9 +116,13 @@ top=4pt, bottom=4pt, left=4pt, right=4pt ] }{%
 
   \input{pages/11 - limitations.tex}
 
+  % Statements below are excluded from the main-text page limit.
+  \clearpage
+  \input{pages/13 - ai use.tex}
   \input{pages/12 - ethics.tex}
+  \input{pages/14 - reproducibility.tex}
 
-% TODO: Shorten the main text (currently 13 pages) to the target venue page limit.
+% TODO: Shorten the main text to the target venue page limit.
 % TODO: Add the bibliography entries missing from the current draft.
 % letta, packer2023memgpt, shinn2023reflexion
 % zhong2024memorybank, yu2025memagent, li2026multihead

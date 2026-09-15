@@ -31,83 +31,36 @@ $0.0\%$ correctly in all three runs, compared with $0.0\%$
 (Table~\ref{tab:live-modification}).}
 
 \begin{table}[htbp]
-\caption{\benchmarkName{} pass rates (\%; mean $\pm$ SD across
-    workflows, after averaging runs). Base: before a rule change; On-Mod: later
-    events affected by it; Off-Mod: later events unaffected by it.
-    Pass$^3$: percentage of events passing all three runs.}
+\caption{\benchmarkName{} accuracy and cost. Pass rates (\%) and cost are means
+    $\pm$ SD across workflow averages. On-Mod: events affected by a rule change;
+    Pass$^3$: events passing all three runs. Cost includes setup and processing,
+    excludes judging, and is in $10^{-3}$ USD per event. Latency is the median.}
 \label{tab:live-modification}
-    \centering
-    \scriptsize
-    \setlength{\tabcolsep}{5pt}
-    \begin{tabular}{llrrrrrr}
-        \toprule
-        System & Agents & All & Decisive & Base & On-Mod & Off-Mod & Pass$^3$ \\
-        \midrule
-        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        \midrule
-        LangGraph & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        LangGraph & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        Letta     & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        Letta     & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        CrewAI    & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        CrewAI    & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        OpenClaw  & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        OpenClaw  & Multi  & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero \\
-        \bottomrule
-    \end{tabular}
-    
-    
-\end{table}
-
-\paragraph{Lower token use and faster responses.}
-\resultdraft{\paradigmNameShort{} uses $0.0\%$ of [baseline]'s tokens per event
-and responds in a median of $0.0$ seconds, compared with $0.0$ seconds
-(Table~\ref{tab:results:efficiency}). Figure~\ref{fig:results:tradeoff} compares
-accuracy against cost and response time.}
-
-\begin{table}[htbp]
-\caption{Cost per event, including setup spread across events
-    and all processing, excluding judging. Values are means $\pm$ SD across
-    workflow averages. Response times are the median and 95th percentile (P95).
-    Output counts include reasoning tokens.}
-\label{tab:results:efficiency}
     \centering
     \scriptsize
     \setlength{\tabcolsep}{4pt}
     \begin{tabular}{llrrrrrr}
         \toprule
-        & & \multicolumn{2}{c}{Tokens/event} & Calls/event & Cost/event & \multicolumn{2}{c}{Latency (s)} \\
-        \cmidrule(lr){3-4}\cmidrule(lr){7-8}
-        System & Agents & Input & Output & LLM & USD & Median & P95 \\
+        System & Agents & All & Decisive & On-Mod & Pass$^3$ & Cost/event & Latency (s) \\
         \midrule
-        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
         \midrule
-        LangGraph & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        LangGraph & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        Letta     & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        Letta     & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        CrewAI    & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        CrewAI    & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        OpenClaw  & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
-        OpenClaw  & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        LangGraph & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        LangGraph & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        Letta & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        Letta & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        CrewAI & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        CrewAI & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        OpenClaw & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        OpenClaw & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
         \bottomrule
     \end{tabular}
-    
-    
 \end{table}
 
-\begin{figure}[htbp]
-    \centering
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (a) Accuracy vs. cost
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (b) Accuracy vs. latency
-    \end{minipage}
-    \caption{Accuracy on state-dependent events versus
-    (a) cost per event and (b) median response time. Each point is one system configuration.}
-    \label{fig:results:tradeoff}
-\end{figure}
+\paragraph{Lower token use and faster responses.}
+\resultdraft{\paradigmNameShort{} uses $0.0\%$ of [baseline]'s tokens per event
+and responds in a median of $0.0$ seconds, compared with $0.0$ seconds
+(Table~\ref{tab:live-modification}). Appendix~\ref{app:results:workmem} gives the detailed cost breakdown and tradeoff plots.}
 
 \paragraph{Cost stays stable as events accumulate.}
 \resultdraft{\paradigmNameShort{} maintains its accuracy and token use per event
@@ -131,23 +84,9 @@ as the workflow continues, while [baseline] requires more tokens
 \paragraph{Rule changes preserve ongoing work.}
 \resultdraft{\paradigmNameShort{} correctly handles $0.0\%$ of events affected
 by a rule change and $0.0\%$ of unaffected events
-(Table~\ref{tab:live-modification}). Its lead grows with the number of workflow
+(Tables~\ref{tab:live-modification} and~\ref{tab:results:modification-breakdown}). Its lead grows with the number of workflow
 domains and is largest for [modification type]
 (Figure~\ref{fig:complexity-modifications}).}
-
-\begin{figure}[htbp]
-    \centering
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (a) Workflow complexity
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (b) Modification type
-    \end{minipage}
-    \caption{Accuracy by (a) number of workflow domains
-    and (b) type of rule change. Panel (a) uses state-dependent events; panel (b)
-    uses events affected by the change. Planned intervals: 95\%, resampling workflows.}
-    \label{fig:complexity-modifications}
-\end{figure}
 
 \paragraph{Error taxonomy.}
 We group \paradigmNameShort{} failures by what goes wrong:
@@ -171,8 +110,7 @@ changing one design choice at a time on \benchmarkName{}
 
 \begin{table}[htbp]
 \caption{One design choice changed at a time.
-    Scores and costs are averaged as in Tables~\ref{tab:live-modification}
-    and~\ref{tab:results:efficiency}. Making states visible lets objects read
+    Scores and costs are averaged as in Table~\ref{tab:live-modification}. Making states visible lets objects read
     each other's state, but each object still writes only its own.
     Processing variants: Appendix~\ref{sec:ablations}.}
 \label{tab:results:ablations}
@@ -253,67 +191,8 @@ We test whether an LLM can define a useful state structure without a developer s
 
 \paragraph{No evidence that hand-authored state is better.}
 The weekly and quarterly advantages of hand-authored state are not statistically significant. The self-authored state performs better on the monthly benchmark. This does not establish equivalence: the weekly paired 95\% confidence interval for hand minus self spans $[-19.6, +37.6]$ FAMA points, allowing substantial differences in either direction.
-Figure~\ref{fig:results:memora} shows scores across personas and repeated runs.
-
+Appendix~\ref{app:results:memora} contains the persona and run breakdowns and preliminary cost profiling.
 
 \paragraph{\paradigmNameShort{} scores above the single-agent baselines.}
 Both self-authored and hand-authored state have higher mean scores than ReAct + search and plain transcript. 
 All methods with memory score lower on longer histories.
-
-
-\paragraph{Fewer tokens per question in initial profiling.}
-In the profiled examples, self-authored state uses 8.0\% of the plain single-agent transcript's input tokens per question monthly and 6.2\% quarterly (Table~\ref{tab:results:memora-cost}).
-As session count grows from 155 to 1,991, its question-answering input stays within 15.4--20.7K tokens. 
-However, \paradigmNameShort{}'s memory-building cost makes it more expensive overall than the plain transcript.
-
-\begin{table}[htbp]
-\caption{Preliminary input tokens per question, not averages across personas.
-    POLO uses one profiled persona per duration; plain-transcript tokens are
-    counted from the answer prompt. Dashes: not reported.
-    $^{*}$The quarterly transcript is truncated to the context window.}
-\label{tab:results:memora-cost}
-    \centering
-    \small
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{lrrr}
-        \toprule
-        & Weekly & Monthly & Quarterly \\
-        \midrule
-        Sessions & 155 & 615 & 1,991 \\
-        \midrule
-        POLO (self-authored) & 20,715 & 18,704 & 15,437 \\
-        Plain transcript & 59,880 & 232,882 & 249,825$^{*}$ \\
-        ReAct + search & --- & --- & --- \\
-        \midrule
-        POLO / plain transcript (\%) & 34.6 & 8.0 & 6.2 \\
-        \bottomrule
-    \end{tabular}
-    
-    
-\end{table}
-% TODO: Replace these profiles with mean query tokens across all 10 personas
-% and matched repetitions for self-authored POLO, plain transcript, and ReAct + search.
-% Average questions and repetitions within persona before averaging personas.
-% TODO: Sum input tokens over every LLM call needed to answer each question,
-% including ReAct search iterations, internal object calls, and retries; exclude judging.
-% TODO: Record output tokens and monetary cost separately from answering input tokens.
-% The inspected outputs/memora_turns.jsonl contains fold calls only; it cannot
-% supply query-cost averages. Do not treat the existing figures as benchmark means.
-
-% Source: programmable-online-llm-objects/evaluations/MEMORA_FINAL_MATRIX.md.
-% TODO: Verify that cost profiles and score runs use the same answer-time fallback
-% setting; the source reports some answers bypassing the object graph.
-
-\begin{figure}[htbp]
-    \centering
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (a) Paired persona scores
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (b) Repeated runs
-    \end{minipage}
-    \caption{Planned authorship comparison for [duration]:
-    (a) each persona's mean hand-authored score against its self-authored score;
-    (b) scores from repeated runs for each persona and method.}
-    \label{fig:results:memora}
-\end{figure}

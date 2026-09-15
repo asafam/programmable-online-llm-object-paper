@@ -1,0 +1,163 @@
+\FloatBarrier
+\section{Additional Results}
+\label{app:results}
+
+% TODO: Replace all zeros and figure placeholders with completed measurements.
+\noindent\textbf{Draft.} Numerical zeros and squares remain placeholders.
+The Memora cost figures are preliminary measurements from individual personas.
+
+\subsection{\benchmarkName{}: Detailed Performance and Cost}
+\label{app:results:workmem}
+
+Table~\ref{tab:results:modification-breakdown} separates performance before and
+ after rule changes. Table~\ref{tab:results:efficiency} reports the detailed cost
+ breakdown. Figures~\ref{fig:results:tradeoff} and~\ref{fig:complexity-modifications}
+ compare system tradeoffs and performance by workflow complexity and modification type.
+
+\begin{table}[htbp]
+\caption{Pass rates (\%; mean $\pm$ SD across workflow averages) before a rule
+    change (Base), on later events affected by it (On-Mod), and on later events
+    unaffected by it (Off-Mod).}
+\label{tab:results:modification-breakdown}
+    \centering
+    \small
+    \begin{tabular}{llrrr}
+        \toprule
+        System & Agents & Base & On-Mod & Off-Mod \\
+        \midrule
+        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero \\
+        \midrule
+        LangGraph & Single & \resultzero & \resultzero & \resultzero \\
+        LangGraph & Multi & \resultzero & \resultzero & \resultzero \\
+        Letta & Single & \resultzero & \resultzero & \resultzero \\
+        Letta & Multi & \resultzero & \resultzero & \resultzero \\
+        CrewAI & Single & \resultzero & \resultzero & \resultzero \\
+        CrewAI & Multi & \resultzero & \resultzero & \resultzero \\
+        OpenClaw & Single & \resultzero & \resultzero & \resultzero \\
+        OpenClaw & Multi & \resultzero & \resultzero & \resultzero \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Cost per event, including setup spread across events
+    and all processing, excluding judging. Values are means $\pm$ SD across
+    workflow averages. Response times are the median and 95th percentile (P95).
+    Output counts include reasoning tokens.}
+\label{tab:results:efficiency}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{llrrrrrr}
+        \toprule
+        & & \multicolumn{2}{c}{Tokens/event} & Calls/event & Cost/event & \multicolumn{2}{c}{Latency (s)} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){7-8}
+        System & Agents & Input & Output & LLM & USD & Median & P95 \\
+        \midrule
+        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        \midrule
+        LangGraph & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        LangGraph & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        Letta     & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        Letta     & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        CrewAI    & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        CrewAI    & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        OpenClaw  & Single & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        OpenClaw  & Multi  & \resultzero & \resultzero & \resultzero & $0.0000 \pm 0.0000$ & 0.0 & 0.0 \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Accuracy vs. cost
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Accuracy vs. latency
+    \end{minipage}
+    \caption{Accuracy on state-dependent events versus
+    (a) cost per event and (b) median response time. Each point is one system configuration.}
+    \label{fig:results:tradeoff}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Workflow complexity
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Modification type
+    \end{minipage}
+    \caption{Accuracy by (a) number of workflow domains
+    and (b) type of rule change. Panel (a) uses state-dependent events; panel (b)
+    uses events affected by the change. Planned intervals: 95\%, resampling workflows.}
+    \label{fig:complexity-modifications}
+\end{figure}
+
+\FloatBarrier
+\subsection{Memora: Persona Variation and Preliminary Cost Profiling}
+\label{app:results:memora}
+
+Figure~\ref{fig:results:memora} breaks down the authorship comparison by persona
+and repeated run. The cost profiles below cover one persona per duration;
+they are not benchmark-wide averages.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (a) Paired persona scores
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering\resultsquare\par\small (b) Repeated runs
+    \end{minipage}
+    \caption{Planned authorship comparison for [duration]:
+    (a) each persona's mean hand-authored score against its self-authored score;
+    (b) scores from repeated runs for each persona and method.}
+    \label{fig:results:memora}
+\end{figure}
+
+\paragraph{Fewer tokens per question in initial profiling.}
+In the profiled examples, self-authored state uses 8.0\% of the plain single-agent transcript's input tokens per question monthly and 6.2\% quarterly (Table~\ref{tab:results:memora-cost}).
+As session count grows from 155 to 1,991, its question-answering input stays within 15.4--20.7K tokens. 
+However, \paradigmNameShort{}'s memory-building cost makes it more expensive overall than the plain transcript.
+
+\begin{table}[htbp]
+\caption{Preliminary input tokens per question, not averages across personas.
+    POLO uses one profiled persona per duration; plain-transcript tokens are
+    counted from the answer prompt. Dashes: not reported.
+    $^{*}$The quarterly transcript is truncated to the context window.}
+\label{tab:results:memora-cost}
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        & Weekly & Monthly & Quarterly \\
+        \midrule
+        Sessions & 155 & 615 & 1,991 \\
+        \midrule
+        POLO (self-authored) & 20,715 & 18,704 & 15,437 \\
+        Plain transcript & 59,880 & 232,882 & 249,825$^{*}$ \\
+        ReAct + search & --- & --- & --- \\
+        \midrule
+        POLO / plain transcript (\%) & 34.6 & 8.0 & 6.2 \\
+        \bottomrule
+    \end{tabular}
+    
+    
+\end{table}
+% TODO: Replace these profiles with mean query tokens across all 10 personas
+% and matched repetitions for self-authored POLO, plain transcript, and ReAct + search.
+% Average questions and repetitions within persona before averaging personas.
+% TODO: Sum input tokens over every LLM call needed to answer each question,
+% including ReAct search iterations, internal object calls, and retries; exclude judging.
+% TODO: Record output tokens and monetary cost separately from answering input tokens.
+% The inspected outputs/memora_turns.jsonl contains fold calls only; it cannot
+% supply query-cost averages. Do not treat the existing figures as benchmark means.
+
+% Source: programmable-online-llm-objects/evaluations/MEMORA_FINAL_MATRIX.md.
+% TODO: Verify that cost profiles and score runs use the same answer-time fallback
+% setting; the source reports some answers bypassing the object graph.

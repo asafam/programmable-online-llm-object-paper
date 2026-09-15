@@ -1,0 +1,7 @@
+{
+  "name": "polo-agent-icon-options",
+  "private": true,
+  "dependencies": {
+    "roughjs": "4.6.6"
+  }
+}

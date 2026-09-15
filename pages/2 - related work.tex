@@ -4,51 +4,22 @@
 \subsection{Agent Memory}
 \label{sec:related-work:memory}
 
-We group work on agent memory into three families.
-The first keeps \emph{records} about what happened: self-edited memory blocks carried into every call~\citep{packer2023memgpt}, lessons distilled from past attempts~\citep{shinn2023reflexion}, stored experiences and records searched at decision time~\citep{park2023generative,zhong2024memorybank}, and curated memory files in live platforms~\citep{openclaw}.
-The second family \emph{compresses the trajectory} as the agent works: chunk by chunk~\citep{yu2025memagent,li2026multihead}, or by collapsing spans of past steps into summaries~\citep{ye2025agentfold}.
-The third family \emph{tracks state while acting}: an explicit description of the agent's situation---goal, inventory, location, or beliefs about the environment---kept alongside or instead of the history~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}, in some cases externalized to files and recombined with a window of recent actions~\citep{yu2026infiagent}.
-Concurrent work, SKILL.state~\citep{badhe2026skill}, also conditions each step only on the specification, current state, and latest observation, discarding intermediate reasoning after a validated state update. State specification is immutable, and its schema is authored once per domain before execution.
+Agent memory takes three broad forms: \emph{records} of past interactions, including editable blocks~\citep{packer2023memgpt}, distilled lessons~\citep{shinn2023reflexion}, retrieved experiences~\citep{park2023generative,zhong2024memorybank}, and memory files~\citep{openclaw}; \emph{trajectory compression}, through successive chunks or summaries~\citep{yu2025memagent,li2026multihead,ye2025agentfold}; and \emph{state tracking}, which maintains goals, inventory, location, or beliefs during execution~\citep{rozanov2025stateact,yoneda2024statler,jiang2026pabu,agentbrace2026,nod2026}, sometimes alongside files and recent actions~\citep{yu2026infiagent}.
+Concurrent work, SKILL.state~\citep{badhe2026skill}, conditions each step on the specification, current state, and latest observation, discarding intermediate reasoning after a validated update. Its state schema is authored once per domain and remains fixed.
+\paradigmNameShort{} combines private state per object with schemas derived from NL definitions and revised when those definitions change during execution.
 
-\paradigmNameShort{} maintains current values across handlings---a budget is a running total, a rotation is an ordered list, held requests are a queue.
-The distinction is not persistence or replacing history with state alone: each object's state schema is derived from its NL definition and can change when that definition is modified while running.
-The definition sets both what the object does and what it tracks, and each object holds its own private state.
-
-\subsection{Natural Language and Code}
-
-A large body of work turns NL into code: semantic parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot} generate the program before it runs; code-as-action agents write and run code during the task~\citep{wang2024codeact,wang2023voyager}; agent programming frameworks embed LLM calls inside Python code, where the code is the program and the LLM fills in steps~\citep{beurer2023lmql,khattab2023dspy,zheng2024sglang}.
-In \paradigmNameShort{}, NL is never turned into code---the definitions \emph{are} the program, and a change is an NL message to the running system.
-
-\subsection{Multi-Agent Frameworks and Live Platforms}
+\subsection{Programming Models and Agent Platforms}
 \label{sec:related-work:multi-agent}
 
-Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex} coordinate LLM-backed agents to complete a task: work is decomposed, delegated, and stopped when done. An agent's tool results and sub-agent replies extend its current context. 
-In \paradigmNameShort{}, each handling is a function of the definition, the state, and the incoming message alone. Orchestration is likewise distributed across the objects whose domain it belongs to, with no central controller whose context grows with system activity.
+Semantic parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code assistants~\citep{chen2021evaluating,li2022competition,lai2023ds,copilot} turn NL into code; code-as-action agents generate and execute code during a task~\citep{wang2024codeact,wang2023voyager}; and agent programming frameworks embed LLM calls in code~\citep{beurer2023lmql,khattab2023dspy,zheng2024sglang}.
+In \paradigmNameShort{}, the NL definitions are the program. Its objects draw on the actor model's private state and asynchronous messages~\citep{hewitt1973actor} and Smalltalk's live, modifiable program image~\citep{goldberg1983smalltalk80}.
 
-Decomposing a system into several LLM-objects does not gurantee higher accuracy: multi-agent systems fail in characteristic ways when coordination is left implicit~\citep{cemri2025mast}, and a single agent that holds the task in context matches or beats a team of agents under an equal budget~\citep{singlevsmulti2026}. The case for objects is the case modularity has always made~\citep{parnas1972modules}: a change touches one place---a rule about billing is a message to the object that owns billing---and state has an owner, so what an object folds is bounded by what it is responsible for. 
-\paradigmNameShort{} also supplies what those failure analyses find missing: peer declarations make the communication structure explicit, and the bus validates messages against them.
+Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex} coordinate and delegate work among LLM-backed agents. Live platforms such as OpenClaw~\citep{openclaw} and Letta~\citep{packer2023memgpt} also support persistent agents and runtime changes.
+These capabilities alone do not distinguish \paradigmNameShort{}; its contribution is the programmatic model and memory discipline described above.
+Modularity assigns responsibilities and state to separate components~\citep{parnas1972modules}, but does not guarantee higher accuracy: coordination can introduce failures~\citep{cemri2025mast}, and single agents can match or outperform teams under equal budgets~\citep{singlevsmulti2026}.
 
-Closest to \paradigmNameShort{} are live agent platforms such as OpenClaw~\citep{openclaw} and Letta~\citep{packer2023memgpt}, where agents are persistent, interactive, and modifiable at runtime. The platform, however, has no model of the program as a whole: an event that cascades through several agents is not one computation---each agent processes its input independently, and no runtime links the resulting messages back to the originating event, so a failure stays local and invisible to the flow. 
-\paradigmNameShort{}'s runtime links the messages an event triggers into a single traced flow.
+\subsection{Long-Horizon and Memory Benchmarks}
 
-% \subsection{Business Process Management}
-
-% Long before LLMs, the BPM and workflow-management literature studied programs in which entities and roles follow declared workflows over message-exchanging middleware. This line established the theory of changing a running process: \citet{ellis1995dynamic} formalized dynamic change within workflow systems, \citet{reichert1998adeptflex} defined operators for modifying running workflow instances without losing control, and \citet{reichert2012enabling} systematized flexibility in process-aware information systems. 
-% \paradigmNameShort{} inherits the problem and changes the medium: both the program and the change request are expressed in natural language, and the running system itself interprets and applies the change, rather than a workflow engine executing a formally specified migration.
-
-\subsection{Programming-Model Lineage}
-
-LLM-objects follow the actor model~\citep{hewitt1973actor}: each object owns its state and communicates only through asynchronous messages. From Smalltalk~\citep{goldberg1983smalltalk80} they inherit the live image---the program is always running, and modification arrives through the same message discipline as everything else---carried here into a setting where behavior is interpreted rather than compiled.
-
-\subsection{Long-Running Systems and Memory Benchmarks}
-
-AI agents are increasingly deployed on workflows spanning hours or days~\citep{wang2025odysseybench,li2026agencybench,anthropic2025harness,kwa2026metr}, where they must coordinate~\citep{tran2025multi,Jaye2026CORPGENSC}, persist state~\citep{du2026memory}, and survive restarts without losing what they remember~\citep{gao2025survey,Gao2025AgentScope1AA}. Existing benchmarks measure this setting from two directions. 
-\emph{Workflow} benchmarks such as OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} score task completion over long horizons, but they do not necessitate memory---the decisive events can be handled correctly from the event data alone.
-\emph{Memory} benchmarks have moved from recall toward update and action: 
-LoCoMo~\citep{maharana2024locomo} and LongMemEval~\citep{wu2025longmemeval} assess whether an agent can recall information from a long history.
-Memora~\citep{uddin2026recall} moves to memory consolidation and mutation of what was stored, and penalizes reliance on invalidated memory.
-And MemoryArena~\citep{he2026memoryarena} evaluates task execution under constraints stated earlier.
-In all of these, what must be remembered is one user's own past conversation.
-
-In \textsc{\benchmarkName}, events arrive independently with no history provided. A decisive event is not answered by recalling one earlier event but by combining many---counting them, windowing them, comparing the result to a limit---so the decision depends on the accumulated state. 
-\textsc{\benchmarkName{}} makes this aggregation hard: distractors to exclude, count-windows that reset different counts, and totals that build across multiple events (Section~\ref{sec:benchmark}).
+Long-running agents must coordinate, retain state, and recover across extended workflows~\citep{anthropic2025harness,kwa2026metr,tran2025multi,Jaye2026CORPGENSC,du2026memory,gao2025survey,Gao2025AgentScope1AA}.
+OdysseyBench~\citep{wang2025odysseybench} and AgencyBench~\citep{li2026agencybench} evaluate long-horizon task completion. LoCoMo~\citep{maharana2024locomo} and LongMemEval~\citep{wu2025longmemeval} test recall from long histories; Memora~\citep{uddin2026recall} tests memory consolidation and updates, penalizing reliance on invalidated information; and MemoryArena~\citep{he2026memoryarena} evaluates actions under previously stated constraints.
+\textsc{\benchmarkName{}} specifically tests decisions that require aggregation across earlier events, under interleaved counting windows, decoys, and mid-stream rule changes. Counterfactual checks verify that earlier evidence changes the correct decision (Section~\ref{sec:benchmark}).
