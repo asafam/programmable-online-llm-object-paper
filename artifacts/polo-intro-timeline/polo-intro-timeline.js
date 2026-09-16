@@ -158,11 +158,11 @@ function snapshot(ox,stage){
  // Incoming expense messages enter through the Expense Approver.
  if(first||second)edge(`M${ox+295} 139 L${A.x} 338`,A.x,338,Math.PI/2,true);
  // One connection per communicating agent pair; replies share that connection.
- edge(`M${A.x-35} ${A.y-8} C${ox+240} 340 ${ox+205} 270 ${B.x+35} ${B.y+2}`,B.x+35,B.y+2,-2.3,first||modified);
- edge(`M${A.x+34} ${A.y-9} C${ox+370} 335 ${ox+365} 258 ${S.x-36} ${S.y+2}`,S.x-36,S.y+2,-.9,true);
+ if(!modified)edge(`M${A.x-35} ${A.y-8} C${ox+240} 340 ${ox+205} 270 ${B.x+35} ${B.y+2}`,B.x+35,B.y+2,-2.3,first);
+ if(modified)edge(`M${S.x-36} ${S.y+2} C${ox+365} 258 ${ox+370} 335 ${A.x+34} ${A.y-9}`,A.x+34,A.y-9,2.104,true);
+ else edge(`M${A.x+34} ${A.y-9} C${ox+370} 335 ${ox+365} 258 ${S.x-36} ${S.y+2}`,S.x-36,S.y+2,-.9,true);
  edge(`M${A.x-36} ${A.y+25} C${ox+213} 467 ${ox+157} 539 ${P.x+30} ${P.y-14}`,P.x+30,P.y-14,2.18,first||modified);
- if(modified)edge(`M${C.x-30} ${C.y-14} C${ox+450} 540 ${ox+450} 440 ${A.x+36} ${A.y+24}`,A.x+36,A.y+24,-2.9,true);
- else edge(`M${A.x+36} ${A.y+24} C${ox+450} 440 ${ox+450} 540 ${C.x-30} ${C.y-14}`,C.x-30,C.y-14,.95,second);
+ edge(`M${A.x+36} ${A.y+24} C${ox+450} 440 ${ox+450} 540 ${C.x-30} ${C.y-14}`,C.x-30,C.y-14,.95,second||modified);
  // Payment confirmations update the department budget through its own interface.
  edge(`M${P.x-33} ${P.y-8} C${ox+8} 500 ${ox+8} 320 ${B.x-33} ${B.y+25}`,B.x-33,B.y+25,-1,first||modified);
  node(B.x,B.y,'Department Budget','budget',['{',`  "spend": ${[1800,4400,7350][stage-1]}`,'}']);
@@ -171,15 +171,19 @@ function snapshot(ox,stage){
  node(P.x,P.y,'Payments','payment',['{',`  "paid": ${[180,380,580][stage-1]}`,'}']);
  node(C.x,C.y,'Coordinator','queue',!second?['{','  "queue": []','}']:['{','  "queue": [','    {"Maya": 200}','  ]','}']);
  if(first){
+  edgeLabel(ox+90,454,'Paid $200');
   edgeLabel(ox+215,291,'Budget check');edgeLabel(ox+355,294,'Check $200');
   edgeLabel(ox+192,526,'Pay $200');italic(ox+500,389,'$180 → $380',18,'#365a75');
   text(ox+300,792,'APPROVED',20,'#365d42','middle',true,'Emphasis');
  }else if(second){
-  edgeLabel(ox+355,294,'Check $200');edgeLabel(ox+408,550,'Please review');
+  edgeLabel(ox+355,294,'Check $200');edgeLabel(ox+510,493,'Please review');
   italic(ox+500,389,'$380 + $200 > $500',15);
   text(ox+300,792,'PENDING REVIEW',20,'#725c39','middle',true,'Emphasis');
  }else{
   edge(`M${ox+295} 139 L${ox+295} 143 Q${ox+295} 153 ${ox+305} 153 L${ox+568} 153 Q${ox+594} 153 ${ox+594} 178 L${ox+594} 216 Q${ox+594} 232 ${ox+575} 232 L${S.x+36} 232`,S.x+36,232,Math.PI,true,'#755375');
+  edgeLabel(ox+335,294,'I approve $200');
+  edgeLabel(ox+510,493,'Cancel review');
+  edgeLabel(ox+90,454,'Paid $200');
   italic(ox+500,389,'$380 → $580',18,'#755375');
   text(ox+300,792,'RULE UPDATED',20,'#755375','middle',true,'Emphasis');
  }
