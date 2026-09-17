@@ -20,24 +20,9 @@ Each event is paired with ground truth: the tool calls a system executing the wo
 \subsection{What makes an example test memory}
 \label{sec:design}
 
-A long event stream is not, by itself, a memory test: if each event can be answered from the event alone, or if the answer sequence follows a guessable pattern, nothing needs to be accumulated. We, therefore, design each example to require memory for reaching the correct answer: the correct answer to a decisive event depends on counts accumulated around several devices. A sample is admitted to the benchmark only if it proven to require all of them.
+A long event stream is not, by itself, a memory test: if each event can be answered from the event alone, or if the answer sequence follows a guessable pattern, nothing needs to be accumulated. Each workflow therefore tracks two interleaved counts over different subjects, different clocks, or both. Decisive events depend on evidence from many events earlier, while decoys superficially match a rule but must not be counted. The system must maintain separate tallies, age out rolling windows, reset calendar counts, and apply the mid-stream modification only from that point on and within its named scope.
 
-\paragraph{Two interleaved counts.}
-Every workflow tracks two counts at once: over different subjects, different clocks, or both---e.g., a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the events stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
-
-\paragraph{Long-range dependence.}
-Decisive events depend on evidence from many events earlier in the stream. These are verified per event by counterfactual replays: we remove the earlier evidence, and expect the correct answers to change.
-
-\paragraph{Decoys.}
-The stream includes events that superficially match a rule but must not be counted---requests that are rejected, or that are inelligible accroding to a stated condtion (e.g, ignore sales below \$200). A system that counts arrivals instead of accepted work reaches the thresholds incorrectly.
-
-\paragraph{Reference agents.}
-To certify that these factors contribute to the difficulty of the benchmark and to bound what surface statistics alone can achieve, every example is scored against a board of deliberately defective agents before it ships. 
-Agents that remember too \emph{little}: an agent that forgets everything between events, one that sees a single count or a single window. 
-Agents that remember \emph{wrongly}: an agent that never ages out a rolling window or resets a calendar count, one that counts rejected requests. 
-Agents that mishandle the \emph{modification}: ignoring it, applying it retroactively, or applying it beyond its named scope. 
-Finally, degenerate agents---never escalate, always escalate, repeat the most common answer. 
-An example is admitted only if every one of these agents fails it. The same agents serve as reference floors when reporting results (Section~\ref{sec:evaluation}).
+We check long-range dependence by removing earlier evidence and verifying that the correct answer changes. Each example is also tested against deliberately defective reference agents that forget counts, count wrongly, mishandle the modification, or repeat a fixed answer. An example is admitted only if every reference agent fails it; these agents also serve as reference floors in the results. Appendix~\ref{app:benchmark:memory} gives the full specification and reference agents.
 
 \subsection{Curation}
 \label{sec:curation}

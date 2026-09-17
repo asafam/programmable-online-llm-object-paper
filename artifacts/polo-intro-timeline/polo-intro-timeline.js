@@ -1,7 +1,7 @@
 // Editorial serif figure, following the user's technical-handbook reference.
 // Precise vector paths and live Times New Roman text; monochrome transcript memory.
 const fs=require('fs'),path=require('path'),rough=require('roughjs');
-const out=__dirname,W=2240,H=810,g=rough.generator(),items=[];
+const out=__dirname,W=1800,H=1636,g=rough.generator(),items=[];
 const widths=require('./font-widths.json');
 function measure(s,size,font='LabelRegular'){return [...s].reduce((n,c)=>n+(widths[font][c.codePointAt(0)]??500),0)*size/1000;}
 function wrap(s,max,size){let rows=[],r='';for(const word of s.split(' ')){if(r && measure(r+' '+word,size)>max){rows.push(r);r=word;}else r+=(r?' ':'')+word;}if(r)rows.push(r);return rows;}
@@ -14,7 +14,7 @@ function curve(d,o={}){shape('path',[d],o);}
 function ellipse(x,y,w,h,o={}){shape('ellipse',[x,y,w,h],o);}
 function card(x,y,w,h,o={}){const r=Math.min(o.radius??2,3);curve(`M ${x+r} ${y} Q ${x} ${y} ${x} ${y+r} L ${x} ${y+h-r} Q ${x} ${y+h} ${x+r} ${y+h} L ${x+w-r} ${y+h} Q ${x+w} ${y+h} ${x+w} ${y+h-r} L ${x+w} ${y+r} Q ${x+w} ${y} ${x+w-r} ${y} Z`,{fill:WHITE,fillStyle:'solid',...o});}
 // Font-size revision: titles gain 3 pt; all other labels gain 2 pt.
-const titleLabels=new Set(['POLO','Transcript memory','Structured, Self-Authored,','State Memory','Department Budget','Student Allowance','Expense Approver','Payments','Coordinator','APPROVED','PENDING REVIEW','RULE UPDATED','Memory']);
+const titleLabels=new Set(['POLO','Transcript memory','Structured, Self-Authored,','State Memory','Department Budget','Student Allowance','Expense Approver','Payments','Financial Coordinator','APPROVED','PENDING REVIEW','RULE UPDATED','Memory']);
 function text(x,y,value,size=22,color=INK,anchor='middle',bold=false,font=null,sizeAdjusted=false){if(!sizeAdjusted)size+=titleLabels.has(value)?3:2;items.push({type:'text',x,y,text:value,size,color,anchor,bold,font:font||(bold?'LabelBold':'LabelRegular')});}
 function tip(x,y,a,color=INK){for(const d of [-.46,.46])line(x,y,x-12*Math.cos(a+d),y-12*Math.sin(a+d),{stroke:color,strokeWidth:2.8,roughness:.8});}
 function arrow(x1,y1,x2,y2,color=INK,dashed=false){line(x1,y1,x2,y2,{stroke:color,strokeWidth:2.7,...(dashed?{strokeLineDash:[7,6]}:{})});tip(x2,y2,Math.atan2(y2-y1,x2-x1),color);}
@@ -116,125 +116,141 @@ function timelineMessage(x,y,w,h,fill){
  const r=25,k=r*.55228475;
  curve(`M${x+r} ${y} H${x+w-r} C${x+w-r+k} ${y} ${x+w} ${y+r-k} ${x+w} ${y+r} V${y+h-r} C${x+w} ${y+h-r+k} ${x+w-r+k} ${y+h} ${x+w-r} ${y+h} H${x+r} C${x+16} ${y+h} ${x+10} ${y+h-2} ${x+6} ${y+h-7} C${x+2} ${y+h-1} ${x-6} ${y+h+1} ${x-12} ${y+h+1} C${x-3} ${y+h-4} ${x} ${y+h-11} ${x} ${y+h-25} V${y+r} C${x} ${y+r-k} ${x+r-k} ${y} ${x+r} ${y} Z`,{fill,fillStyle:'solid',stroke:'none'});
 }
-// Three events, each followed by the same five-agent topology.
-for(const [x,label] of [[85,'3 March'],[685,'26 March']]){
- timelineMessage(x,26,415,66,'#1768ff');text(x+25,51,`Maya | ${label}`,16,WHITE,'start',true,'Emphasis');text(x+25,78,'$200 expense',24,WHITE,'start',true,'Emphasis');
+// Taller print layout: workflow stages use the full width; memory comparison is below.
+function edge(d,tx,ty,angle,active){
+ const ink=active?'#ff6d00':'#d8dde1';curve(d,{stroke:ink,exactStroke:active?2.1:1});tip(tx,ty,angle,ink);
 }
-timelineMessage(1285,26,435,66,'#4c00ff');cogwheel(1315,59,17);
-text(1346,51,'Modification',15,WHITE,'start',true,'Emphasis');text(1346,78,'$600 allowance for conf1',23,WHITE,'start',true,'Emphasis');
-shape('polygon',[[[35,111],[1734,111],[1734,101],[1770,123],[1734,145],[1734,133],[35,133]]],{fill:INK,fillStyle:'solid',strokeWidth:1});
-italic(1805,129,'Time',16,INK);
-for(const [x,n] of [[295,'1'],[895,'2'],[1495,'3']]){ellipse(x,123,30,30,{fill:WHITE,fillStyle:'solid',strokeWidth:1});text(x,130,n,20);}
-for(const x of [600,1200])line(x,166,x,747,{stroke:'#d6d9dc',strokeWidth:.65});
-function edge(d,tx,ty,angle,active,color='#526471'){
- const ink=active?'#ff6d00':'#d8dde1';curve(d,{stroke:ink,strokeWidth:active?1.35:.8});tip(tx,ty,angle,ink);
+// Rounded orthogonal routing: fixed ports, clear lanes, a shared corner radius.
+function routedEdge(points,active,radius=12){
+ let d=`M${points[0][0]} ${points[0][1]}`;
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+  const r=Math.min(radius,l1/2,l2/2);
+  const before=[b[0]+(a[0]-b[0])*r/l1,b[1]+(a[1]-b[1])*r/l1];
+  const after=[b[0]+(c[0]-b[0])*r/l2,b[1]+(c[1]-b[1])*r/l2];
+  d+=` L${before[0]} ${before[1]} Q${b[0]} ${b[1]} ${after[0]} ${after[1]}`;
+ }
+ const end=points.at(-1),prev=points.at(-2);
+ d+=` L${end[0]} ${end[1]}`;
+ edge(d,end[0],end[1],Math.atan2(end[1]-prev[1],end[0]-prev[0]),active);
 }
-function edgeLabel(x,y,label,color=GRAY){
- const w=measure(label,18,'LabelItalic')+12;
- shape('rectangle',[x-w/2,y-18,w,24],{fill:WHITE,fillStyle:'solid',stroke:'none'});italic(x,y,label,16,color);
+function edgeLabel(x,y,label){
+ const w=measure(label,24,'LabelItalic')+14;
+ shape('rectangle',[x-w/2,y-23,w,31],{fill:WHITE,fillStyle:'solid',stroke:'none'});
+ italic(x,y,label,22,INK);
 }
-function node(x,y,title,role,rows){
- // White knockouts keep graph edges clear of labels and JSON, without visible boxes.
- const titleW=measure(title,22,'LabelBold')+8;
- shape('rectangle',[x-titleW/2,y-62,titleW,26],{fill:WHITE,fillStyle:'solid',stroke:'none'});
- text(x,y-42,title,19,INK,'middle',true);agentIcon(x,y,role);
- const sx=role==='approve'?x-65:(role==='budget'||role==='payment'?x-70:x-99);
- const sy=role==='approve'?y+78:y+72;
- shape('rectangle',[sx-3,sy-39,130,23],{fill:WHITE,fillStyle:'solid',stroke:'none'});
- const codeW=Math.max(...rows.map(row=>measure(row,15.2,'Mono')))+8;
- shape('rectangle',[sx-3,sy-17,codeW,(rows.length-1)*20+24],{fill:WHITE,fillStyle:'solid',stroke:'none'});
- lock(sx+8,sy-32,.38);italic(sx+20,sy-23,'private state',14,GRAY,'start');
- const stage=Math.floor(x/600)+1;
+function printNode(x,y,title,role,rows,stage){
+ const twoLines=role==='budget'||role==='allowance'||role==='queue';
+ const titles=twoLines?title.split(' '):[title];
+ const titleW=Math.max(...titles.map(t=>measure(t,32,'LabelBold')))+12;
+ shape('rectangle',[x-titleW/2,y-(twoLines?90:69),titleW,twoLines?63:37],{fill:WHITE,fillStyle:'solid',stroke:'none'});
+ titles.forEach((t,i)=>text(x,y-(twoLines?72:43)+i*34,t,32,INK,'middle',true,'LabelBold',true));agentIcon(x,y,role);
+ const size=23,leading=28;
+ const w=Math.max(...rows.map(row=>measure(row,size,'Mono')))+18;
+ const sx=x-w/2+8,sy=y+80;
+ shape('rectangle',[sx-6,sy-48,w,32],{fill:WHITE,fillStyle:'solid',stroke:'none'});
+ lock(sx+10,sy-51,.52);italic(sx+31,sy-38,'private state',19,GRAY,'start');
  let changed=[];
  if(stage===1&&role==='allowance')changed=[1];
- if(stage===2&&role!=='allowance')changed=rows.map((_,i)=>i).filter(i=>i>0&&i<rows.length-1);
+ if(stage===2&&role!=='allowance'&&role!=='payment'&&role!=='budget')changed=rows.map((_,i)=>i).filter(i=>i>0&&i<rows.length-1);
  if(stage===3)changed=rows.map((_,i)=>i).filter(i=>i>0&&i<rows.length-1);
- jsonState(sx,sy,rows,13.2,18,{changed,highlight:stage===1?'#e0eee5':stage===2?'#fff0d8':'#ece2ff'});
+ jsonState(sx,sy,rows,21,26,{changed,highlight:stage===1?'#e0eee5':stage===2?'#fff0d8':'#ece2ff'});
 }
-
+for(const [x,label] of [[35,'3 March'],[635,'26 March']]){
+ timelineMessage(x,20,525,85,'#1768ff');
+ text(x+25,52,`Maya | ${label}`,24,WHITE,'start',true,'Emphasis');
+ text(x+25,88,'$200 expense',30,WHITE,'start',true,'Emphasis');
+}
+timelineMessage(1235,20,525,85,'#4c00ff');cogwheel(1268,66,22);
+text(1306,52,'Modification | 27 March',24,WHITE,'start',true,'Emphasis');
+text(1306,88,'$600 allowance for conf1',28,WHITE,'start',true,'Emphasis');
+shape('polygon',[[[20,128],[1710,128],[1710,115],[1740,141],[1710,167],[1710,154],[20,154]]],{fill:INK,fillStyle:'solid',stroke:'none'});
+italic(1772,149,'Time',22,INK);
+for(const [x,n] of [[300,'1'],[900,'2'],[1500,'3']]){
+ ellipse(x,141,37,37,{fill:WHITE,fillStyle:'solid',strokeWidth:1});text(x,150,n,25);
+}
+for(const x of [600,1200])line(x,192,x,1178,{stroke:'#c8ced4',strokeWidth:1});
 function snapshot(ox,stage){
- const B={x:ox+100,y:231},S={x:ox+500,y:231},A={x:ox+300,y:405},P={x:ox+100,y:604},C={x:ox+500,y:604};
+ const B={x:ox+140,y:925},A={x:ox+450,y:275},S={x:ox+160,y:275},P={x:ox+300,y:628},C={x:ox+460,y:925};
  const first=stage===1,second=stage===2,modified=stage===3;
- // Incoming expense messages enter through the Expense Approver.
- if(first||second)edge(`M${ox+295} 139 L${A.x} 338`,A.x,338,Math.PI/2,true);
- // One connection per communicating agent pair; replies share that connection.
- if(!modified)edge(`M${A.x-35} ${A.y-8} C${ox+240} 340 ${ox+205} 270 ${B.x+35} ${B.y+2}`,B.x+35,B.y+2,-2.3,first);
- if(modified)edge(`M${S.x-36} ${S.y+2} C${ox+365} 258 ${ox+370} 335 ${A.x+34} ${A.y-9}`,A.x+34,A.y-9,2.104,true);
- else edge(`M${A.x+34} ${A.y-9} C${ox+370} 335 ${ox+365} 258 ${S.x-36} ${S.y+2}`,S.x-36,S.y+2,-.9,true);
- edge(`M${A.x-36} ${A.y+25} C${ox+213} 467 ${ox+157} 539 ${P.x+30} ${P.y-14}`,P.x+30,P.y-14,2.18,first||modified);
- edge(`M${A.x+36} ${A.y+24} C${ox+450} 440 ${ox+450} 540 ${C.x-30} ${C.y-14}`,C.x-30,C.y-14,.95,second||modified);
- // Payment confirmations update the department budget through its own interface.
- edge(`M${P.x-33} ${P.y-8} C${ox+8} 500 ${ox+8} 320 ${B.x-33} ${B.y+25}`,B.x-33,B.y+25,-1,first||modified);
- node(B.x,B.y,'Department Budget','budget',['{',`  "spend": ${[1800,4400,7350][stage-1]}`,'}']);
- node(S.x,S.y,'Student Allowance','allowance',['{',`  "Maya/conf1": ${modified?580:380},`,`  "limit": ${modified?600:500}`,'}']);
- node(A.x,A.y,'Expense Approver','approve',['{',`  "pending": ${second?'[200]':'[]'}`,'}']);
- node(P.x,P.y,'Payments','payment',['{',`  "paid": ${[180,380,580][stage-1]}`,'}']);
- node(C.x,C.y,'Coordinator','queue',!second?['{','  "queue": []','}']:['{','  "queue": [','    {"Maya": 200}','  ]','}']);
- if(first){
-  edgeLabel(ox+90,454,'Paid $200');
-  edgeLabel(ox+215,291,'Budget check');edgeLabel(ox+355,294,'Check $200');
-  edgeLabel(ox+192,526,'Pay $200');italic(ox+500,389,'$180 → $380',18,'#365a75');
-  text(ox+300,792,'APPROVED',20,'#365d42','middle',true,'Emphasis');
- }else if(second){
-  edgeLabel(ox+355,294,'Check $200');edgeLabel(ox+510,493,'Please review');
-  italic(ox+500,389,'$380 + $200 > $500',15);
-  text(ox+300,792,'PENDING REVIEW',20,'#725c39','middle',true,'Emphasis');
- }else{
-  edge(`M${ox+295} 139 L${ox+295} 143 Q${ox+295} 153 ${ox+305} 153 L${ox+568} 153 Q${ox+594} 153 ${ox+594} 178 L${ox+594} 216 Q${ox+594} 232 ${ox+575} 232 L${S.x+36} 232`,S.x+36,232,Math.PI,true,'#755375');
-  edgeLabel(ox+335,294,'I approve $200');
-  edgeLabel(ox+510,493,'Cancel review');
-  edgeLabel(ox+90,454,'Paid $200');
-  italic(ox+500,389,'$380 → $580',18,'#755375');
-  text(ox+300,792,'RULE UPDATED',20,'#755375','middle',true,'Emphasis');
+ // Timeline arrows stay attached to the numbered events.
+ if(!modified)routedEdge([[ox+300,160],[ox+300,181],[A.x,181],[A.x,200]],true,8);
+ if(modified)routedEdge([[ox+300,160],[ox+300,175],[S.x,175],[S.x,183]],true,8);
+ const graphStart=items.length;
+ const allowanceRoute=[[A.x-36,A.y+2],[S.x+36,S.y+2]];
+ routedEdge(modified?allowanceRoute.toReversed():allowanceRoute,true,8);
+ routedEdge([[A.x,423],[A.x,P.y+7],[P.x+36,P.y+7]],first||modified);
+ if(!modified)routedEdge([[ox+390,423],[ox+390,550],[ox+30,550],[ox+30,B.y],[B.x-36,B.y]],first);
+ const approverRight=A.x+(measure(second?'  "pending": [200]':'  "pending": []',23,'Mono')+18)/2;
+ routedEdge([[approverRight+2,371],[ox+590,371],[ox+590,C.y],[C.x+36,C.y]],second||modified);
+ routedEdge([[P.x,780],[P.x,B.y],[B.x+36,B.y]],first||modified);
+ printNode(B.x,B.y,'Department Budget','budget',['{',`  "spend": ${[1800,4400,7350][stage-1]}`,'}'],stage);
+ printNode(S.x,S.y,'Student Allowance','allowance',['{',`  "Maya/conf1": ${modified?580:380},`,`  "limit": ${modified?600:500}`,'}'],stage);
+ printNode(A.x,A.y,'Expense Approver','approve',['{',`  "pending": ${second?'[200]':'[]'}`,'}'],stage);
+ printNode(P.x,P.y,'Payments','payment',['{',`  "paid": ${[180,380,580][stage-1]}`,'}'],stage);
+ printNode(C.x,C.y,'Financial Coordinator','queue',!second?['{','  "queue": []','}']:['{','  "queue": [','    {"Maya": 200}','  ]','}'],stage);
+ if(first){edgeLabel(ox+242,815,'Paid $200');edgeLabel(ox+505,520,'Pay $200');edgeLabel(ox+112,680,'Budget check');}
+ if(first||second)edgeLabel(ox+300,259,'Check $200');
+ if(second)edgeLabel(ox+505,656,'Please review');
+ if(modified){edgeLabel(ox+505,520,'Pay $200');edgeLabel(ox+300,259,'I approve $200');edgeLabel(ox+505,815,'Cancel review');edgeLabel(ox+242,815,'Paid $200');}
+ if(second){
+  const warning='$380 + $200 > $500',w=measure(warning,27,'LabelItalic')+22;
+  card(ox+160-w/2,452,w,40,{fill:'#a9575d',stroke:'none',radius:3});
+  italic(ox+160,480,warning,25,WHITE);
+ }else italic(ox+160,480,first?'$180 → $380':'$380 → $580',25,'#755375');
+ text(ox+300,1185,first?'APPROVED':second?'PENDING REVIEW':'RULE UPDATED',29,first?'#365d42':second?'#725c39':'#755375','middle',true,'Emphasis');
+ // Keep timeline anchors fixed while lowering each complete agent graph.
+ for(const it of items.slice(graphStart)){
+  if(it.type==='text')it.y+=5;
+  else{for(const set of it.sets)for(const op of set.ops)for(let i=1;i<op.data.length;i+=2)op.data[i]+=5;it.paths=g.toPaths({sets:it.sets,options:it.options});}
  }
+
 }
 snapshot(0,1);snapshot(600,2);snapshot(1200,3);
-// Move all timeline and network geometry into the right-hand region.
-for(const item of items){
- if(item.type==='text')item.x+=380;
- else{
-  for(const set of item.sets)for(const op of set.ops)for(let i=0;i<op.data.length;i+=2)op.data[i]+=380;
-  item.paths=g.toPaths({sets:item.sets,options:item.options});
+const memoryStart=items.length;
+line(25,1080,1775,1080,{stroke:'#b8c0c5',strokeWidth:1});
+line(1200,1110,1200,1490,{stroke:'#b8c0c5',strokeWidth:1});
+text(30,1130,'POLO',32,INK,'start',true);
+italic(145,1130,'Software defined in natural language',25,GRAY,'start');
+function documentIcon(x,y){
+ curve(`M${x} ${y} H${x+27} L${x+39} ${y+12} V${y+52} H${x} Z`,{fill:'#f2f5f7',fillStyle:'solid',stroke:'#42596a',strokeWidth:1.5});
+ line(x+27,y,x+27,y+12,{stroke:'#42596a'});line(x+27,y+12,x+39,y+12,{stroke:'#42596a'});
+ for(let i=0;i<4;i++)line(x+7,y+23+i*6,x+31,y+23+i*6,{stroke:'#42596a'});
+}
+documentIcon(30,1190);
+text(85,1207,'“Track Maya’s first',24,INK,'start');
+text(85,1238,'conference spending.',24,INK,'start');
+text(85,1269,'Escalate above $500.”',24,INK,'start');
+arrow(335,1231,372,1231,'#53616c');agentIcon(417,1226);
+text(390,1348,'Reads the definition',23,INK,'middle',true,'Emphasis');
+text(390,1379,'authors its own schema',23,INK,'middle',true,'Emphasis');
+arrow(457,1231,529,1231,'#53616c');
+italic(690,1178,'Initial state',24,GRAY);italic(1040,1178,'Updated state',24,GRAY);
+jsonState(554,1220,['{','  "Maya/conf1": 0,','  "limit": 500','}'],22,26,{width:292});
+jsonState(875,1220,['{','  "Maya/conf1": 380,','  "limit": 500','}'],22,26,{changed:[1]});
+arrow(841,1260,862,1260,'#53616c');italic(855,1178,'event',21,GRAY);
+text(600,1444,'Structured, Self-Authored, State Memory',28,INK,'middle',true,'Emphasis');
+text(1235,1130,'Transcript memory',30,INK,'start',true);
+italic(1235,1167,'Reconstruct the current situation',23,GRAY,'start');
+card(1235,1190,540,250,{fill:'#fafbfc',stroke:'#d5dce1',strokeWidth:1});
+shape('rectangle',[1236,1191,538,32],{fill:'#edf0f2',fillStyle:'solid',stroke:'none'});
+text(1250,1216,'Memory',19,GRAY,'start',false,'Mono');
+shape('rectangle',[1236,1224,45,215],{fill:'#f0f2f4',fillStyle:'solid',stroke:'none'});
+line(1282,1224,1282,1439,{stroke:'#dce1e5'});
+const history=[['Maya: $80',INK],['Noah: $45 / lunch',GRAY],['...',GRAY],['Maya: $100',INK],['tool: email sent',GRAY],['...',GRAY],['Maya: $200',INK]];
+history.forEach(([t,c],i)=>{text(1273,1253+i*28,String(41+i),19,'#919aa2','end',false,'Mono');text(1300,1253+i*28,t,22,c,'start',false,'Mono');});
+italic(1440,1478,'filter + sum',25,INK);arrow(1240,1497,1630,1497,'#53616c');text(1720,1503,'$380',34,INK,'middle',true);
+// Keep the memory comparison below the workflow.
+function translateItems(group,dy){
+ for(const it of group){
+  if(it.type==='text')it.y+=dy;
+  else{for(const set of it.sets)for(const op of set.ops)for(let i=1;i<op.data.length;i+=2)op.data[i]+=dy;it.paths=g.toPaths({sets:it.sets,options:it.options});}
  }
 }
-// Left column: document -> agent -> authored state -> updated state -> read.
-function documentIcon(x,y){
- curve(`M${x+3} ${y} H${x+20} L${x+29} ${y+9} V${y+37} H${x} V${y+3} Q${x} ${y} ${x+3} ${y} Z`,{fill:'#f2f5f7',fillStyle:'solid',stroke:'#42596a',strokeWidth:1.2});
- line(x+20,y,x+20,y+9,{stroke:'#42596a',strokeWidth:1});line(x+20,y+9,x+29,y+9,{stroke:'#42596a',strokeWidth:1});
- for(let i=0;i<4;i++)line(x+6,y+15+i*5,x+23,y+15+i*5,{stroke:'#42596a',strokeWidth:1});
-}
-line(358,25,358,775,{stroke:'#b8c0c5',strokeWidth:.8});
-text(28,43,'POLO',25,INK,'start',true);
-italic(28,68,'Software defined in natural language',16,GRAY,'start');
-documentIcon(30,89);
-text(73,98,'“Track Maya’s first',17,INK,'start');
-text(73,117,'conference spending.',17,INK,'start');
-text(73,136,'Escalate above $500.”',17,INK,'start');
-arrow(44,146,44,164,'#53616c');agentIcon(44,202);
-text(98,193,'Reads the definition;',16,INK,'start',true,'Emphasis');
-text(98,214,'authors its own schema',16,INK,'start',true,'Emphasis');
-arrow(44,232,44,245,'#53616c');
-italic(30,260,'Self-authored initial state',15,GRAY,'start');
-jsonState(30,287,['{','  "Maya/conf1": 0,','  "limit": 500','}'],14.3,18,{width:294});
-arrow(44,360,44,377,'#53616c');italic(84,373,'Events update values',16,INK,'start');
-jsonState(30,402,['{','  "Maya/conf1": 380,','  "limit": 500','}'],14.3,18,{width:294,changed:[1]});
-text(174,488,'Structured, Self-Authored,',18,INK,'middle',true,'Emphasis');
-text(174,510,'State Memory',18,INK,'middle',true,'Emphasis');
-line(28,523,328,523,{stroke:'#c5cbd0',strokeWidth:.7});
-text(28,554,'Transcript memory',22,INK,'start',true);
-italic(28,578,'Keep the history; reconstruct',16,GRAY,'start');italic(28,598,'the current situation at each decision',16,GRAY,'start');
-const history=[['Maya: $80',INK],['Noah: $45 / lunch',GRAY],['...',GRAY],['Maya: $100',INK],['tool: email sent',GRAY],['...',GRAY],['Maya: $200',INK]];
-// Editor-like memory view: line numbers are visual references, not stored fields.
-card(28,611,300,148,{fill:'#fafbfc',stroke:'#d5dce1',strokeWidth:.8});
-shape('rectangle',[29,612,298,22],{fill:'#edf0f2',fillStyle:'solid',stroke:'none'});
-text(40,627,'Memory',12,GRAY,'start',false,'Mono');
-shape('rectangle',[29,635,33,123],{fill:'#f0f2f4',fillStyle:'solid',stroke:'none'});
-line(63,635,63,758,{stroke:'#dce1e5',strokeWidth:.65});
-history.forEach(([t,c],i)=>{
- text(55,650+i*17,String(41+i),11.7,'#919aa2','end',false,'Mono');
- text(75,650+i*17,t,13.3,c,'start',false,'Mono');
-});
-italic(128,777,'filter + sum',17,INK);arrow(30,787,239,787,'#53616c');text(290,790,'$380',25,INK,'middle',true);
+translateItems(items.slice(memoryStart),150);
+// Crop the empty strip above the timeline messages.
+translateItems(items,-20);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fonts={Message:'/System/Library/Fonts/Supplemental/Arial.ttf',Emphasis:'/System/Library/Fonts/Supplemental/Arial Bold.ttf',LabelRegular:'/System/Library/Fonts/Supplemental/Times New Roman.ttf',LabelBold:'/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf',LabelItalic:'/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf',Mono:path.join(out,'IBMPlexMono-Regular.ttf')};
 let style=Object.entries(fonts).map(([name,file])=>`@font-face{font-family:${name};src:url(data:font/ttf;base64,${fs.readFileSync(file).toString('base64')}) format('truetype');}`).join('');

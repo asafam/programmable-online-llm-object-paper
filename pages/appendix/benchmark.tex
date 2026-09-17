@@ -34,6 +34,28 @@ separate fidelity issues from interpretation issues (Table~\ref{tab:schema-mod})
 (Table~\ref{tab:schema-event}).
 
 % ────────────────────────────────────────────────────────────
+\subsection{Memory Requirements and Reference Agents}
+\label{app:benchmark:memory}
+
+Each example must require the memory capabilities described in Section~\ref{sec:design}. The requirements and reference agents are specified below.
+
+\paragraph{Two interleaved counts.}
+Every workflow tracks two counts at once: over different subjects, different clocks, or both---e.g., a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the event stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
+
+\paragraph{Long-range dependence.}
+Decisive events depend on evidence from many events earlier in the stream. These are verified per event by counterfactual replays: we remove the earlier evidence, and expect the correct answers to change.
+
+\paragraph{Decoys.}
+The stream includes events that superficially match a rule but must not be counted---requests that are rejected, or that are ineligible according to a stated condition (e.g., ignore sales below \$200). A system that counts arrivals instead of accepted work reaches the thresholds incorrectly.
+
+\paragraph{Reference agents.}
+To certify that these factors contribute to the difficulty of the benchmark and to bound what surface statistics alone can achieve, every example is scored against a board of deliberately defective agents before it ships. 
+Agents that remember too \emph{little}: an agent that forgets everything between events, one that sees a single count or a single window. 
+Agents that remember \emph{wrongly}: an agent that never ages out a rolling window or resets a calendar count, one that counts rejected requests. 
+Agents that mishandle the \emph{modification}: ignoring it, applying it retroactively, or applying it beyond its named scope. 
+Finally, degenerate agents---never escalate, always escalate, repeat the most common answer. 
+An example is admitted only if every one of these agents fails it. The same agents serve as reference floors when reporting results (Section~\ref{sec:evaluation}).
+
 \subsection{Construction Pipeline}
 \label{app:benchmark:pipeline}
 
