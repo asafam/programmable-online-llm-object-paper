@@ -10,6 +10,22 @@
 \section{Appendix: Benchmark Curation}
 \label{app:curation}
 
+\subsection{Workflow Specifications and Event Streams}
+\label{app:curation:specification}
+
+\paragraph{Workflow specifications.}
+Each workflow is grounded in a public Zapier template, which supplies the domain, systems, and vocabulary. From the template, the authors write a workflow specification: the process description and its steps in NL, the world it runs in (e.g., \textit{named people}, \textit{emails}, and \textit{companies}, and the data each event carries), the two thresholds with their windows, the mid-stream modification, and the tool calls that constitute a correct action.
+
+\paragraph{Events stream.}
+Next, we programmatically turn every specification into a stream of events. The number of events, their timestamps, the type of events (real events or decoys), and the entities that are used in the base workflow and after a modification is applied: post the modification, and with regression scenarios---are all generated deterministically from the programmatic specification. The text of each event is rendered into natural language prose under validators that preserve every fact the answers depend on.
+The same specification is used to generate the expected tool calls for each event, which are then paired with the event for scoring.
+An LLM (\texttt{GPT-5.4}) renders the specifications of each event into natural language, and the authors review every event for clarity and correctness. 
+
+
+
+% TODO: Reconcile the older construction pipeline below with the current
+% hand-authored specifications and deterministic event generation described above.
+
 Each benchmark example is produced by a five-stage pipeline that transforms an
 ungrounded automation template into a fully specified example with modifications
 and events. Four of the five stages use a focused LLM call; the fifth is

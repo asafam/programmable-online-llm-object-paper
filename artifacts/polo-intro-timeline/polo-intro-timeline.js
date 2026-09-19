@@ -164,7 +164,7 @@ for(const [x,label] of [[35,'3 March'],[635,'26 March']]){
 }
 timelineMessage(1235,20,525,85,'#4c00ff');cogwheel(1268,66,22);
 text(1306,52,'Modification | 27 March',24,WHITE,'start',true,'Emphasis');
-text(1306,88,'$600 allowance for conf1',28,WHITE,'start',true,'Emphasis');
+text(1306,88,'$600 allowance for first conference',24,WHITE,'start',true,'Emphasis');
 shape('polygon',[[[20,128],[1710,128],[1710,115],[1740,141],[1710,167],[1710,154],[20,154]]],{fill:INK,fillStyle:'solid',stroke:'none'});
 italic(1772,149,'Time',22,INK);
 for(const [x,n] of [[300,'1'],[900,'2'],[1500,'3']]){
@@ -185,7 +185,7 @@ function snapshot(ox,stage){
  const approverRight=A.x+(measure(second?'  "pending": [200]':'  "pending": []',23,'Mono')+18)/2;
  routedEdge([[approverRight+2,371],[ox+590,371],[ox+590,C.y],[C.x+36,C.y]],second||modified);
  routedEdge([[P.x,780],[P.x,B.y],[B.x+36,B.y]],first||modified);
- printNode(B.x,B.y,'Department Budget','budget',['{',`  "spend": ${[1800,4400,7350][stage-1]}`,'}'],stage);
+ printNode(B.x,B.y,'Department Budget','budget',['{',`  "budget": ${[7350,4400,1800][stage-1]}`,'}'],stage);
  printNode(S.x,S.y,'Student Allowance','allowance',['{',`  "Maya/conf1": ${modified?580:380},`,`  "limit": ${modified?600:500}`,'}'],stage);
  printNode(A.x,A.y,'Expense Approver','approve',['{',`  "pending": ${second?'[200]':'[]'}`,'}'],stage);
  printNode(P.x,P.y,'Payments','payment',['{',`  "paid": ${[180,380,580][stage-1]}`,'}'],stage);

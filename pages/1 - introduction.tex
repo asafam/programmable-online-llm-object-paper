@@ -1,54 +1,49 @@
 \section{Introduction}
 \label{sec:introduction}
 
+% UNCHANGED.
 Large language models (LLMs) have become the dominant tool for powering code generation from natural language (NL) specifications, with remarkable success~\citep{chen2021evaluating,li2022competition,ziegler2022productivity,yang2024swe,kessel2024morescent}. But rather than having LLMs \emph{produce} software, we ask: can LLMs \emph{be} the software?
 
-We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which programs are collections of \emph{LLM-objects}. 
-Like OOP objects, LLM-objects are persistent, encapsulate domain logic, keep private state, and communicate by message passing---yet each object is realized as an LLM rather than a class written in code. 
-The collection of LLM-objects \emph{is} the software.\footnote{The name \paradigmNameShort{} echoes Plain Old Java Objects (POJOs)~\citep{fowler2005pojo}, which brought flexible programming components to enterprise software.} 
-Objects borrow their computational model from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}: in response to a message, an object can update its state, send messages, and create new objects. 
-This reframes the role of code: the NL definition is the code, an LLM interprets it on every message, and code, when used, is a tool an object invokes---not the program itself. A program is a collection of objects, each with its own definition and state, whose interactions are declared in their definitions.
-Programs are also live: an object can be modified through the same message interface, while running, without restart or state loss.
+% CHANGED: shortened the object definition and removed repeated descriptions.
+We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which programs are collections of \emph{LLM-objects}. Like OOP objects, they are persistent, encapsulate domain logic, keep private state, and communicate by message passing. Each object is realized as an LLM rather than a class written in code. Objects borrow their computational model from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}: in response to a message, an object can update its state, send messages, and create new objects. The NL definition is the code. Code, when used, is a tool an object invokes. Programs are also live: an object can be modified through the same message interface, while running, without restart or state loss.
 
+% CHANGED: caption leads with self-authored state and live behavior changes.
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\linewidth]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
-    \caption{\textbf{A running program of persistent LLM-objects.} Top: the same objects approve an expense, hold a later expense for review, and process a rule change that allows payment. Objects hold private state; orange arrows show active messages and shaded fields mark updates. Bottom: objects derive state from NL definitions and update its values, while transcript memory requires reconstructing the current situation. Intervening expenses are omitted.}
+    \caption{\textbf{Self-authored, structured, persistent state in a live program of LLM-objects.}
+    Each agent derives its state schema from its NL instructions and retains updated values between events. The program changes while running: an NL message changes the allowance rule, and the same agents use their retained state to approve and pay a previously held expense. Orange arrows show active messages and shaded fields mark state updates. Bottom: self-authored state versus transcript memory. Intervening expenses are omitted.}
     \label{fig:intro:timeline}
 \end{figure}
 
 % our memory discipline
-That private state is where the paradigm departs from transcript- and notes-based memory: an agent using these strategies remembers by accumulating records of what happened---its transcript, or notes distilled from it---and at every input, the output is computed from these records.
-We introduce a memory discipline, where an LLM-object's state works like a program's variables instead. Each message handling writes the new values, and past values are not retained. The state persists across events. It is structured but not fixed, and \emph{self-authored}: the object derives its state schema from its NL definition and can revise it when the definition changes. State is also private, shared with no other peer object.
-Handling a message therefore depends on three things only: the object's definition, its state, and the incoming message.
-
 % gravitating the whole story towards software for non-developers
-Traditional programs use variables to hold the current situation. They do not need a transcript of past events. Variables have different access level (e.g., private, public, protected) and different lifetimes (e.g., local, static). They are structured, typed, and named. They are the current state of the program.
-In \paradigmNameShort{}, each LLM-object's uses a variable-like state. This state is structured, private or public, local (i.e., limited to the current inference) or static (i.e., persistent), and self-authored.
+% CHANGED: lead with the contribution and merge the variable analogy.
+What sets \paradigmNameShort{} apart is its memory discipline: each object holds private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes. Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling writes the new values, and past values are not retained. Transcript- and notes-based memory instead keep records of what happened. To answer a question such as how much Maya has spent, an agent must find the relevant expenses in those records and sum them again.
+
+% UNCHANGED wording: these sentences now form a separate paragraph.
 The objects are the software, designed for non-developers to define their behavior in simple NL without writing code or specifying state fields.
 We target workflows, automations, policies, and other processes defined and modified in NL while running.
 
 % example
-Figure~\ref{fig:intro:timeline} illustrates a small example. A department reimburses students for conference expenses: an expense is approved if the student stays within a \$500 per-conference allowance, anything over goes to the financial coordinator, and all approvals count against a \$10,000 department annual budget. 
-In \paradigmNameShort{}, five objects share the work: an \texttt{Expense Approver} coordinates decisions, \texttt{Student Allowance} holds each student's spending per conference, \texttt{Department Budget} tracks annual spending, \texttt{Financial Coordinator} queues exceptions, and \texttt{Payments} handles approved expenses. Each holds private state and communicates through NL messages.
-Students' expenses arrive at \texttt{Expense Approver} as independent events. Maya submits two \$200 expenses for the same conference, but the first is approved and the second is held at \texttt{Financial Coordinator} for review as she's exceeded her allowance. The two inputs are identical, but (only) the state has changed, so the results differ.
-With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, ignore irrelevant expenses, count each once, sum, and compare---every time, over a record that has grown. The \texttt{Student Allowance} object holds Maya's number, written when each expense was handled, and reads it.
-A later message raises the allowance for Maya's first conference to \$600; the objects recheck the held expense and complete its payment.
+% CHANGED: shortened the setup while retaining all five objects.
+Figure~\ref{fig:intro:timeline} illustrates a small example. A department reimburses students within a \$500 per-conference allowance and a \$10,000 department annual budget. Five objects share the work: \texttt{Expense Approver} coordinates decisions, \texttt{Student Allowance} tracks spending per conference, \texttt{Department Budget} holds the remaining annual budget, \texttt{Financial Coordinator} queues exceptions, and \texttt{Payments} handles approved expenses. Each holds private state and communicates through NL messages.
+Maya submits a \$200 expense. Her total is \$180, so the expense is approved and \texttt{Student Allowance} updates her total to \$380. When she submits another \$200 for the same conference, approving it would exceed \$500. The expense is held for review and her total remains \$380. With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, ignore irrelevant expenses, count each once, sum, and compare at each decision. The \texttt{Student Allowance} object holds Maya's number, written when each expense was handled, and reads it.
+The program can also change while running. An administrator sends an NL message: \emph{``Raise the allowance for students' first conference to \$600.''} This changes the object's instructions without restarting the program or losing its state. Under the new rule, the same objects approve the held expense, cancel its review, complete its payment, and update Maya's total to \$580.
 
 % pure and repeatable execution
-An appealing property of this memory paradigm is that handling a message depends on the current definition and state, not on the historical path that produced them.
-In contrast, an agent that carries its transcript in its memory also carries that path---its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution.
-By updating the state on each input, we discard the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and incoming message yield the same output distribution under a fixed model and inference configuration.
+% CHANGED: explain repeatability through the inputs, without repeating trace removal.
+An appealing property is a pure, repeatable state transition: handling a message depends only on the object's definition, state, and incoming message. Traditional deterministic programs produce the same output from the same inputs. For an LLM-object, the corresponding property is the same output distribution under a fixed model and inference configuration. A transcript-based agent also receives a changing history, so repeating the message does not repeat its full input.
 
-In our evaluated configurations, existing LLM agent systems keep memory in different forms: LangGraph~\citep{langgraph} replays the conversation, OpenClaw~\citep{openclaw} carries the transcript alongside notes it writes to files, CrewAI~\citep{crewai} retrieves records of past interactions by similarity, and Letta~\citep{letta} maintains memory blocks the agent edits when it chooses.
-When the current situation is not maintained explicitly, it must be computed from the record at \emph{each} decision: scanning, filtering, and summing again, over a record that has grown since the last time.
-In \paradigmNameShort{} this computation happens once, when the event is handled, and later decisions read the value it produced.
+% CHANGED: framework-by-framework descriptions remain in Related Work and Experiments.
 
-We build \benchmarkName{} to measure the difference. Its samples are stateful long-horizon workflows---derived from real automation scenarios on Zapier---spanning weeks of simulated time, whose events arrive as independent invocations in a specific order, with no history attached.
-Handling an event correctly requires state built up over the whole stream: running totals measured against caps, counts that reset each week or month, and a rule changed midway. Every event has an expected outcome, and on decisive events, the correct outcome depends on the state accumulated from many prior events.
-\paradigmNameShort{} passes XX\% of state-dependent decisions, against YY\% for agent frameworks that keep a record of what happened (LangGraph, Letta, CrewAI, OpenClaw). 
-We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, and find that \paradigmNameShort{} passes XX\% of state-dependent decisions against YY\% for the same agent frameworks.
-An ablation within our own runtime, changing only the memory discipline, attributes the gap to it: ZZ\% against WW\% on identical events.
+% CHANGED: shortened the benchmark description and separated Memora.
+We build \benchmarkName{} to measure the difference. Its samples are stateful, long-horizon workflows derived from real automation scenarios on Zapier. Events arrive as independent invocations with no history attached. Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway.
+\paradigmNameShort{} passes XX\% of state-dependent decisions against YY\% for the evaluated agent frameworks. An ablation within our own runtime, changing only the memory discipline, measures its contribution on identical events.
 % numbers pending final runs% numbers pending my final experimentations (currently running)
 
-Our contributions are threefold: (1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, with state carrying the semantics of program variables; (2) a runtime realizing the paradigm---asynchronous message bus, per-object state, NL-defined and NL-modified objects---released as software; and (3) \benchmarkName{}, an event-stream workflow benchmark whose decisive events isolate the availability of state, with a construction methodology that certifies every sample solvable.
+% CHANGED: corrected the Memora comparison.
+We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM can define a useful state structure without a developer specifying its fields. We compare self-authored and hand-authored state under the same bookkeeping instructions. Both achieve higher mean scores than the single-agent baselines across the three evaluated durations.
+
+% CHANGED: shortened the three contributions.
+Our contributions are threefold: (1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, with state carrying the semantics of program variables, (2) a runtime supporting private state, asynchronous messages, and objects defined and modified in NL, released as software, and (3) \benchmarkName{}, a workflow benchmark whose decisive events require state accumulated across earlier events.
