@@ -9,14 +9,15 @@ We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which pr
     \centering
     \includegraphics[width=1.0\linewidth]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
     \caption{\textbf{Self-authored, structured, persistent state in a live program of LLM-objects.}
-    Each object derives its state schema from its NL instructions and retains updated values between events. An NL message changes the allowance rule while the program runs, and the same objects use their retained state to approve and pay a previously held expense. Orange arrows: active message. Shaded fields: state updates. Bottom: self-authored state versus transcript memory.}
+    Each object derives its state schema from its NL instructions and retains updated values between events, not messages history.
+     An NL message changes the allowance rule while the program runs, and the same objects use their retained state to approve and pay a previously held expense. Orange arrows: active message. Shaded fields: state updates. Bottom: self-authored state versus transcript memory.}
     \label{fig:intro:timeline}
 \end{figure}
 
 % our memory discipline
 % gravitating the whole story towards software for non-developers
-What sets \paradigmNameShort{} apart is its memory discipline: each object holds private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes. Traditional programs use variables to hold the values they need to run. 
-In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. Where a rule counts over a window, the state keeps the dated entries that window needs and nothing else. Transcript- and notes-based memory instead keep the full record of what happened. To answer how much Maya has spent, such an agent must find the relevant expenses in that record and sum them again.
+What sets \paradigmNameShort{} apart is its memory discipline: each object holds private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes. 
+Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. Where a rule counts over a window, the state keeps the dated entries that window needs and nothing else. Transcript- and notes-based memory instead keep the full record of what happened. To answer how much Maya has spent, such an agent must find the relevant expenses in that record and sum them again.
 
 The objects are the software: their behavior is defined in simple NL without writing code or specifying state fields. We target workflows, automations, policies, and other processes defined and modified in NL while running.
 

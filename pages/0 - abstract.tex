@@ -5,12 +5,12 @@ We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persiste
 % state
 The paradigm's core proposition is a new memory discipline: an LLM-object holds structured, private, and self-authored state with the semantics of program variables.
 The object derives its state schema from its natural language definition and can revise it when that definition changes.
-Each message handling rewrites the values its rules need, keeps dated entries only where a rule counts over a window, and discards the processing trace. Handling depends only on the object's definition, its state, and the incoming message, however long the system has been running.
+Each message handling rewrites the values its rules need---a number, a flag, or a list of entries---and discards everything else. No transcript is kept. Handling depends only on the object's definition, its state, and the incoming message, however long the system has been running.
 % benchmark
 We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on accumulated data across the entire history of the workflow, and on rule changes arriving mid-stream.
 % results
 On \benchmarkName{}, \paradigmNameShort{} outperforms agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw), and replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 22.9 points.
-On Memora, an external long-term memory benchmark, a self-authored state schema performs comparably to one written by a developer, and both score above our single-agent baselines.
+On Memora, an external long-term memory benchmark, a self-authored state schema performs comparably to one written by a developer, and both score above transcript-based baselines.
 % artifacts
-Code, benchmark, and generator are released.
+The code, benchmark, and generator are released.
 \end{abstract}

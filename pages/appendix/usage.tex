@@ -9,6 +9,9 @@
 \section{Programming with LLM-Objects}
 \label{app:usage}
 
+\paragraph{Why ``LLM-object''?}
+The name echoes the plain old Java object (POJO). Fowler and colleagues gave ordinary Java objects a name when frameworks encouraged special object types~\citep{fowler2005pojo}. Likewise, the object is the unit of an NL program: it owns state and behavior and receives messages. Unlike a POJO, an LLM-object follows a natural-language definition through an LLM and a runtime. The analogy is about how programs are composed, not how reliably each instruction is executed.
+
 This example shows how a \paradigmNameShort{} program is created through conversation, run, and changed while running. The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
 
 \begin{figure}[t]
