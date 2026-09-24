@@ -4,7 +4,7 @@
 All systems execute with \texttt{GPT-5-nano}, chosen for price and latency: an ongoing workflow handles many small events that need speed and a modest budget more than long reasoning, and a \texttt{GPT-5.4} executor would cost about 23x more.
 
 % models and implementation
-The paradigm depends on compilation: a plan is compiled once per message kind and reused, so its token share is small, but it requires a strong model. POLO compiles with \texttt{GPT-5.4} (and routes with it in the ablations) while executing with the smaller model the baselines use throughout; removing compilation lowers state-dependent accuracy by 36.2 points (Table~\ref{tab:results:ablations}). The runtime also provides counting tools and read access to other objects' state partitions. The comparisons therefore do not isolate model size, unaided arithmetic, or strict private-state enforcement (Appendix~\ref{app:experiment}).
+The paradigm depends on compilation: a plan is compiled once per message kind and reused, but producing it requires a strong model. POLO compiles with \texttt{GPT-5.4} while routing and executing with the smaller model the baselines use throughout. Removing compilation lowers state-dependent accuracy by 36.2 points (Table~\ref{tab:results:ablations}). POLO's runtime also gives objects counting tools and a tool that reads another object's state, and its compiler uses a larger model than the baselines. We do not measure how much each of these contributes to the gap (Appendix~\ref{app:experiment}).
 
 % benchmark and judging
 The benchmark covers workflows with explicit memory requirements and instruction changes, not open-ended conversation, and LLM judging can still be wrong.

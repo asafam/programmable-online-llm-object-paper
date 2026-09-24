@@ -43,7 +43,7 @@ Overall pass rate is the fraction of scored event instances that pass. Decisive 
 Confidence intervals resample workflows, retaining all events and repeated runs within each sampled workflow. The reported intervals use 2,000 bootstrap draws. Coverage and scoring populations are stated alongside the results. Per-arm intervals do not replace a paired interval for a difference between systems.
 
 \paragraph{Cost.}
-Input tokens per event include cached input tokens. \$/event divides the model cost by the number of scored events. \$/success divides it by the number of passing events. Both include calls made during failed attempts, including compilation, routing, execution, and retries. Both the main comparison and the ablations exclude evaluation judging.
+Input tokens per event include cached input tokens. \$/event divides the model cost by the number of scored events. \$/success divides it by the number of passing events. Cost per correct state-dependent decision divides the same total by the number of passing decisive events. Both include calls made during failed attempts, including compilation, routing, execution, and retries. Both the main comparison and the ablations exclude evaluation judging.
 
 \subsection{Ablations}
 \label{sec:ablations}

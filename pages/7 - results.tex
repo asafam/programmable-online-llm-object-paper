@@ -39,33 +39,30 @@ Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence 
 
 \paragraph{The cost of that accuracy.}
 \paradigmNameShort{} scores 1.7$\times$ the best baseline overall and 3.4$\times$ on state-dependent events. Per event it costs about 20$\times$ more than the cheapest baseline (LangGraph single-agent, \$0.001).
-Per correct state-dependent decision the gap is 5$\times$ (\$0.09 versus \$0.02), and no baseline reaches its accuracy at any tested budget (Appendix~\ref{app:results:workmem}).
-Two design choices raise the cost: Each LLM-object spends tokens both on executing the event and on writing its state.  The compiler, accounts for 34\% of the cost, runs on \texttt{GPT-5.4}. Though it is cached and reused for every event, so a strong model in this seat costs are fenced.
-Expensive output tokens are more than half the cost. This sets a floor on how far the cost can be cut while keeping this accuracy. Cheaper models where accuracy compares, model training, and prompt optimization and improved caching, are left for future work.
+Per correct state-dependent decision, total agent spend divided by the number of correct state-dependent decisions, the gap is 5$\times$ (\$0.09 versus \$0.02), and no baseline reaches its accuracy at the budget it was run with.
+Two design choices raise the cost. Each LLM-object spends tokens both on executing the event and on writing its state, and output tokens, mostly reasoning, are more than half the cost. The compiler runs on \texttt{GPT-5.4} and accounts for about half of the cost; its plans are cached and reused across events, so the strong model's cost is bounded by the number of distinct message kinds rather than by the number of events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
 
 % modification: a before/after comparison, not a causal claim; position effects depend on models and architecture
 \paragraph{Accuracy after an instruction change and over a session.}
 \paradigmNameShort{} scores 62.5\% before a modification, 49.2\% on the changed rule after it, and 64.7\% on the rules the change must not affect. the best baseline falls from 36.9\% to 28.5\% (Table~\ref{tab:live-modification}). Averaged within each workflow, accuracy after a modification is 6.8 points lower (95\% CI: 1.0--12.7). 
-As more events arrive, accuracy on state-dependent decisions drifts: it is 60.5\% at positions 1--10 and 44.2\% at 41--50 (Table~\ref{tab:results:decay-vs-ceiling}). Our error analysis shows this drift is associated with weak model performance.
+As more events arrive, accuracy on state-dependent decisions drifts: it is 60.5\% at positions 1--10 and 44.2\% at 41--50 (Table~\ref{tab:results:decay-vs-ceiling}).
 Appendix~\ref{app:results:workmem} gives the position breakdown.
 
 \subsection{Design Ablations}
 \label{sec:results:ablations}
 
-We change memory, compilation, verification, and topology and report the change from full \paradigmNameShort{} on the same events (Table~\ref{tab:results:ablations}). Each variant ran 3 times. We separate overall, decisive, and non-decisive accuracy. Negative values indicate lower accuracy. Bare ReAct and single-pass execution change several components. 
+We change memory, compilation, verification, and topology and report the change from full \paradigmNameShort{} on the same events (Table~\ref{tab:results:ablations}). Each variant ran three times. We separate overall, decisive, and non-decisive accuracy. Negative values indicate lower accuracy. Bare ReAct and single-pass execution change several components.
 Appendix~\ref{app:results:ablation-setup} gives the configuration and evaluated workflows.
 
 \begin{table}[htbp]
 \caption{\textbf{The compiler matters most. State matters for decisive events.} Without the compiler accuracy on state-dependent events drops by 36 points. The structured, self-authored state is crucial for maintaining accuracy, especially in these events.}
 \label{tab:results:ablations}
-    % NOTE: the two compiler-model rows are measured on a different set from the other rows:
-    % 10-workflow subset, one run each, matched event ranges against the main
-    % configuration, same judge and same code (d3058c98). The remaining rows use the 8-workflow
-    % ablation subset. Token columns are left blank for the compiler rows because those runs were
-    % stopped once the accuracy verdict was clear; their token columns are reconstructed from the
-    % per-call ledgers (model-calls.jsonl) over the events each run reached: mini 167k/15.1k and
-    % nano 201k/18.3k per event, against 297k/22.6k for the main configuration on the same ten
-    % workflows. Raw data:
+    % NOTE: the compiler-model rows come from a separate campaign. Update their
+    % provenance and estimates when the repeated-run ablation table is refreshed.
+    % Their token columns are reconstructed from the per-call ledgers
+    % (model-calls.jsonl) over the events each run reached: mini 167k/15.1k and
+    % nano 201k/18.3k per event, against 297k/22.6k for the main configuration.
+    % Raw data:
     % outputs/runs_20260923_v47_campaign/plan-gpt-5-4-mini and plan-gpt-5-nano.
     \centering
     \scriptsize
