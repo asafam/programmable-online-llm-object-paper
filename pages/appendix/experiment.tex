@@ -32,7 +32,7 @@ The evaluated event records specify their recipients. Multi-agent systems delive
 
 The tools represent external systems such as email, Slack, and task trackers. They return fixed responses from the workflow's data and record calls and arguments. Events are delivered in the specified order. Each workflow run starts with a fresh system instance.
 
-After each graded event, the judge compares the expected behavior with the recorded API calls. Internal state, replies, and messages between objects do not establish that an external action occurred. Appendix~\ref{app:benchmark:eval} gives the evidence rules. The main-table comparison uses one \texttt{Gemini 3.1 Pro} vote. The ablations use Gemini.
+After each graded event, the judge compares the expected behavior with the recorded API calls. Internal state, replies, and messages between objects do not establish that an external action occurred. Appendix~\ref{app:benchmark:eval} gives the evidence rules. Every scored event, in the main comparison and in the ablations, is judged by one \texttt{Gemini 3.1 Pro} vote.
 
 \subsection{Metrics}
 
