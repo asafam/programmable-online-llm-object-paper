@@ -1,160 +1,133 @@
 \section{Results}
 \label{sec:results}
 
-% TODO: Replace every numerical placeholder and check every interpretation
-% against the completed runs before removing the visible draft markers.
-% Memora FAMA scores are supplied results; other numerical entries remain placeholders.
-% TODO: Aggregate repetitions within workflow/persona before computing between-unit SD.
-% TODO: Count all setup, retries, auxiliary calls, and billed reasoning; exclude judging.
-% TODO: Keep repetitions together when resampling workflows; log startup time separately.
-\newcommand{\resultzero}{\ensuremath{0.0 \pm 0.0}}
-\newcommand{\resultdraft}[1]{\par\noindent\textit{[Draft interpretation: #1]}}
-\newcommand{\resultsquare}{%
-    \begin{tikzpicture}
-        \draw[line width=0.6pt] (0,0) rectangle (2.6,2.6);
-    \end{tikzpicture}%
-}
-
-\noindent\textbf{Draft.} Memora scores and cost measurements are provided results. Other
-findings, including their headings, are provisional; zeros and squares are placeholders.
+% Framework, POLO, ablation, and Memora scores are supplied results.
+% Coverage differs across framework arms. Missing measurements use dashes.
 
 \subsection{\benchmarkName{}: Performance and Efficiency}
 \label{sec:results:workmem}
 
-We test whether \paradigmNameShort{} can handle ongoing workflows accurately
-and efficiently compared with single-agent and multi-agent systems.
+We test whether \paradigmNameShort{} can handle ongoing workflows accurately and efficiently compared with single-agent and multi-agent systems.
 
-\paragraph{\paradigmNameShort{} makes more correct decisions.}
-\resultdraft{\paradigmNameShort{} correctly handles $0.0\%$ of events that depend
-on accumulated state, compared with $0.0\%$ for [strongest baseline]. It handles
-$0.0\%$ correctly in all three runs, compared with $0.0\%$
-(Table~\ref{tab:live-modification}).}
+% performance: scores in the main text, coverage and exclusions in the appendix
+\paragraph{\paradigmNameShort{} has the highest reported accuracy.}
+\paradigmNameShort{} scores 61.2\% overall (95\% CI: 54.8--66.9) and 54.2\% on state-dependent events (46.2--61.8). It repeats an event correctly in all three runs 39.1\% of the time (34.2--43.7). LangGraph single has the highest reported baseline scores, at 36.2\% overall (95\% CI: 32.2--40.5) and 15.9\% on state-dependent events (10.8--22.1) (Table~\ref{tab:live-modification}). Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence intervals.
 
 \begin{table}[htbp]
-\caption{\benchmarkName{} accuracy and cost. Pass rates (\%) and cost are means
-    $\pm$ SD across workflow averages. On-Mod: events affected by a rule change;
-    Pass$^3$: events passing all three runs. Cost includes setup and processing,
-    excludes judging, and is in $10^{-3}$ USD per event. Latency is the median.}
+\caption{Accuracy (\%), input tokens per event, and cost per event and per success (in USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. Appendix~\ref{app:results:workmem} gives coverage and confidence intervals. For \paradigmNameShort{}, input tokens and cost include compilation and routing.}
 \label{tab:live-modification}
     \centering
-    \scriptsize
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{llrrrrrr}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{llrrrrrrrrrr}
         \toprule
-        System & Agents & All & Decisive & On-Mod & Pass$^3$ & Cost/event & Latency (s) \\
+        System & Agents & All & Decisive & Base & Post-mod & Regr. & Pass$^3$ & \shortstack{Input\\tokens/event} & \shortstack{Output\\tokens/event} & \$/event & \$/success \\
         \midrule
-        \paradigmNameShort{} & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        \paradigmNameShort{} & Multi & 61.2 & 54.2 & 62.5 & 49.2 & 64.7 & 39.1 & 277k & 23.4k & 0.027 & 0.044 \\
         \midrule
-        LangGraph & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        LangGraph & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        Letta & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        Letta & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        CrewAI & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        CrewAI & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        OpenClaw & Single & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        OpenClaw & Multi & \resultzero & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        LangGraph & Single & 36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127k & 0.9k & 0.001 & 0.004 \\
+        LangGraph & Multi & 21.6 & 7.1 & 22.3 & 16.0 & 22.3 & 11.4 & 75k & 0.8k & 0.001 & 0.004 \\
+        Letta & Single & 24.5 & 3.3 & 25.5 & 17.3 & 24.8 & 10.4 & 96k & 0.7k & 0.005 & 0.021 \\
+        Letta & Multi & 14.1 & 1.1 & 16.1 & 5.8 & 7.1 & 9.7 & 34k & 0.4k & 0.002 & 0.013 \\
+        CrewAI & Single & 26.0 & 11.8 & 29.6 & 11.2 & 14.5 & 11.9 & 210k & 11.0k & 0.015 & 0.057 \\
+        CrewAI & Multi & 17.4 & 1.8 & 19.4 & 9.1 & 10.4 & 10.2 & 22k & 5.7k & 0.003 & 0.020 \\
+        OpenClaw & Single & 19.6 & 4.1 & 19.7 & 16.2 & 23.4 & 7.1 & 6k & 0.02k & 0.000 & 0.002 \\
+        OpenClaw & Multi & 9.7 & 0.3 & 11.2 & 3.4 & 4.5 & 8.1 & 5k & 0.2k & 0.000 & 0.004 \\
         \bottomrule
     \end{tabular}
 \end{table}
+% Models confirmed by the author: nano router, GPT-5.4 compiler.
 
-\paragraph{Lower token use and faster responses.}
-\resultdraft{\paradigmNameShort{} uses $0.0\%$ of [baseline]'s tokens per event
-and responds in a median of $0.0$ seconds, compared with $0.0$ seconds
-(Table~\ref{tab:live-modification}). Appendix~\ref{app:results:workmem} gives the detailed cost breakdown and tradeoff plots.}
-
-\paragraph{Cost stays stable as events accumulate.}
-\resultdraft{\paradigmNameShort{} maintains its accuracy and token use per event
-as the workflow continues, while [baseline] requires more tokens
-(Figure~\ref{fig:results:over-time}).}
-
-\begin{figure}[htbp]
-    \centering
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (a) Tokens per event
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\linewidth}
-        \centering\resultsquare\par\small (b) Decisive pass rate
-    \end{minipage}
-    \caption{Tokens per event and accuracy on state-dependent
-    events as workflows progress from start to finish. The planned 95\%
-    confidence intervals resample complete workflows.}
-    \label{fig:results:over-time}
-\end{figure}
-
-\paragraph{Rule changes preserve ongoing work.}
-\resultdraft{\paradigmNameShort{} correctly handles $0.0\%$ of events affected
-by a rule change and $0.0\%$ of unaffected events
-(Tables~\ref{tab:live-modification} and~\ref{tab:results:modification-breakdown}). Its lead grows with the number of workflow
-domains and is largest for [modification type]
-(Figure~\ref{fig:complexity-modifications}).}
+% topology: describe the observed comparison without attributing its cause
+% modification: distinguish a before/after contrast from a causal effect
+\paragraph{Accuracy falls after instruction changes.}
+\paradigmNameShort{} scores 62.5\% before modification and 55.8\% after it. On state-dependent events, the scores are 56.8\% and 37.0\%. Averaging the before/after difference within each workflow gives a drop of 6.8 percentage points (95\% CI: 1.0--12.7), with lower scores in 27 of 40 workflows. An earlier configuration of the same runtime, before a defect that let a modification overwrite an object's instructions was repaired, lost 21.2 points (13.3--29.0) at the same boundary; the repair accounts for most of the difference. This comparison does not separate changes to instructions from changes in event difficulty or position. All-event scores have no steady decline through position 50, but gate-event accuracy falls from 60.7\% at positions 1--10 to 26.3\% at positions 51--60. Appendix~\ref{app:results:workmem} gives the confidence intervals and event-position breakdown. Appendix Figure~\ref{fig:results:over-time} relates token use to success on decisive events. Its late pass rates use different event sets from the all-event rates in Table~\ref{tab:results:event-position}.
 
 \paragraph{Error taxonomy.}
-We group \paradigmNameShort{} failures by what goes wrong:
-\emph{definition or schema} (a rule is misunderstood or a needed field is missing),
-\emph{state update} (a value is lost, duplicated, or changed incorrectly),
-\emph{communication} (a message is missing, misdirected, or out of order),
-\emph{decision} (the wrong action is chosen from correct information), or
-\emph{tool use} (the wrong tool or arguments are used).
-We label the first visible error in each failed event; unclear cases remain unresolved.
-\resultdraft{[Category] accounts for $0.0\%$ of [N] inspected failures,
-followed by [category] at $0.0\%$.}
-% TODO: Specify failure sampling, annotators, and adjudication before reporting counts.
+Our error analysis identifies six failure types. Limited model capability may contribute across these types, from maintaining state to making decisions and executing tool calls. \emph{Memory-label errors} occur when reads and writes use different labels for the same value. \emph{Memory-update errors} miss an event, count it twice, or assign it to the wrong count. \emph{Decision-use errors} lose a correct decision before the final action. \emph{Call-execution errors} omit a required tool call or message to another object, or send wrong values. \emph{Compilation errors} occur when compiled rules omit or misinterpret the expected behavior. \emph{Instruction-update errors} remove rules that should remain after a change. These errors can persist across messages because \paradigmNameShort{} retains state and compiled plans. An incorrect count affects later decisions, and an incorrect plan can repeat the same mistake. Appendix~\ref{app:results:error-taxonomy} gives the definitions, evidence, and compiler comparison.
 
 \FloatBarrier
 \subsection{Design Ablations}
 \label{sec:results:ablations}
 
-We test which parts of \paradigmNameShort{} contribute to accuracy and cost by
-changing one design choice at a time on \benchmarkName{}
-(Table~\ref{tab:results:ablations}).
+We change memory, compilation, verification, and topology and report the change from full \paradigmNameShort{} on the same events (Table~\ref{tab:results:ablations}). Each variant runs once. We separate overall, decisive, and non-decisive accuracy. Negative values indicate lower accuracy. Bare ReAct and single-pass execution change several components. Appendix~\ref{app:results:ablation-setup} gives the configuration and evaluated workflows.
 
 \begin{table}[htbp]
-\caption{One design choice changed at a time.
-    Scores and costs are averaged as in Table~\ref{tab:live-modification}. Making states visible lets objects read
-    each other's state, but each object still writes only its own.
-    Processing variants: Appendix~\ref{sec:ablations}.}
+\caption{Changes from full \paradigmNameShort{} on matched events: accuracy in percentage points, input/output tokens per event, and cost in USD per event and per success. Input tokens include cached tokens. Costs include failed attempts and exclude the scoring judge. The last two rows change several components.}
 \label{tab:results:ablations}
     \centering
-    \scriptsize
-    \setlength{\tabcolsep}{6pt}
-    \begin{tabular}{llrrrrr}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrrrr}
         \toprule
-        Choice & Configuration & All (\%) & Decisive (\%) & Pass$^3$ (\%) & Tokens/event & Median latency (s) \\
+        Change & $\Delta$ Overall & $\Delta$ Decisive & $\Delta$ Non-dec. & \shortstack{$\Delta$ Input/output\\tokens/event} & $\Delta$ \$/event & $\Delta$ \$/success \\
         \midrule
-        Reference & Full \paradigmNameShort{} & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        Full \paradigmNameShort{} & & & & & & \\
+        \quad Transcript instead of folded state & $-11.4$ & $-22.9$ & $-5.4$ & $+219$k/$-9$k & $+0.002$ & $+0.037$ \\
+        \quad No compiler & $-27.2$ & $-36.2$ & $-22.5$ & $-22$k/$+1$k & $-0.037$ & $-0.031$ \\
+        \quad Verifier disabled & $-22.1$ & $-35.2$ & $-15.3$ & $-31$k/$-2$k & $-0.006$ & $+0.064$ \\
+        \quad Single object & $+4.2$ & $+11.4$ & $+0.5$ & $-105$k/$-12$k & $-0.029$ & $-0.061$ \\
         \midrule
-        Memory & Transcript only & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-               & State + transcript & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        \midrule
-        Stages & No compile & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-               & Single-call execution & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-               & No verify & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-               & Append records instead of folding & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        \midrule
-        Topology & Single object & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
-        Visibility & All object states visible & \resultzero & \resultzero & \resultzero & \resultzero & 0.0 \\
+        Bare ReAct & $-18.7$ & $-39.5$ & $-7.9$ & $-138$k/$-19$k & $-0.050$ & $-0.093$ \\
+        Single-pass execution & $-23.3$ & $-41.0$ & $-14.1$ & $-218$k/$-20$k & $-0.052$ & $-0.103$ \\
         \bottomrule
     \end{tabular}
-    
-    
 \end{table}
-% TODO: Specify the visibility variant in the experiment protocol
-% before running it. It is distinct from merging all objects into one.
+% Filled 2026-09-24 from the second ablation run (code 085326a5), raw results in
+% programmable-online-llm-objects/outputs/ablations_run2_085326a5/ (copied from nlp06).
+% Every arm: one run, gpt-5-nano executor, GPT-5.4 planner AND GPT-5.4 router,
+% nano condition judge, --timeout 1200, one gemini-3.1-pro-preview scoring vote,
+% infra-error events excluded. Decisive = is_gate_trigger OR is_gate_flip.
+% NOTE: Table 1's POLO row now uses a nano router; these ablations use GPT-5.4.
+% Top block: 10 workflows (subset10_full.jsonl = the 8 earlier ablation workflows
+%   + deal-desk-two-limit + expense-burst-cap), 615 events per arm. Reference =
+%   PROBE_driveresolve_on (full POLO, drive-resolve ON, 5.4 router), all 49.8 /
+%   decisive 43.3 / other 53.1. Arms: R2_A2_transcript, R2_A6_noverify.
+%   R2_A7_singleobj (LNL_NO_LEAF=1, --collapse), 615 events.
+% UPDATE 2026-09-24 (asaf: one reference, no workflow counts): ALL rows are now
+% scored on the same 615 events (the 10 workflows) against PROBE_driveresolve_on.
+% No compiler / ReAct / single-pass ran on all 40; their rows use only the events of
+% the 10 workflows. Their $/event and $/success stay whole-run (the billing log has
+% no workflow id). On all 40 vs the 40x3 run they were -38.2/-42.8/-34.2,
+% -33.5/-47.6/-21.3, -35.1/-46.7/-25.0 (same direction; stated in the appendix).
+% (Older block description kept below for provenance.)
+% Bottom block: all 40 workflows, 2,511 events per arm. Reference = the earlier
+%   40x3 full-POLO run (laptop, code 085326a5, 5.4 router, drive-resolve ON,
+%   --timeout 600; per-event rows outputs/MILESTONE_20260922_v47_40x3/_raw/lnl_*;
+%   the Gemini member's verdict on panel rows), averaged over its 3 runs:
+%   all 59.2 / decisive 52.8 / other 64.7 on these events. Arms: R2_A4_noplanner_40
+%   (drive-resolve ON), A8_full40 and A10_full40 (drive-resolve 0, but they also set
+%   LNL_UNGATED_DRIVE=0, which skips the whole drive block, so it has no effect).
+%   Reference tokens = mean events[].input_tokens (268k); reference cost = billing
+%   log, $307 agent-side / 5,504 events, / 3,294 passes.
+% Reference row = the 10-workflow reference run (PROBE_driveresolve_on); the
+% 40-workflow reference (268k, 0.056, 0.093) is not printed, per asaf.
+% Tokens = mean events[].input_tokens (incl. cached); cost = metered OpenAI/Azure
+% spend (usage.jsonl) / events, and / passing events. Gemini judge not included.
+% Paired 95% CIs (resampling workflows, 2,000 draws), overall / decisive / other:
+%   Transcript  [-23.4,-0.7] / [-42.8,-1.7] / [-17.6,+6.5]
+%   Verifier    [-38.1,-6.5] / [-55.5,-10.6] / [-34.5,+0.5]
+%   No compiler [-43.5,-32.4] / [-49.6,-36.0] / [-40.0,-27.7]
+%   Bare ReAct  [-40.4,-26.9] / [-54.8,-40.4] / [-29.3,-13.7]
+%   Single-pass [-42.5,-27.8] / [-54.2,-39.1] / [-33.3,-17.1]
+%   Single obj. [-12.2,+21.2] / [-9.8,+30.9] / [-16.4,+18.5]  (no detectable change)
+% Anchor check: on the 10-workflow events, the ablation run's full POLO scores
+% 3.9 points below the 40x3 run (49.8 vs 53.6), paired CI [-13.5, +6.3]: no
+% detectable gap; the 10 workflows are harder than the average workflow.
+% CIs are printed in Appendix Table tab:results:ablation-ci.
 
-\paragraph{State improves accuracy at lower cost.}
-\resultdraft{Replacing the transcript with state raises accuracy on
-state-dependent events by $0.0$ points and reduces token use by $0.0\%$.
-Keeping the transcript alongside state yields [result].}
+% memory: isolate its contribution, then compare with the broader ReAct reference
+\paragraph{Folded state improves state-dependent decisions.}
+Replacing folded state with a transcript lowers state-dependent accuracy by 22.9 percentage points (95\% CI: 1.7--42.8), compared with 5.4 points on other events, where the interval includes no change. The bare ReAct reference also scores lower on state-dependent events, by 39.5 points, and by 7.9 points on other events, where the interval includes no change. Unlike the memory-only ablation, it changes several components.
 
-\paragraph{Processing stages improve execution.}
-\resultdraft{Removing [stage] lowers accuracy by $0.0$ points, the largest drop
-among the stages. Removing [stage] shortens response time by $0.0\%$ with
-[change in accuracy].}
+% compilation: instructions become an executable plan for the executor
+\paragraph{Compilation has a large effect with a small token share.}
+Compilation accounts for 1.5\% of agent input tokens in the profiled runs (Appendix~\ref{app:results:workmem}). In the separate ablation, removing compilation lowers overall accuracy by 27.2 percentage points and state-dependent accuracy by 36.2 points (Table~\ref{tab:results:ablations}).
 
-\paragraph{Separate objects and private state improve accuracy.}
-\resultdraft{Using one object for the entire workflow lowers accuracy by $0.0$
-points. Keeping separate objects but letting them read all states lowers it by
-$0.0$ points.}
+\paragraph{Verification improves execution.}
+Disabling the verifier lowers state-dependent accuracy by 35.2 percentage points (95\% CI: 10.6--55.5) and accuracy on other events by 15.3 points.
+
+% topology remains in the table without a standalone claim.
 
 \FloatBarrier
 \subsection{Memora: Schema Authorship}
@@ -163,10 +136,7 @@ $0.0$ points.}
 We test whether an LLM can define a useful state structure without a developer specifying its fields. We compare self-authored and hand-authored state under the same bookkeeping instructions. Both store individual values and dates and compute totals when answering questions. The Hand-authored structured state instructions were composed by a seasoned human developer. 
 
 \begin{table}[htbp]
-\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores.
-    Weekly and monthly authored-state runs build separate memories; quarterly
-    runs repeat answering over one memory, so their intervals cover answering
-    variation only.}
+\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores. Weekly and monthly authored-state runs build separate memories. Quarterly runs repeat answering over one memory, so their intervals cover answering variation only.}
 \label{tab:results:memora}
     \centering
     \small
@@ -186,13 +156,9 @@ We test whether an LLM can define a useful state structure without a developer s
     
     
 \end{table}
-% TODO: Document the plain-transcript and no-memory answering
-% procedures, along with sample counts and the unit used to estimate each CI.
 
 \paragraph{No evidence that hand-authored state is better.}
-The weekly and quarterly advantages of hand-authored state are not statistically significant. The self-authored state performs better on the monthly benchmark. This does not establish equivalence: the weekly paired 95\% confidence interval for hand minus self spans $[-19.6, +37.6]$ FAMA points, allowing substantial differences in either direction.
-Appendix~\ref{app:results:memora} contains the persona and run breakdowns and preliminary cost profiling.
+The weekly and quarterly advantages of hand-authored state are not statistically significant. The self-authored state performs better on the monthly benchmark. This does not establish equivalence: the weekly paired 95\% confidence interval for hand minus self spans $[-19.6, +37.6]$ FAMA points, allowing substantial differences in either direction. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
 
 \paragraph{\paradigmNameShort{} scores above the single-agent baselines.}
-Both self-authored and hand-authored state have higher mean scores than ReAct + search and plain transcript. 
-All methods with memory score lower on longer histories.
+Both self-authored and hand-authored state have higher mean scores than ReAct + search and plain transcript. All methods with memory score lower on longer histories.

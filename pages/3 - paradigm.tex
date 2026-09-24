@@ -2,62 +2,42 @@
 \label{sec:paradigm}
 
 %
-Our proposed paradigm is built around three main pillars.
-First, LLM-based elements that \emph{form} the program (rather than generate the program).
-Second, these elements are defined and communicate solely in natural language.
-Third, a live program amenable to updates runs continuously without losing state or resetting. This section describes the core components that realize these pillars.
+Our proposed paradigm is built around three main pillars. First, LLM-based elements that \emph{form} the program (rather than generate the program). Second, these elements are defined and communicate solely in natural language. Third, a live program amenable to updates runs continuously without losing state or resetting. This section describes the core components that realize these pillars.
 
 \subsection{LLM-Objects}
 
 % base definition of llm-object
-An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed).
-An object's definition specifies the object's name, its role, the peers it communicates with through NL messages, tools it can use, and the behavior that governs how it processes messages---all expressed in NL. The object's definition can be modified at runtime, and the object continues from its current state.
+An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed). An object's definition specifies the object's name, its role, the peers it communicates with through NL messages, tools it can use, and the behavior that governs how it processes messages---all expressed in NL. The object's definition can be modified at runtime, and the object continues from its current state.
 
-The object's persistent domain state is \emph{self-authored}: the object derives its schema from its NL definition and maintains its values as it handles messages.
-When the definition changes, the object can revise the schema to match.
+% self-authored state: creation and changes to the schema
+\paragraph{Self-authored state.}
+The object derives its state schema from its NL definition and general state-design principles. These guide it to identify durable entities and their keys, distinguish updates from appending, summing, or counting, and retain fields needed to handle later messages (e.g., tracking student spending requires a total keyed by student ID). The schema remains fixed unless the instructions change, when the object can revise it to match.
 
 For a fixed model and inference configuration $\theta$, the object's initial state is derived from its initial NL definition:
 \begin{equation}
 \label{eq:state-initialization}
     \sigma_0 \sim \mathsf{Init}_{\theta}(D_0).
 \end{equation}
-Through $\mathsf{Init}_{\theta}$, the agent self-authors the initial state schema and initializes its values from the instructions in $D_0$.
-An LLM-object then reads only three things on each invocation: its definition, state, and the incoming message.
-We write this as
+An LLM-object then reads only three things on each invocation: its definition, state, and the incoming message. We write this as
 \begin{equation}
 \label{eq:three-input-contract}
     (o_t, \sigma_{t+1}) \sim \mathsf{Agent}_{\theta}(D_t, \sigma_t, m_t).
 \end{equation}
-Here, $D_t$ is the object's current definition, $\sigma_t$ its state, and $m_t$ the incoming message, including its sender and intent.
-The output $o_t$ consists of outgoing messages, tool requests, and any reply; $\sigma_{t+1}$ is the updated state.
-An administrative message can also produce an updated definition.
-The sampling notation allows different outputs from the same inputs: the contract fixes the conditional output distribution, not a deterministic answer.
-No earlier transcript or other object's private state is an additional input.
-The definition remains fixed between administrative updates; a change to it invalidates cached plans.
-Two constraints govern what may enter.
+Here, $D_t$ is the object's current definition, $\sigma_t$ its state, and $m_t$ the incoming message, including its sender and intent. The output $o_t$ consists of outgoing messages, tool requests, and any reply. $\sigma_{t+1}$ is the updated state. Modifying the object's instructions changes $D_t$. For a fixed model and inference configuration, the same definition, state, and message yield the same output distribution, although individual outputs may vary.
 
-\subparagraph{Temporal.}
-An LLM-object keeps no episodic transcript of completed handlings.
-Each handling writes its retained effects into state, and prior values are overwritten.
-An object stores the current value directly, so it need not reconstruct that value from past events.
+% structured, persistent state: what survives and what remains private
+\paragraph{Structured, persistent state.}
+Each object holds structured state that persists between messages. Each handling updates its values and discards its processing trace. The object stores the current values directly, so it need not reconstruct them from past messages. State is private to the object. Other objects communicate with it through messages rather than reading its state. Tool results and peer replies also arrive as messages, and their retained effects are written into state.
 
-\subparagraph{Spatial.}
-Nothing enters an invocation except the definition, state, and message.
-Tool results and peer replies arrive as messages, and their retained effects are written into state.
-Once a handling is complete, its processing trace is not carried into later handlings.
-
-\paragraph{History independence.}
-The two constraints make the output depend on nothing but definition, state, and message, so an object in the same state receiving the same message faces the same problem instance every time.
-An agent that carries its transcript also carries the path that produced its current situation: its input grows with the run, and carry-forward noise from prior events, irrelevant to the current inference, can shift the model's output distribution.
-The state update discards the processing trace, and state can re-converge---different paths can reach the same state, from which the same definition and message yield the same output distribution under a fixed model and inference configuration.
-An incorrect state update can still affect later handlings; discarding the trace does not erase an error already written into state.
+% history independence follows from the memory discipline
+This gives the object \emph{history independence}: handling depends only on its definition, state, and incoming message. Different histories can lead to the same state. From that state, the same definition and message yield the same output distribution under a fixed model and inference configuration. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
 \begin{algorithm}[t]
 \caption{Handling an operational message in an LLM-object}
 \label{alg:handling}
 \begin{algorithmic}[1]
 \Require definition $D$, persistent state $\sigma_t$, message $m$
-\State $P \gets \textsc{Plan}(D, \mathit{kind}(m))$
+\State $P \gets \textsc{Compile}(D, \mathit{kind}(m))$
 \Repeat
   \State $(\Delta\sigma, r) \gets \textsc{Execute}(P)$
   \State $P \gets \textsc{Verify}(P)$
@@ -67,35 +47,16 @@ An incorrect state update can still affect later handlings; discarding the trace
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:handling} summarizes message handling; Appendix~\ref{app:handling} gives the full procedure.
-\textsc{Execute} uses $D$, $\sigma_t$, and $m$ and retains intermediate results across repair passes; $\Delta\sigma$ and $r$ are the accumulated state updates and reply ($\varnothing$ if none is requested).
-\textsc{Verify} reopens retryable missing work; \textsc{Complete} holds when all steps are done, failed, or skipped and no repair remains.
-\textsc{UpdateState} applies $\Delta\sigma$ and discards the plan and processing trace.
-The state schema comes from the definition, not the plan.
-
 \paragraph{Message handling.}
-The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops.
-The harness caches the plan by message kind; a modification to the definition invalidates the cache.
-The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available.
-It resolves branches and loops with LLM calls and waits only when no step is ready and a result is outstanding.
-Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact.
-Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the plan and processing trace.
-The state holds the new total, not a record to be recounted later.
-When a reply is expected, the harness collects it from the executor and returns it to the sender; the reply is not a plan step.
+The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. It waits only when no step is ready and a result is outstanding. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. The state holds the new total, not a record to be recounted later. When a reply is expected, the harness collects it from the executor and returns it to the sender. The reply is not a plan step. Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure.
 
 \paragraph{Emitters and external events.}
-LLM-objects only receive NL messages, but external events---an incoming email, a
-new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this
-gap: a small program, outside the object model, that watches an external system
-and translates each relevant occurrence into an NL message. LLM-objects subscribe
-to emitters and interpret each event against their role and state, just like any
-other message.
+LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
 
 \subsection{Communication Protocol}
 An LLM-object interprets each incoming message in light of its own definition and state; the sender is part of the message.
 % categories of messages
-Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program
-itself.
+Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program itself.
 % protocol
 We define a formal NL message-delivery protocol. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response. The \emph{intent} field captures the conversational shape: \emph{Ask}---a request for information or action that expects a reply; \emph{Tell}---a notification with no reply expected; and \emph{Response}---a reply to a prior Ask.
 
