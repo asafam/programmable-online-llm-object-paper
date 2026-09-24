@@ -1,7 +1,7 @@
 \section{Runtime Prompt Excerpts}
 \label{app:prompts}
 
-The excerpts below come from code revision \texttt{d3058c98}, used in the reported \paradigmNameShort{} run. They show compilation, state updates, and condition evaluation. They are excerpts, not complete prompts. The source files are under \path{config/prompts/llm_objects/} in the runtime repository. Names in braces are filled in at runtime.
+The excerpts below come from code revision \texttt{d3058c98}, used in the reported \paradigmNameShort{} run. They show compilation, state updates, and condition evaluation. They are excerpts, not complete prompts, and are lightly edited for punctuation. The source files are under \path{config/prompts/llm_objects/} in the runtime repository. Names in braces are filled in at runtime.
 
 \paragraph{Compile.}
 Compile produces a reusable plan for a kind of message. The plan keeps conditions unresolved until execution. The excerpt is from \path{planner_ast.yaml}, field \texttt{template\_contract\_kind}.
@@ -22,11 +22,11 @@ The schema compiler receives the object's role, behavior, tools, and an example 
 \begin{promptbox}{State schema: types and keys}
 \begin{lstlisting}
 Read the behavior's CROSS-EVENT rules (caps, quotas, rolling windows, rotations, availability, budgets) and declare the typed registers that make them mechanically evaluable. Output STRICT JSON:
-{{"registers": [{{"name": "<snake_case>", "kind": "stream|flag|counter", "key_scheme": "<literal:{{placeholder}} template, e.g. assignment:{{rep}}:{{tier}}>", "count_mode": "actions|arrivals", "default": <flags: the value when never set; counters: {{"start": 0, "limit": <N>}}>, "doc": "<the behavior clause this serves>"}}]}}
+{{"registers": [{{"name": "<snake_case>", "kind": "stream|flag|counter", "key_scheme": "<literal:{{placeholder}} template, e.g. assignment:{{rep}}:{{tier}}>", "count_mode": "actions|arrivals", "default": <flags: the value when never set, or counters: {{"start": 0, "limit": <N>}}>, "doc": "<the behavior clause this serves>"}}]}}
 
 Rules:
-- ONE stream per countable rule; the key_scheme's placeholders are the rule's 'per X' pivots -- every dimension the cap distinguishes (rep AND tier if the caps differ by tier). Never a date, never the item's own id.
-- count_mode=actions when the rule caps ACTIONS TAKEN (a blocked/declined request is NOT recorded); arrivals when the rule fires on the Nth ARRIVAL (recorded even when nothing was done).
+- ONE stream per countable rule. The key_scheme's placeholders are the rule's 'per X' pivots -- every dimension the cap distinguishes (rep AND tier if the caps differ by tier). Never a date, never the item's own id.
+- count_mode=actions when the rule caps ACTIONS TAKEN (a blocked/declined request is NOT recorded). Use count_mode=arrivals when the rule fires on the Nth ARRIVAL (recorded even when nothing was done).
 \end{lstlisting}
 \end{promptbox}
 
@@ -48,7 +48,7 @@ Your state is a **nested JSON object**. You modify it by emitting
   - **`set`**: write `value` at `path`, replacing whatever was there.
     Parent dicts along the path are auto-created.
   - **`merge`**: deep-merge `value` (must be a dict) into the existing
-    dict at `path`. Existing siblings stay; overlapping keys get
+    dict at `path`. Existing siblings stay. Overlapping keys get
     replaced. Use this to add/update a few fields of a nested entity
     without re-writing the whole record.
   - **`delete`**: remove the leaf at `path`. No-op if missing. Omit
@@ -79,7 +79,7 @@ whether the condition, as written, holds.
 2. Find that fact in the data and quote the value you use.
    - A condition that names a step (for example "s2.result", "the shared state
      from s1") is answered from THAT step's result. Other state shown elsewhere is
-     background; when it disagrees with the named step, the named step wins.
+     background. When it disagrees with the named step, the named step wins.
    - "The incoming event/message" means the Incoming event block only. Stored
      entries, attached source data and your instructions are not the message.
    - What happened for THIS event (answers from other objects, tool results) is

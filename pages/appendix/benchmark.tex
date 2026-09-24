@@ -49,16 +49,16 @@ The samples are designed to require the memory capabilities described in Section
 Every workflow tracks two counts at once: over different subjects, different clocks, or both, for example, a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the event stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
 
 \paragraph{Long-range dependence.}
-Stored per-event tests identify events whose answers depend on earlier evidence. For each, an independent oracle is replayed after earlier evidence is removed or altered; the answer must change, and neither the current session nor any one input shard may suffice.
+Stored per-event tests identify events whose answers depend on earlier evidence. For each, an independent oracle is replayed after earlier evidence is removed or altered. The answer must change, and neither the current session nor any one input shard may suffice.
 
 \paragraph{Decoys.}
 The stream includes events that superficially match a rule but must not be counted, such as requests that are rejected, or that are ineligible according to a stated condition (e.g., ignore sales below \$200). A system that counts arrivals instead of accepted work reaches the thresholds incorrectly.
 
 \paragraph{Controlled failure modes.}
-The rule simulator replays a design with one capability switched off at a time (\path{src/data/rule_engine.py}). Its probes forget all prior events or retain only the current session or one input shard; track only one of two counts; disable window aging or calendar resets; count rejected requests or ignore eligibility; and ignore, pre-apply, or over-apply the instruction change. A further probe repeats a recent answer pattern. The packer also computes fixed-answer controls for always taking an action, never taking it, and choosing the most common outcome (\path{src/data/baselines.py}).
+The rule simulator replays a design with one capability switched off at a time (\path{src/data/rule_engine.py}). Some probes forget all prior events or retain only the current session or one input shard. Others track only one of two counts, disable window aging or calendar resets, count rejected requests or ignore eligibility, or ignore, pre-apply, or over-apply the instruction change. A further probe repeats a recent answer pattern. The packer also computes fixed-answer controls for always taking an action, never taking it, and choosing the most common outcome (\path{src/data/baselines.py}).
 
 \paragraph{Results of the construction probes.}
-For each probe, the manifest records the percentage of structurally decisive design events on which its outcome differs from the correct simulator. The outcome comparison includes the decision, target, binding rule, and modification-added action. Across all 100 benchmark samples, these boards cover 3,493 design-decisive events; Table~\ref{tab:benchmark:construction-probes} reports how many samples had at least one difference. Some probes are emitted only for designs with a relevant feature. The packer uses the board to guide event layout and enforces bounds on the fixed-answer controls, but does not require every probe to differ on every sample. No sample has a fixed-answer-control violation in the stored manifest.
+For each probe, the manifest records the percentage of structurally decisive design events on which its outcome differs from the correct simulator. The outcome comparison includes the decision, target, binding rule, and modification-added action. Across all 100 benchmark samples, these boards cover 3,493 design-decisive events. Table~\ref{tab:benchmark:construction-probes} reports how many samples had at least one difference. Some probes are emitted only for designs with a relevant feature. The packer uses the board to guide event layout and enforces bounds on the fixed-answer controls, but does not require every probe to differ on every sample. No sample has a fixed-answer-control violation in the stored manifest.
 
 \begin{table}[htbp]
 \centering
@@ -85,7 +85,7 @@ Repeat a recent answer pattern & 100/100 \\
 \end{tabularx}
 \end{table}
 
-The retroactive-change probe matches the correct design outcome on the scored design-decisive events in most samples; this check therefore does not establish that every sample detects that particular failure mode. Separate per-event construction checks test oracle agreement, counterfactual dependence, and rejection of catalogued wrong answers.
+The retroactive-change probe matches the correct design outcome on the scored design-decisive events in most samples. This check therefore does not establish that every sample detects that particular failure mode. Separate per-event construction checks test oracle agreement, counterfactual dependence, and rejection of catalogued wrong answers.
 
 \subsection{Example: Out-of-Office Task Tracking}
 \label{app:benchmark:example}

@@ -40,9 +40,9 @@ Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence 
 \paragraph{The cost of that accuracy.}
 \paradigmNameShort{} scores 1.7$\times$ the best baseline overall and 3.4$\times$ on state-dependent events. Per event it costs about 20$\times$ more than the cheapest baseline (LangGraph single-agent, \$0.001).
 Per correct state-dependent decision, total agent spend divided by the number of correct state-dependent decisions, the gap is 5$\times$ (\$0.09 versus \$0.02), and no baseline reaches its accuracy at the budget it was run with.
-Two design choices raise the cost. Each LLM-object spends tokens both on executing the event and on writing its state, and output tokens, mostly reasoning, are more than half the cost. The compiler runs on \texttt{GPT-5.4} and accounts for about half of the cost; its plans are cached and reused across events, so the strong model's cost is bounded by the number of distinct message kinds rather than by the number of events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
+Two design choices raise the cost. Each LLM-object spends tokens both on executing the event and on writing its state, and output tokens, mostly reasoning, are more than half the cost. The compiler runs on \texttt{GPT-5.4} and accounts for about half of the cost. Its plans are cached and reused across events, so the strong model's cost is bounded by the number of distinct message kinds rather than by the number of events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
 
-% modification: a before/after comparison, not a causal claim; position effects depend on models and architecture
+% modification: a before/after comparison, not a causal claim. position effects depend on models and architecture
 \paragraph{Accuracy after an instruction change and over a session.}
 \paradigmNameShort{} scores 62.5\% before a modification, 49.2\% on the changed rule after it, and 64.7\% on the rules the change must not affect. the best baseline falls from 36.9\% to 28.5\% (Table~\ref{tab:live-modification}). Averaged within each workflow, accuracy after a modification is 6.8 points lower (95\% CI: 1.0--12.7). 
 As more events arrive, accuracy on state-dependent decisions drifts: it is 60.5\% at positions 1--10 and 44.2\% at 41--50 (Table~\ref{tab:results:decay-vs-ceiling}).
@@ -134,4 +134,4 @@ We test whether an LLM can define a useful state structure without a developer s
 The weekly and quarterly advantages of hand-authored state are not statistically significant, and self-authored state has the higher mean monthly. This does not establish equivalence: the weekly paired 95\% CI for hand minus self spans $[-19.6, +37.6]$ FAMA points. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
 
 \paragraph{Both authored-state variants score above our single-agent baselines.}
-Both self-authored and hand-authored state have higher mean scores than ReAct + search and plain transcript; this comparison changes architecture as well as memory. All methods with memory score lower on longer histories.
+Both self-authored and hand-authored state LLM-objects paradigm  have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
