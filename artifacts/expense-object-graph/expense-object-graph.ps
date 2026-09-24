@@ -1,0 +1,161 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 396 530
+%%HiResBoundingBox: 0 0 396 530
+%%Title: Expense program object graph
+%%Creator: POLO paper
+%%EndComments
+
+% Publication-style vector diagram at its final printed width (5.5 in).
+% Rebuild with: ps2pdf -dEPSCrop expense-object-graph.ps expense-object-graph.pdf
+/body /Times-Roman findfont 10 scalefont def
+/bold /Times-Bold findfont 10 scalefont def
+/ink {0.13 0.18 0.24 setrgbcolor} def
+/muted {0.42 0.47 0.53 setrgbcolor} def
+/orange {1 0.427 0 setrgbcolor} def
+/pale {0.67 0.72 0.76 setrgbcolor} def
+/center {
+  3 dict begin
+  /s exch def /y exch def /x exch def
+  x y moveto s stringwidth pop 2 div neg 0 rmoveto s show
+  end
+} def
+/card {
+  8 dict begin
+  /external exch def /s2 exch def /s1 exch def
+  /t2 exch def /t1 exch def /y exch def /x exch def
+  gsave
+    external {0.96 0.97 0.98 setrgbcolor} {1 1 1 setrgbcolor} ifelse
+    newpath x y 118 70 rectfill
+    ink 0.8 setlinewidth
+    external {[3 2] 0 setdash} if
+    newpath x y 118 70 rectstroke
+    [] 0 setdash
+    muted 0.4 setlinewidth
+    newpath x 5 add y 32 add moveto x 113 add y 32 add lineto stroke
+    ink bold setfont
+    t2 length 0 eq
+      {x 59 add y 47 add t1 center}
+      {x 59 add y 51 add t1 center x 59 add y 39 add t2 center} ifelse
+    body setfont
+    s2 length 0 eq
+      {x 59 add y 13 add s1 center}
+      {x 59 add y 20 add s1 center x 59 add y 8 add s2 center} ifelse
+  grestore
+  end
+} def
+/robot {
+  2 dict begin
+  /y exch def /x exch def
+  gsave
+    ink 1.1 setlinewidth
+    newpath x 12 sub y 7 sub 24 17 rectstroke
+    newpath x y 10 add moveto x y 14 add lineto stroke
+    newpath x y 15 add 1.5 0 360 arc fill
+    newpath x 15 sub y 2 add 3 0 360 arc stroke
+    newpath x 15 add y 2 add 3 0 360 arc stroke
+    newpath x 5 sub y 3 add 1.5 0 360 arc fill
+    newpath x 5 add y 3 add 1.5 0 360 arc fill
+    newpath x 5 sub y 2 sub moveto x 5 add y 2 sub lineto stroke
+    newpath x 9 sub y 8 sub moveto x 9 sub y 13 sub lineto
+      x 9 add y 13 sub lineto x 9 add y 8 sub lineto stroke
+  grestore
+  end
+} def
+/robotnode {
+  6 dict begin
+  /state exch def /t2 exch def /t1 exch def /y exch def /x exch def
+  x 59 add y 55 add robot
+  ink bold setfont
+  t2 length 0 eq
+    {x 59 add y 28 add t1 center}
+    {x 59 add y 32 add t1 center x 59 add y 21 add t2 center} ifelse
+  muted body setfont
+  x 59 add y 6 add state center
+  end
+} def
+/head {
+  4 dict begin
+  /dy exch def /dx exch def /y exch def /x exch def
+  gsave x y translate dy dx atan rotate
+    newpath -4.6 2.3 moveto 0 0 lineto -4.6 -2.3 lineto stroke
+  grestore
+  end
+} def
+/arrow {
+  4 dict begin
+  /y2 exch def /x2 exch def /y1 exch def /x1 exch def
+  newpath x1 y1 moveto x2 y2 lineto stroke
+  x2 y2 x2 x1 sub y2 y1 sub head
+  end
+} def
+/twoarrow {
+  4 dict begin
+  /y2 exch def /x2 exch def /y1 exch def /x1 exch def
+  newpath x1 y1 moveto x2 y2 lineto stroke
+  x2 y2 x2 x1 sub y2 y1 sub head
+  x1 y1 x1 x2 sub y1 y2 sub head
+  end
+} def
+
+% Nine LLM-objects use robot icons. Each has its name and a state summary.
+2 421 (Student Allowance) () (student/conference totals) robotnode
+139 421 (University Funding) (Check) (pending queries) robotnode
+139 307 (Expense Approver) () (queue, active checks) robotnode
+2 307 (Expense Intake) () (awaiting details) robotnode
+276 307 (Travel and) (Reimbursements) (reviews, reminders) robotnode
+2 193 (Lab Budget) () (monthly approved total) robotnode
+139 193 (Payment) (Coordinator) (payments, references) robotnode
+276 193 (Finance ERP) () (unresolved requests) robotnode
+139 79 (Student) (Notifications) (undelivered messages) robotnode
+
+% University systems are interfaces, not LLM-objects.
+276 421 (Academic records) (and funding policy) (current allowance) () true card
+276 79 (University finance) (ERP) (payments and status) () true card
+
+orange 1.05 setlinewidth
+76 476 184 476 twoarrow
+76 362 184 362 arrow
+213 362 321 362 twoarrow
+newpath 77 464 moveto 111 464 lineto 117 464 121 460 121 454 curveto
+  121 387 lineto 121 381 125 377 131 377 curveto 184 377 lineto stroke
+77 464 -44 0 head
+184 377 53 0 head
+newpath 184 350 moveto 136 350 lineto 130 350 126 346 126 340 curveto
+  126 258 lineto 126 252 122 248 116 248 curveto 76 248 lineto stroke
+184 350 58 0 head
+76 248 -40 0 head
+198 307 198 263 arrow
+213 248 321 248 twoarrow
+
+% Dashed arrows connect objects to external university systems.
+muted [3 2] 0 setdash
+newpath 213 476 moveto 234 476 lineto 240 476 244 472 244 466 curveto
+  244 456 lineto 276 456 lineto stroke
+213 476 -21 0 head
+276 456 32 0 head
+335 193 335 149 twoarrow
+[] 0 setdash
+
+% Selected notification requests use lighter paths.
+pale 0.85 setlinewidth
+198 193 198 149 arrow
+newpath 61 307 moveto 61 283 lineto 1 283 lineto
+  1 176 lineto 126 176 lineto 126 134 lineto 183 134 lineto stroke
+183 134 57 0 head
+newpath 257 307 moveto 267 307 lineto 267 134 lineto 213 134 lineto stroke
+213 134 -54 0 head
+
+% Legend.
+orange 0.8 setlinewidth
+12 35 35 35 arrow
+ink body setfont 40 32 moveto (message) show
+orange
+121 35 144 35 twoarrow
+ink 149 32 moveto (request / reply) show
+muted [3 2] 0 setdash
+281 35 304 35 twoarrow
+[] 0 setdash
+ink 309 32 moveto (external) show
+
+showpage
+%%EOF
