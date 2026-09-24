@@ -9,261 +9,306 @@
 \section{Programming with LLM-Objects}
 \label{app:usage}
 
-In this section, we show how a \paradigmNameShort{} program of LLM-objects is created through conversation, run, and changed while running.
-The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
+This example shows how a \paradigmNameShort{} program is created through conversation, run, and changed while running. The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{artifacts/expense-object-graph-hand/expense-object-graph-hand.pdf}
-    \caption{The nine-object expense program. Each box names an object above the divider and its private state below it. Solid arrows show messages between objects; two-headed arrows include replies. Light arrows carry notification requests, and dashed arrows connect to university systems. Routine acknowledgments, student emails, manager decisions, and heartbeats are omitted.}
+    \caption{The nine-object expense program. Each box names an object above the divider and its private state below it. Solid arrows show messages between objects. Two-headed arrows include replies. Light arrows carry notification requests, and dashed arrows connect to university systems. Routine acknowledgments, student emails, manager decisions, and heartbeats are omitted.}
     \label{fig:expense-object-graph}
 \end{figure}
 
 \subsection{Example: Expense Approvals}
 
-Consider an example: the university wants to automate its expense approvals.
-Students email their expenses---a receipt and a short note---as they occur, with expenses from different students and conferences interleaved.
+Consider an example: the university wants to automate its expense approvals. Students email a receipt and a short note for each expense as it occurs. Expenses from different students and conferences are interleaved.
 
 \paragraph{Requirements.}
 
-Each expense under \$250 is approved automatically if it fits within both the student's allowance for that conference and the lab's \$3{,}000 monthly budget.
-The university determines each student's allowance according to their academic achievements and its current funding policy.
-The lab budget starts fresh each month; the student's conference spending does not.
-Larger expenses, expenses beyond either limit, and incomplete allowance checks go to a manager through \texttt{Travel and Reimbursements}.
-The manager can decline, defer, or request approval, but every approval must still fit within both current limits.
+Each expense under \$250 is approved automatically if it fits within both the student's allowance for that conference and the lab's \$3{,}000 monthly budget. The university determines each student's allowance according to their academic achievements and its current funding policy. The lab budget starts fresh each month. The student's conference spending does not. Larger expenses, expenses beyond either limit, and incomplete allowance checks go to a manager through \texttt{Travel and Reimbursements}. The manager can decline, defer, or request approval, but every approval must still fit within both current limits.
 
-Approved expenses count against both totals in the month of approval, then go to the university finance ERP for payment.
-Payment confirmation does not count the expense again.
-Students receive separate approval and payment updates.
-If the manager has not responded to an expense after 48 hours, they receive one reminder.
+Approved expenses count against both totals in the month of approval, then go to the university finance ERP for payment. Payment confirmation does not count the expense again. Students receive separate approval and payment updates. If the manager has not responded to an expense after 48 hours, they receive one reminder.
 
 \subsection{Creating Objects Through Conversation}
 
-The administrator starts with a request: ``Set up expense approvals for our lab.''
-They then introduce the objects through short messages like the ones below.
-Each message names a responsibility and the other objects to work with.
+We illustrate creation through a conceptual command-line interface. The administrator first creates a program:
+
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo program new expenses
+Created program expenses.
+\end{lstlisting}
+
+Subsequent commands add objects to this program. Each \texttt{polo object new} command prompts for instructions in free text, shown after \texttt{>}. The administrator describes the object's responsibility and names the objects it works with. No separate definition file is required. A script can supply the same instructions inline.
+
+This example assumes the runtime is already connected to the expense inbox, university records, manager, finance ERP, and outgoing email. The instructions describe how the objects use these connections.
 
 \begin{conversationprompt}{Expense Intake}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Expense Intake"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Expense Intake. Watch the expenses inbox and send complete expenses to Expense Approver. Make sure each has a student, conference, amount, receipt, and reference. If something is missing, ask Student Notifications to request it. Keep the expense until the student fills in the details.
+\noindent\texttt{>}\enspace Watch the expenses inbox and send complete expenses to Expense Approver. Make sure each has a student, conference, amount, receipt, and reference. If something is missing, ask Student Notifications to request it. Keep the expense until the student fills in the details.
+
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+Created Expense Intake in expenses.
+\end{lstlisting}
 \end{conversationprompt}
 
-
 \begin{conversationprompt}{Expense Approver}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Expense Approver"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Expense Approver. Check each expense with Student Allowance and Lab Budget. Approve it if it is under \$250 and both say it fits; otherwise send it to Travel and Reimbursements with the reasons. For approvals, have both totals updated, then ask Payment Coordinator to arrange payment and Student Notifications to tell the student.
+\noindent\texttt{>}\enspace Check each expense with Student Allowance and Lab Budget. Approve it if it is under \$250 and both say it fits. Otherwise send it to Travel and Reimbursements with the reasons. For approvals, have both totals updated, then ask Payment Coordinator to arrange payment and Student Notifications to tell the student.
 
 \medskip
 \textit{A follow-up:} Handle one expense at a time until both updates are confirmed. When the manager requests approval, check both limits again. They can approve larger expenses, but the limits still apply. Tell Travel and Reimbursements the outcome.
 \end{conversationprompt}
 
-
 \begin{conversationprompt}{Student Allowance}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Student Allowance"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Student Allowance. Keep approved spending separately for each student and conference, across months. When Expense Approver asks whether an expense fits, ask University Funding Check for the current allowance and compare it with what the student has spent. Reply with whether it fits and how much remains. Only add spending when Expense Approver confirms approval, then confirm the update.
+\noindent\texttt{>}\enspace Keep approved spending separately for each student and conference, across months. When Expense Approver asks whether an expense fits, ask University Funding Check for the current allowance and compare it with what the student has spent. Reply with whether it fits and how much remains. Only add spending when Expense Approver confirms approval, then confirm the update.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{University Funding Check}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "University Funding Check"
+Enter instructions:
+\end{lstlisting}
 \small
-Create University Funding Check. When Student Allowance asks, check the university systems for the student's current conference allowance, based on their academic achievements and the funding policy. Return the amount and any conditions. If you cannot get an answer, say the check is incomplete and keep the request pending.
+\noindent\texttt{>}\enspace When Student Allowance asks, check the university systems for the student's current conference allowance, based on their academic achievements and the funding policy. Return the amount and any conditions. If you cannot get an answer, say the check is incomplete and keep the request pending.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{Lab Budget}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Lab Budget"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Lab Budget. The lab has \$3{,}000 each month. Keep its approved spending and start fresh each month. Tell Expense Approver whether an expense fits and how much remains. Only add spending when it confirms approval, then confirm the new total.
+\noindent\texttt{>}\enspace The lab has \$3{,}000 each month. Keep its approved spending and start fresh each month. Tell Expense Approver whether an expense fits and how much remains. Only add spending when it confirms approval, then confirm the new total.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{Travel and Reimbursements}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Travel and Reimbursements"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Travel and Reimbursements. Bring forwarded expenses to the manager with the receipt and reason for review. Keep them until resolved. Remind the manager once after 48 hours without a reply. Send approval requests back to Expense Approver for fresh checks; bring failed checks back to the manager. Ask Student Notifications to report declines. Leave deferred expenses on hold.
+\noindent\texttt{>}\enspace Bring forwarded expenses to the manager with the receipt and reason for review. Keep them until resolved. Remind the manager once after 48 hours without a reply. Send approval requests back to Expense Approver for fresh checks. Bring failed checks back to the manager. Ask Student Notifications to report declines. Leave deferred expenses on hold.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{Payment Coordinator}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Payment Coordinator"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Payment Coordinator. Ask Finance ERP to pay approved expenses. Keep track until payment and notification are confirmed. Check pending payments regularly, always using the same expense reference. If a request times out, check what happened before trying again. Ask Student Notifications to report payment or a new delay. Don't count the spending again.
+\noindent\texttt{>}\enspace Ask Finance ERP to pay approved expenses. Keep track until payment and notification are confirmed. Check pending payments regularly, always using the same expense reference. If a request times out, check what happened before trying again. Ask Student Notifications to report payment or a new delay. Don't count the spending again.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{Finance ERP}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Finance ERP"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Finance ERP. Handle Payment Coordinator's requests in the university finance system. Look up the expense reference before submitting a payment, so an existing request is not submitted again. Return the payment reference and current status. If the result is unclear, keep checking it. Only report payment when the university confirms it.
+\noindent\texttt{>}\enspace Handle Payment Coordinator's requests in the university finance system. Look up the expense reference before submitting a payment, so an existing request is not submitted again. Return the payment reference and current status. If the result is unclear, keep checking it. Only report payment when the university confirms it.
 \end{conversationprompt}
-
 
 \begin{conversationprompt}{Student Notifications}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+polo object new "Student Notifications"
+Enter instructions:
+\end{lstlisting}
 \small
-Create Student Notifications. Send students the requests, decisions, and payment updates the other objects give you. Include the expense reference. Keep messages until delivery is confirmed and tell the requesting object whether delivery succeeded.
+\noindent\texttt{>}\enspace Send students the requests, decisions, and payment updates the other objects give you. Include the expense reference. Keep messages until delivery is confirmed and tell the requesting object whether delivery succeeded.
 \end{conversationprompt}
 
+The definitions are plain language. They describe what each object is responsible for, what it keeps track of, how it acts, and who it works with. These are the four aspects of Section~\ref{sec:paradigm}, expressed without technical labels. The administrator names peers as one would name colleagues to ask for help. Each object derives its state schema from its instructions and initializes its private state. The administrator supplies neither state fields nor update code. The runtime retains the definition and state between messages. Later messages address the same object. An instruction change updates its behavior while preserving the state still needed under the new instructions.
 
-The definitions are plain language.
-They answer, in passing, what each object is responsible for, what it keeps track of, how it acts, and who it works with---the four aspects of Section~\ref{sec:paradigm}---without any of them being marked as such.
-The administrator names peers as one would name colleagues to ask for help.
-Each object authors its own state from these instructions; the administrator supplies neither a state schema nor update functions.
-Further messages can refine a responsibility without starting over.
+Two pairs make the modularity explicit: \texttt{Student Allowance} asks \texttt{University Funding Check} for an allowance, and \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange or check payment. \texttt{Student Allowance} owns the conference spending totals. \texttt{Payment Coordinator} owns the pending payments. The university-facing objects handle the external systems.
 
-Two pairs make the modularity explicit: \texttt{Student Allowance} asks \texttt{University Funding Check} for an allowance, and \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange or check payment.
-\texttt{Student Allowance} owns the conference spending totals; \texttt{Payment Coordinator} owns the pending payments.
-The university-facing objects handle the external systems.
+Every expense carries the same reference through the program, and the ERP treats repeated submissions with that reference as the same payment request. Once all nine objects are in place, the administrator tells \texttt{Expense Intake}: ``Start watching for expenses.''
 
-This example assumes the runtime is already connected to the expense inbox, university records, manager, finance ERP, and outgoing email.
-Every expense carries the same reference through the program, and the ERP treats repeated submissions with that reference as the same payment request.
-Once the objects are in place, the administrator says: ``Start watching for expenses.''
+\paragraph{The instructions determine what survives.}
+The administrator describes responsibilities, not JSON fields. From ``keep approved spending separately for each student and conference,'' \texttt{Student Allowance} needs a total identified by both student and conference. From ``start fresh each month,'' \texttt{Lab Budget} needs the current month and its spending total. Waiting for a reply requires a pending request. The objects choose fields for these values when they author their state.
+
+The following snapshots illustrate one possible schema, not a fixed schema supplied to the objects or a measured execution trace. They show the state before Maya's March 3 expense, after earlier expenses have been approved. Each block belongs to one object.
+
+\begin{conversationprompt}{Student Allowance: before Event17}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+{
+  "approved": {"Maya": {"Conference A": 180}},
+  "pending_checks": {}
+}
+\end{lstlisting}
+\end{conversationprompt}
+
+\begin{conversationprompt}{Lab Budget: before Event17}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+{
+  "month": "2026-03",
+  "limit": 3000,
+  "spent": 740
+}
+\end{lstlisting}
+\end{conversationprompt}
+
+The two objects have different keys and reset rules. A message to \texttt{Lab Budget} uses its monthly values. It does not receive the student's conference totals. To obtain those, \texttt{Expense Approver} asks \texttt{Student Allowance}, which answers from its own state and a fresh university funding check.
 
 \subsection{Running the Program}
 \label{app:usage:run}
 
 \paragraph{External events.}
 
-An emitter delivers new expense emails and student replies to \texttt{Expense Intake}.
-Manager decisions arrive at \texttt{Travel and Reimbursements}.
-\texttt{Payment Coordinator} uses heartbeats to request current payment status through \texttt{Finance ERP}.
-The runtime also supplies heartbeats---messages carrying the current time---so objects can act when a deadline passes even if no new expense arrives.
-Each object handles these messages in the same way as a message from a peer, using its definition and current state.
+An emitter delivers new expense emails and student replies to \texttt{Expense Intake}. Manager decisions arrive at \texttt{Travel and Reimbursements}. \texttt{Payment Coordinator} uses heartbeats to request current payment status through \texttt{Finance ERP}. The runtime also supplies heartbeats, messages carrying the current time, so objects can act when a deadline passes even if no new expense arrives. Each object handles these messages in the same way as a message from a peer, using its definition and current state.
 
 \paragraph{An expense moves through the objects.}
 
-An incoming email starts the workflow through \texttt{Expense Intake}.
-For a manual walkthrough, the administrator can also send it a message:
+An incoming email starts the workflow through \texttt{Expense Intake}. For a manual walkthrough, the administrator can also send it a message:
 
 \begin{conversationprompt}{To Expense Intake}
 \small
-March 3, 2026: expense E17 from Maya (student M17), \$200 for Conference A. Receipt R17 confirms a \$200 registration payment.
+March 3, 2026: expense Event17 from Maya, \$200 for Conference A. Receipt R17 confirms a \$200 registration payment.
 \end{conversationprompt}
 
-
-Consider the program after earlier approvals have brought Maya's spending for Conference A to \$180 and the lab's March spending to \$740.
-The following messages illustrate the flow; their wording need not be fixed in advance.
+Consider the program after earlier approvals have brought Maya's spending for Conference A to \$180 and the lab's March spending to \$740. The following messages illustrate the flow. Their wording need not be fixed in advance.
 
 \begin{enumerate}[leftmargin=*]
-\item \texttt{Expense Intake} sends \texttt{Expense Approver} the complete expense: ``Maya requests \$200 for Conference A, expense E17; the receipt is present.''
+\item \texttt{Expense Intake} sends \texttt{Expense Approver} the complete expense: ``Maya requests \$200 for Conference A, expense Event17. The receipt is present.''
 \item \texttt{Expense Approver} asks \texttt{Student Allowance}: ``Does Maya have room for another \$200 for Conference A?''
 \item \texttt{Student Allowance} asks \texttt{University Funding Check}: ``What is Maya's current allowance for Conference A?''
 \item \texttt{University Funding Check} consults the university systems and returns their decision: ``Maya's current allowance for Conference A is \$800, based on her academic achievements.''
-\item \texttt{Student Allowance} compares that allowance with its own \$180 total and replies: ``\$620 remains for Maya at Conference A; E17 fits.''
-\item \texttt{Lab Budget}, responding to the approver's separate check, reports: ``\$2{,}260 remains in the lab's March budget; E17 fits.''
+\item \texttt{Student Allowance} compares that allowance with its own \$180 total and replies: ``\$620 remains for Maya at Conference A. Event17 fits.''
+\item \texttt{Lab Budget}, responding to the approver's separate check, reports: ``\$2{,}260 remains in the lab's March budget. Event17 fits.''
 \item \texttt{Expense Approver} records the approval with both objects and waits for confirmation: Maya's conference total becomes \$380, and the lab's March total becomes \$940.
-\item \texttt{Expense Approver} sends E17 to \texttt{Payment Coordinator} and asks \texttt{Student Notifications} to tell Maya it is approved, with payment pending.
+\item \texttt{Expense Approver} sends Event17 to \texttt{Payment Coordinator} and asks \texttt{Student Notifications} to tell Maya it is approved, with payment pending.
 \item \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange the reimbursement.
-\item \texttt{Finance ERP} checks for an existing request under E17, submits it if absent, and returns the university's payment reference and current status.
+\item \texttt{Finance ERP} checks for an existing request under Event17, submits it if absent, and returns the university's payment reference and current status.
 \end{enumerate}
 
-The \$800 in this example is a university response for Maya, not an allowance assigned to every student by the program.
-The approver does not consult academic records itself.
-It asks \texttt{Student Allowance}, which combines a reply from another object with the spending it owns.
+The \$800 in this example is a university response for Maya, not an allowance assigned to every student by the program. The approver does not consult academic records itself. It asks \texttt{Student Allowance}, which combines a reply from another object with the spending it owns.
 
 \paragraph{State at work.}
 
-On March 26th at 10:00, Maya submits another \$200 expense for the same conference, E18.
-Her approved conference spending is still \$380, while intervening expenses have brought the lab's March total to \$2{,}900.
-\texttt{Student Allowance} obtains a fresh university check; suppose Maya's allowance remains \$800.
-It reports that \$420 remains and the expense fits.
-\texttt{Lab Budget}, however, reports that only \$100 remains.
-\texttt{Expense Approver} forwards the expense to \texttt{Travel and Reimbursements}, noting that the student allowance is sufficient but the lab budget is not.
-Neither spending total changes while the expense awaits a decision.
+On March 26th at 10:00, Maya submits another \$200 expense for the same conference, Event18. Her approved conference spending is still \$380, while intervening expenses have brought the lab's March total to \$2{,}900. \texttt{Student Allowance} obtains a fresh university check. Suppose Maya's allowance remains \$800. It reports that \$420 remains and the expense fits. \texttt{Lab Budget}, however, reports that only \$100 remains. \texttt{Expense Approver} forwards the expense to \texttt{Travel and Reimbursements}, noting that the student allowance is sufficient but the lab budget is not. Neither spending total changes while the expense awaits a decision.
 
-The requests are otherwise identical; the accumulated spending changes the answer.
-After a month and three hundred expenses, \texttt{Lab Budget} holds the current month and its running total, not a ledger to sum again.
-\texttt{Student Allowance} holds the current total for each student and conference.
-The university allowance is checked again because academic records and funding policy can change outside the program.
+The requests are otherwise identical. The accumulated spending changes the answer. After a month and three hundred expenses, \texttt{Lab Budget} holds the current month and its running total, not a ledger to sum again. \texttt{Student Allowance} holds the current total for each student and conference. The university allowance is checked again because academic records and funding policy can change outside the program.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{artifacts/appendix-state/spending-state.pdf}
+\caption{Illustrative private state after each decision. Event17 updates both spending totals. Event18 is held for review, so neither total changes. Highlighted fields are written while handling the expense. The lab's other spending between the two dates is already in its March total.}
+\label{fig:usage:spending-state}
+\end{figure}
+
+\paragraph{The state after each decision.}
+After Event17 is approved, \texttt{Student Allowance} replaces Maya's total of 180 with 380. \texttt{Lab Budget} replaces 740 with 940. These values survive after the messages used to make the decision are discarded. Neither object needs those messages to recover the new total.
+
+By Event18, other approved expenses have raised the lab's total to 2,900. Event18 is held, so it does not increase either spending total. Instead, the review object adds an unresolved request to its own state:
+
+\begin{conversationprompt}{Travel and Reimbursements: Event18 awaiting review}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+{
+  "pending": {
+    "Event18": {
+      "student": "Maya",
+      "conference": "Conference A",
+      "amount": 200,
+      "reason": "Only 100 remains in the lab budget",
+      "remind_at": "2026-03-28T10:00",
+      "reminder_sent": false
+    }
+  }
+}
+\end{lstlisting}
+\end{conversationprompt}
+
+This entry describes unfinished work. It is removed when the review is resolved. The totals describe approved spending and remain until their own reset conditions apply. A queue can therefore hold several requests without becoming a transcript of every message the program has received.
 
 \paragraph{From approval to payment.}
 
-Suppose the ERP accepts E17 and returns payment reference P904 with status \emph{pending}.
-\texttt{Payment Coordinator} keeps E17, the \$200 amount, P904, and that current status.
-On the next heartbeat, it asks \texttt{Finance ERP} to check P904; it does not submit another \$200 payment.
-When the university confirms that P904 has been paid, \texttt{Payment Coordinator} replaces the pending status and asks \texttt{Student Notifications} to tell Maya.
-After delivery is confirmed, the payment leaves its pending collection.
-The lab and student spending totals stay unchanged throughout: the \$200 was counted when the expense was approved.
+Suppose the ERP accepts Event17 and returns payment reference P904 with status \emph{pending}. \texttt{Payment Coordinator} keeps Event17, the \$200 amount, P904, and that current status. On the next heartbeat, it asks \texttt{Finance ERP} to check P904. It does not submit another \$200 payment. When the university confirms that P904 has been paid, \texttt{Payment Coordinator} replaces the pending status and asks \texttt{Student Notifications} to tell Maya. After delivery is confirmed, the payment leaves its pending collection. The lab and student spending totals stay unchanged throughout: the \$200 was counted when the expense was approved.
 
-The ERP owns the payment record and may update it between messages.
-\texttt{Finance ERP} therefore obtains a fresh status from the university, while \texttt{Payment Coordinator} holds what the program is still waiting for.
-If a request times out, the objects keep the expense and payment references needed to check its outcome, rather than treating the timeout as proof that no payment was created.
+The ERP owns the payment record and may update it between messages. \texttt{Finance ERP} therefore obtains a fresh status from the university, while \texttt{Payment Coordinator} holds what the program is still waiting for. If a request times out, the objects keep the expense and payment references needed to check its outcome, rather than treating the timeout as proof that no payment was created.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{artifacts/appendix-state/payment-state.pdf}
+\caption{Illustrative Payment Coordinator state for Event17. The expense and payment references survive while payment is pending. Payment confirmation changes the status. Notification confirmation removes the entry. The approved spending totals do not change during payment.}
+\label{fig:usage:payment-state}
+\end{figure}
 
 \paragraph{Waiting without a transcript.}
 
-Suppose E18 reaches \texttt{Travel and Reimbursements} at 10:00 on March 26th.
-The object keeps the unresolved expense with a reminder deadline of March 28th at 10:00 and a flag indicating that no reminder has been sent.
-On each heartbeat before the deadline, it leaves the expense pending.
-If the manager has not responded when the deadline passes, it sends a reminder and changes the flag, so later heartbeats do not trigger the same reminder again.
-For a manual walkthrough, a heartbeat can also be supplied as a message:
+The runtime sends heartbeat messages at fixed intervals, each carrying the current time. Suppose Event18 reaches \texttt{Travel and Reimbursements} at 10:00 on March 26th. The object keeps the unresolved expense with a reminder deadline of March 28th at 10:00 and a flag indicating that no reminder has been sent. On each heartbeat before the deadline, it leaves the expense pending. On the first heartbeat at or after the deadline, if the manager has not responded, it sends a reminder and changes the flag, so later heartbeats do not trigger the same reminder again. For a manual walkthrough, a heartbeat can also be supplied as a message:
 
 \begin{conversationprompt}{To Travel and Reimbursements}
 \small
 Heartbeat: March 28, 2026, 10:00.
 \end{conversationprompt}
 
-
-The object holds the current review status, deadline, and reminder flag, not the sequence of heartbeats that brought it there.
-Once the expense is resolved, it removes the pending entry.
-This timed behavior belongs to \texttt{Travel and Reimbursements}; the spending objects continue to handle their own checks and updates.
+The object holds the current review status, deadline, and reminder flag, not the sequence of heartbeats that brought it there. Once the expense is resolved, it removes the pending entry. This timed behavior belongs to \texttt{Travel and Reimbursements}. The spending objects continue to handle their own checks and updates.
 
 \paragraph{Persistent and private state.}
 
-These states persist between events, but they are not combined into one shared memory.
-When \texttt{Lab Budget} handles a message, it receives its definition, its own month and spending total, and the incoming message---not Maya's conference spending or the manager's pending queue.
-When \texttt{Student Allowance} handles a message, it receives its own conference totals and pending checks, not the lab's monthly spending.
-\texttt{University Funding Check} keeps unfinished university queries, \texttt{Expense Intake} keeps expenses awaiting details, \texttt{Expense Approver} keeps its queue and current checks, \texttt{Travel and Reimbursements} keeps unresolved reviews, \texttt{Payment Coordinator} keeps unfinished payments, \texttt{Finance ERP} keeps unresolved ERP requests, and \texttt{Student Notifications} keeps messages awaiting delivery.
+These states persist between events, but they are not combined into one shared memory. When \texttt{Lab Budget} handles a message, it receives its definition, its own month and spending total, and the incoming message. Maya's conference spending and the manager's pending queue belong to other objects. When \texttt{Student Allowance} handles a message, it receives its own conference totals and pending checks, not the lab's monthly spending. \texttt{University Funding Check} keeps unfinished university queries, \texttt{Expense Intake} keeps expenses awaiting details, \texttt{Expense Approver} keeps its queue and current checks, \texttt{Travel and Reimbursements} keeps unresolved reviews, \texttt{Payment Coordinator} keeps unfinished payments, \texttt{Finance ERP} keeps unresolved ERP requests, and \texttt{Student Notifications} keeps messages awaiting delivery.
 
-The distinction matters: \$420 remaining for Maya at one conference and \$100 remaining for the lab in March answer different questions.
-Treating one as the other would change the approval decision.
-The two balances are computed by different objects, and their replies identify which balance they report.
-The approver uses both replies, but it does not maintain either spending total.
-This separation keeps unrelated totals out of each budget object's state; it does not guarantee that an LLM will never confuse the replies.
-On the first April handling, \texttt{Lab Budget} starts a new monthly total, while Maya's conference spending remains \$380.
-Likewise, \texttt{Payment Coordinator} may hold a \$200 reimbursement that is still pending, while \texttt{Lab Budget} already includes that \$200 in approved spending.
-The payment status and approved total are different state values with different owners; confirming payment must not count the expense a second time.
+The distinction matters: \$420 remaining for Maya at one conference and \$100 remaining for the lab in March answer different questions. Treating one as the other would change the approval decision. The two balances are computed by different objects, and their replies identify which balance they report. The approver uses both replies, but it does not maintain either spending total. This separation keeps unrelated totals out of each budget object's state. It does not guarantee that an LLM will never confuse the replies. On the first April handling, \texttt{Lab Budget} starts a new monthly total, while Maya's conference spending remains \$380. Likewise, \texttt{Payment Coordinator} may hold a \$200 reimbursement that is still pending, while \texttt{Lab Budget} already includes that \$200 in approved spending. The payment status and approved total are different state values with different owners. Confirming payment must not count the expense a second time.
 
 \subsection{Changing the Program While It Runs}
 
 \paragraph{Updating an object definition.}
 
-Following our example, December is a busy month, and the department decides to raise this month's lab budget.
-The administrator updates \texttt{Lab Budget} by sending it a message in plain NL:
+Following our example, December is a busy month, and the department decides to raise this month's lab budget. The administrator updates \texttt{Lab Budget} by sending it a message in plain NL:
 
 \begin{conversationprompt}{To Lab Budget}
 \small
-December is busy---the lab can spend \$4,000 in December 2026. Keep what it has already spent. Go back to \$3,000 per month in January.
+The lab can spend \$4,000 in December 2026. Keep what it has already spent. Go back to \$3,000 per month in January.
 \end{conversationprompt}
 
-
-The budget it checks against is now \$4{,}000 for December, while its running total---the state accumulated so far this month---is untouched.
-The student allowance calculation is unchanged: \texttt{Student Allowance} still obtains the university's current allowance through \texttt{University Funding Check}.
-Subsequent expenses are handled under the changed definition without recreating the objects or resetting their state.
+The budget it checks against is now \$4{,}000 for December, while its running total for the month is preserved. The student allowance calculation is unchanged: \texttt{Student Allowance} still obtains the university's current allowance through \texttt{University Funding Check}. Subsequent expenses are handled under the changed definition without recreating the objects or resetting their state.
 
 \paragraph{Changing one responsibility.}
 
-The university may also change how allowances are determined.
-For example, if its funding policy now includes an achievement-based supplement recorded in a separate system, the administrator can update only \texttt{University Funding Check}:
+The university may also change how allowances are determined. For example, if its funding policy now includes an achievement-based supplement recorded in a separate system, the administrator can update only \texttt{University Funding Check}:
 
 \begin{conversationprompt}{To University Funding Check}
 \small
 Conference funding now includes the achievement supplement. Check it along with the base allowance in the university systems, and return the combined amount and conditions.
 \end{conversationprompt}
 
-
-The example assumes the supplement is accessible through the connected university tools.
-\texttt{Student Allowance} continues to ask the same question and compare the returned allowance with its own spending total.
-Its definition need not describe the new lookup, and its accumulated totals are not moved to the funding-check object.
-The change is expressed where the responsibility belongs.
-The payment pair follows the same pattern: if the university replaces its finance interface, the connection and \texttt{Finance ERP} definition can be updated while \texttt{Payment Coordinator} continues to track the outstanding payments, provided their references remain valid in the replacement system.
+The example assumes the supplement is accessible through the connected university tools. \texttt{Student Allowance} continues to ask the same question and compare the returned allowance with its own spending total. Its definition need not describe the new lookup, and its accumulated totals are not moved to the funding-check object. The change is expressed where the responsibility belongs. The payment pair follows the same pattern: if the university replaces its finance interface, the connection and \texttt{Finance ERP} definition can be updated while \texttt{Payment Coordinator} continues to track the outstanding payments, provided their references remain valid in the replacement system.
 
 \paragraph{Changing what an object tracks.}
 
-Changing the December limit adjusts a value without requiring a new kind of state.
-The administrator can also add a responsibility that requires additional state:
+Changing the December limit adjusts a value without requiring a new kind of state. The administrator can also add a responsibility that requires additional state:
 
 \begin{conversationprompt}{To Lab Budget}
 \small
 From now on, also count how many expenses the lab approves. Start the count at zero now, reset it at the start of each month, and include it whenever you report the remaining budget.
 \end{conversationprompt}
 
+\texttt{Lab Budget} now maintains an approval count alongside its spending total. In the month of the change, the count covers only approvals after the change. It does not reconstruct earlier approvals from discarded history. The definition sets both the additional state and how the object uses it.
 
-\texttt{Lab Budget} now maintains an approval count alongside its spending total.
-In the month of the change, the count covers only approvals after the change; it does not reconstruct earlier approvals from discarded history.
-The definition sets both the additional state and how the object uses it.
+The object chooses a field for the new count. For example, if the change arrives during December when approved spending is 1,240, its state can become:
+
+\begin{conversationprompt}{Lab Budget: an additional state field}
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+{
+  "month": "2026-12",
+  "limit": 4000,
+  "spent": 1240,
+  "approved_count_since_change": 0
+}
+\end{lstlisting}
+\end{conversationprompt}
+
+The existing spending total is preserved. The next approved expense updates both the total and the new count. The user requested the behavior in NL. They did not name the field or write the update code.
+
 \endgroup

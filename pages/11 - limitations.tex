@@ -1,26 +1,10 @@
 \section*{Limitations}
 
 % resources
-First, our experiments were constrained by budget. Multi-agent configurations emit
-large volumes of tokens, and running the full benchmark across three systems
-configurations with multiple seeds imposed a substantial cost that limited the
-scope of further ablations.
+Budget and runtime limits led to different evaluated subsets across frameworks. Each ablation variant runs once, and some use a smaller subset. Coverage is given in Appendix~\ref{app:results:workmem}.
 
-% models
-Second, our findings may not generalize beyond the LLM family used in this work.
-We evaluate with \texttt{GPT-5.4-mini} for the systems under test and \texttt{GPT-5.4}
-as the judge, stronger or more varied model families could reveal different patterns
-of LLM-object interaction and shift the quantitative gaps we observe.
+% models and implementation
+The results depend on the models and runtime used. POLO uses a stronger model for compilation and routing than for execution. Its evaluated runtime also provides counting tools and permits read access to other objects' state partitions. The comparisons therefore do not isolate model size, unaided arithmetic, or strict private-state enforcement. Appendix~\ref{app:experiment} gives the setup.
 
-% baseline is a single system
-Third, at the time of this work, only a single live multi-agent platform ---OpenClaw---was
-available for comparison. A broader baseline set, particularly other systems
-that support runtime modification, would strengthen the empirical picture.
-
-% benchmark
-Finally, \textsc{\benchmarkName} is constructed with substantial AI assistance and
-partial human verification. The final dataset reaches a \textsc{Clean} verdict on
-$77\%$ of examples; the remainder carry minor stylistic or causal-naming issues,
-documented in Appendix~\ref{app:curation}. \textsc{\benchmarkName} opens a new evaluation
-axis---runtime modification of stateful programs---and we expect the broader community
-to refine and extend it.
+% benchmark and judging
+The benchmark covers workflows with explicit memory requirements and instruction changes. It does not establish the same results for open-ended conversation. Although the authors review the events and their expected behavior, LLM judging can still be wrong. Appendix~\ref{app:results:error-taxonomy} reports an apparent judging error and failures in compilation, state updates, execution, and instruction changes.
