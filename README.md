@@ -4,10 +4,10 @@ The main file is `main.tex` in this directory. It uses the official
 ICLR 2027 template in anonymous review mode; the template files are unchanged.
 The existing `pages/` and `artifacts/` directories remain in place.
 
-Build with a TeX installation:
+Build with the vendored tectonic (no system TeX needed):
 
 ```sh
-latexmk -pdf -interaction=nonstopmode main.tex
+./.tools/tectonic/tectonic --only-cached --keep-logs main.tex
 ```
 
 The compiled paper is `main.pdf`. Enable `\iclrfinalcopy` in the preamble only
