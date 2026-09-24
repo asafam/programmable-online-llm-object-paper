@@ -32,7 +32,7 @@
 \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:handling:full} expands Algorithm~\ref{alg:handling}. The working state holds the object's persistent values, the active plan, step results, and any reply while a message is being handled.
+Algorithm~\ref{alg:handling:full} gives the full handling procedure summarized in Section~\ref{sec:paradigm}. The working state holds the object's persistent values, the active plan, step results, and any reply while a message is being handled.
 
 \paragraph{Compile.}
 The compiler turns the object's NL instructions into an executable, step-by-step plan. Steps specify tool calls, messages to other objects, and the values needed from earlier steps. Branches and loops remain open until their conditions can be checked. The plan uses placeholders for message-specific values and results. The router reuses a stored plan for the message kind when one fits. Otherwise, the compiler creates a plan and stores it for later messages. An instruction change invalidates the object's stored plans.

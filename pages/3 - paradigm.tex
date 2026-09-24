@@ -27,41 +27,19 @@ Here, $D_t$ is the object's current definition, $\sigma_t$ its state, and $m_t$ 
 
 % structured, persistent state: what survives and what remains private
 \paragraph{Structured, persistent state.}
-Each object holds structured state that persists between messages. Each handling updates its values and discards its processing trace. The object stores the current values directly, so it need not reconstruct them from past messages. State is private to the object. Other objects communicate with it through messages rather than reading its state. Tool results and peer replies also arrive as messages, and their retained effects are written into state.
+Each object holds structured state that persists between messages. Each handling updates its values and discards its processing trace; the folded state is all that survives. The object stores the current values directly: a running total, or, for a rule that counts over a window, the dated entries that window needs. It does not keep the messages that produced them. State is owned by the object, and other objects communicate with it through messages rather than reading its state. The evaluated runtime keeps state in object-owned partitions but does not enforce this privacy rule, and it provides counting tools over recorded entries (Section~\ref{sec:experiments}). Tool results and peer replies also arrive as messages, and their retained effects are written into state.
 
 % history independence follows from the memory discipline
-This gives the object \emph{history independence}: handling depends only on its definition, state, and incoming message. Different histories can lead to the same state. From that state, the same definition and message yield the same output distribution under a fixed model and inference configuration. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
-
-\begin{algorithm}[t]
-\caption{Handling an operational message in an LLM-object}
-\label{alg:handling}
-\begin{algorithmic}[1]
-\Require definition $D$, persistent state $\sigma_t$, message $m$
-\State $P \gets \textsc{Compile}(D, \mathit{kind}(m))$
-\Repeat
-  \State $(\Delta\sigma, r) \gets \textsc{Execute}(P)$
-  \State $P \gets \textsc{Verify}(P)$
-\Until{$\textsc{Complete}(P)$}
-\State $\sigma_{t+1} \gets \textsc{UpdateState}(\sigma_t, \Delta\sigma)$
-\State \Return $r$
-\end{algorithmic}
-\end{algorithm}
+The design goal is \emph{history independence}: handling depends only on the definition, the state, and the incoming message, so different histories that lead to the same state are handled the same way. In practice the runtime adds one more input, the compiled plan cached per message kind (below), and Section~\ref{sec:results} shows that state writes are not fully repeatable. The substantive claim is about the form of the state: it is a small structured record rather than the transcript that produced it. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
 \paragraph{Message handling.}
-The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. It waits only when no step is ready and a result is outstanding. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. The state holds the new total, not a record to be recounted later. When a reply is expected, the harness collects it from the executor and returns it to the sender. The reply is not a plan step. Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure.
+The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. It waits only when no step is ready and a result is outstanding. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. The state holds the updated values, not the trace that produced them. When a reply is expected, the harness collects it from the executor and returns it to the sender. Appendix~\ref{app:handling} gives the full procedure as Algorithm~\ref{alg:handling:full}.
 
 \paragraph{Emitters and external events.}
 LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
 
 \subsection{Communication Protocol}
-An LLM-object interprets each incoming message in light of its own definition and state; the sender is part of the message.
-% categories of messages
-Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program itself.
-% protocol
-We define a formal NL message-delivery protocol. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response. The \emph{intent} field captures the conversational shape: \emph{Ask}---a request for information or action that expects a reply; \emph{Tell}---a notification with no reply expected; and \emph{Response}---a reply to a prior Ask.
-
-% actor model and being non blocking
-Communication follows the Actor model~\citep{hewitt1973actor}: an object that sends an Ask does not block waiting for the Response, and the runtime correlates each Response with its originating Ask when it arrives. Tool invocations are modeled the same way---an Ask to the tool, returned as a Response. Synchronous tool APIs are wrapped to fit this model.
+Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program itself. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response and the intent is \emph{Ask} (expects a reply), \emph{Tell} (no reply), or \emph{Response} (a reply to a prior Ask). Following the actor model~\citep{hewitt1973actor}, a sender does not block on an Ask; the runtime correlates each Response with its Ask. Tool invocations are an Ask to the tool returned as a Response, and synchronous tool APIs are wrapped to fit. The evaluated runtime does not authenticate administrative messages or separate them from the operational channel.
 
 % \subsection{A Natural Language Program}
 % An \emph{NL program} is a collection of persistent LLM-objects, their state, and

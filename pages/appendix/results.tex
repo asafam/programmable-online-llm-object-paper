@@ -6,76 +6,37 @@
 \label{app:results:workmem}
 
 \paragraph{Evaluation coverage.}
-Systems are evaluated on different available workflow subsets. The main \paradigmNameShort{} row includes only runs scored by one Gemini judge. Runs scored by a judge panel are excluded from that row.
-
-\paragraph{Compilation and routing use.}
-The compiler uses \texttt{GPT-5.4}. Routing, execution, and condition evaluation use \texttt{GPT-5-nano} with low reasoning effort. The compiler creates a plan when no stored plan fits. Instruction changes invalidate stored plans, and repairs can require further compilation. Table~\ref{tab:results:plan-reuse} reports plan compilation and reuse in the profiled workflow runs. Costs include compilation, routing, execution, and failed attempts. Scoring judge calls are excluded from the main comparison.
+Table~\ref{tab:results:coverage} lists, for each system in Table~\ref{tab:live-modification}, the runs and events it was scored on. Infrastructure errors and timeouts, in which a system never produced an agent call, are excluded from scoring for every system. The \paradigmNameShort{} row includes three runs per evaluated workflow. Its run records contain 7,522 events; 32 infrastructure errors are excluded, leaving 7,490 scored events. All its scored events were judged by Gemini.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Mean plan compilation and reuse per profiled workflow run, across all objects. These count new plans and uses of stored plans, not individual model calls within compilation.}
-\label{tab:results:plan-reuse}
-\begin{tabular}{lr}
+\caption{Evaluation coverage behind Table~\ref{tab:live-modification}: runs, scored events, and decisive events per system.}
+\label{tab:results:coverage}
+\begin{tabular}{llrrr}
 \toprule
-Operation & Mean per workflow run \\
+System & Agents & Runs & Events & Decisive events \\
 \midrule
-New plan compilations & 12.5 \\
-Stored plan uses & 222.6 \\
+\paradigmNameShort{} & Multi & 120 & 7,490 & 3,480 \\
+LangGraph & Single & 120 & 7,525 & 3,492 \\
+LangGraph & Multi & 120 & 7,526 & 3,494 \\
+Letta & Single & 120 & 7,533 & 3,498 \\
+Letta & Multi & 120 & 7,498 & 3,483 \\
+CrewAI & Single & 120 & 7,126 & 3,254 \\
+CrewAI & Multi & 120 & 7,140 & 3,254 \\
+OpenClaw & Single & 119 & 7,779 & 3,294 \\
+OpenClaw & Multi & 102 & 6,359 & 2,919 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Stored plans account for 94.7\% of the recorded plan selections. Compilation accounts for 1.5\% of all agent input tokens in these profiled runs, excluding scoring judges. This profile uses the earlier GPT-5.4 router, rather than the nano router in the current main comparison. The token share does not measure compilation's share of dollar cost. A new compilation may involve several model calls, including memory and decision compilation.
-% Profile source: _raw/lnl_gemini1.events.jsonl, scored non-infrastructure events.
-% 1098 template_compiles and 19589 template_hits across 88 saved workflow runs.
-% TODO: Add mean compiler model-call counts when complete per-call records are available.
+In Table~\ref{tab:live-modification}, \paradigmNameShort{}'s input tokens and cost include compilation, routing, and state recording and are reported for a single state-recording vote. Accuracy was measured with three state-recording votes; using one vote changes overall pass rate by $+4.9$ and state-dependent accuracy by $-3.6$ points on matched events, within run-to-run spread. The scoring judge is separate and casts one vote per event. Most of \paradigmNameShort{}'s output is model reasoning rather than message text (77--81\% across its seats). The Letta and CrewAI multi-agent rows are lower bounds: in some runs private state blocked delivery or only one agent ran, and their re-runs were not completed.
 
-\paragraph{Before and after instruction changes.}
-Tables~\ref{tab:results:polo-ci} and~\ref{tab:results:event-position} compare accuracy before and after instruction changes and by event position. This analysis uses a different scored subset from the main table. The intervals use 2,000 bootstrap draws over workflows, keeping each workflow's runs and events together.
+\paragraph{Compilation and routing use.}
+The compiler uses \texttt{GPT-5.4}. Routing, execution, and condition evaluation use \texttt{GPT-5-nano} with low reasoning effort. The compiler creates a plan when no stored plan fits. Instruction changes invalidate stored plans, and repairs can require further compilation. Costs include compilation, routing, execution, and failed attempts. Scoring judge calls are excluded from the main comparison.
 
-\begin{table}[htbp]
-\caption{\paradigmNameShort{} pass rates before and after instruction changes. Intervals resample complete workflows.}
-\label{tab:results:polo-ci}
-    \centering
-    \small
-    \begin{tabular}{lrr}
-        \toprule
-        Events & Pass (\%) & 95\% CI \\
-        \midrule
-        Before modification & 62.3 & [56.2, 68.1] \\
-        After modification & 44.6 & [36.7, 51.8] \\
-        Decisive, before & 56.0 & [48.8, 62.9] \\
-        Decisive, after & 23.5 & [17.0, 30.0] \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-The pooled before/after drop is 17.7 percentage points. Averaging the within-workflow differences gives a drop of 21.2 points (95\% CI: 13.3--29.0). The two drops differ because the pooled score weights events, while the mean within-workflow difference weights workflows equally.
-
-\begin{table}[htbp]
-\caption{\paradigmNameShort{} accuracy by event position. Intervals resample workflows. Position buckets can differ in their workflows and event types.}
-\label{tab:results:event-position}
-    \centering
-    \small
-    \begin{tabular}{lrr}
-        \toprule
-        Event positions & Pass (\%) & 95\% CI \\
-        \midrule
-        1--10 & 65.1 & [58.5, 71.2] \\
-        11--20 & 59.7 & [53.0, 66.2] \\
-        21--30 & 60.3 & [54.6, 66.2] \\
-        31--40 & 61.4 & [54.4, 68.7] \\
-        41--50 & 62.7 & [56.0, 69.3] \\
-        51--60 & 47.7 & [39.8, 55.4] \\
-        61--70 & 44.5 & [29.6, 59.2] \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Bucket means show no consistent downward trend through event 50, followed by lower scores in the last two buckets. This does not establish that the late drop is caused by modification rather than event position or difficulty.
-
-Table~\ref{tab:results:gate-position} narrows this view to gate events in the main evaluation. Pass rates are near 60\% through position 30, then fall to 27.4\% at positions 51--60. These rates and the decisive-event curve in Figure~\ref{fig:results:over-time} come from different scored sets. They should not be read as the same series.
+\paragraph{Accuracy by event position.}
+In the main evaluation, gate-event pass rates vary by event position (Table~\ref{tab:results:gate-position}). These descriptive rates do not isolate session length from changes in event difficulty.
 
 \begin{table}[htbp]
 \caption{Gate-event pass rate by event position in the main evaluation.}
@@ -96,112 +57,6 @@ Table~\ref{tab:results:gate-position} narrows this view to gate events in the ma
         \bottomrule
     \end{tabular}
 \end{table}
-
-\paragraph{Tokens and successful decisions over time.}
-Figure~\ref{fig:results:over-time} shows each system's available scored decisive events. The systems cover different workflow subsets, so their curves are descriptive rather than paired comparisons. We express each window's mean input tokens as a percentage change from that system's mean at positions 1--10. The lower panel joins token use and success by dividing passing events by all input tokens spent in the window. For \paradigmNameShort{}, this measure falls from 2.17 to 1.76 passes per million input tokens between positions 1--10 and 31--40. Its decisive pass rate is 27.1\% on 218 events at positions 51--60. Recorded input tokens count all model calls serving an event, including cached input and failed attempts, but exclude scoring judges. They do not measure the size of one prompt or memory. OpenClaw's token counts come from differences in gateway session counters, not a prompt-length trace. We exclude timeout placeholders with no measured agent call. Event-position windows can also differ in difficulty and workflow mix, so the curves do not establish a causal effect of time or memory growth.
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.98\textwidth]{artifacts/polo_tokens_success_available.png}
-    \caption{Percent change in mean input tokens per decisive event from positions 1--10 (top left), decisive-event pass rate (top right), and passing events per million input tokens (bottom). Every system starts at zero in the top-left panel. Each uses its available scored, non-timeout decisive events, so coverage differs. Token counts cover all agent calls, including cached input, but exclude scoring judges. They do not measure memory size or single-call context length.}
-    \label{fig:results:over-time}
-\end{figure*}
-
-\FloatBarrier
-\subsection{Error Analysis}
-\label{app:results:error-taxonomy}
-
-We report errors in the final actions and use execution traces to identify where they began. For example, a missing call can follow a wrong count, a wrong decision, or a failure to execute the chosen action.
-
-\paragraph{Taxonomy.}
-Table~\ref{tab:results:error-causes} defines six causes by where the first incorrect rule, value, or action appears. An event can have several causes. We assign a cause only when the intermediate trace supports it. The final output alone does not show which earlier stage failed.
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Root-cause taxonomy. These categories describe causes, not the final errors counted in Table~\ref{tab:results:error-audit}.}
-    \label{tab:results:error-causes}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}}
-        \toprule
-        Cause & Definition & Evidence needed \\
-        \midrule
-        Compilation error & Compiled rules omit or change required behavior.
-        & Compare the instructions with the accepted plan or memory rules. \\
-        Memory-label error & A read and write use different labels for the same value.
-        & The required record exists, but the query reads another key. \\
-        Memory-update error & A required update is missing, extra, or assigned to the wrong count.
-        & Compare the event and action with the resulting stored state. \\
-        Decision-use error & A correct decision is lost before the final action.
-        & A correct count or branch is followed by a conflicting message or argument. \\
-        Call-execution error & A tool call or message to another object is omitted or sends wrong values.
-        & Compare the planned action, outgoing messages, and recorded calls. \\
-        Instruction-update error & An instruction change removes rules that should remain.
-        & Compare the old instructions, requested change, and applied replacement. \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\paragraph{Error-analysis scope.}
-We inspect failures from the single-Gemini-judge runs used in the main comparison, at code revision \texttt{085326a5}. Infrastructure errors and panel-judged runs are excluded. The analysis covers the runtime before the fix that prevents instruction changes from deleting existing behavior. Model settings are given in Appendix~\ref{app:experiment}.
-
-\paragraph{Selection and classification.}
-We select three failed events per workflow for the error audit. Selection is fixed by sorting the SHA-256 hashes of \texttt{polo-rca-v1}, workflow ID, run number, and event ID, joined by colons. We inspect each event's expected actions, recorded API calls, and judge explanation. The audit includes base, post-modification, and regression events. Each event receives one primary label. When several errors occur, we use this order: apparent judge error, conflicting repeated calls, a call that should have been skipped, a missing required call, and wrong or missing arguments. A missing call includes a required notification to one person when only another person is notified. Wrong arguments include wrong destinations, identities, totals, settings, and missing output from an earlier tool. Table~\ref{tab:results:error-audit} reports the counts. Each workflow has equal weight, regardless of how many events it failed. These percentages therefore describe the inspected sample, not all failed events. This was one annotation pass. There was no independent second annotation.
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Error types among 90 inspected failed events, sampled evenly across workflows. A case can contain several errors but receives one label under the stated rule. The original scores are retained, including the apparent judge error.}
-    \label{tab:results:error-audit}
-    \begin{tabular}{lrr}
-        \toprule
-        Observed error & Events & Share (\%) \\
-        \midrule
-        Wrong or missing tool arguments & 46 & 51.1 \\
-        Missing required calls & 28 & 31.1 \\
-        Conflicting repeated calls & 9 & 10.0 \\
-        Calls that should have been skipped & 6 & 6.7 \\
-        Apparent judge error & 1 & 1.1 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\paragraph{Compilation errors: a focused model comparison.}
-We compare \texttt{GPT-5-nano} and \texttt{GPT-5.4} in Compile on the first eight original events of \texttt{call-prep-guide} and \texttt{g2-reviews-product-team}. These workflows require several count-based decisions before an action. We use one run per model and workflow, the same code revision as the main run, identical inputs within each pair, and a separate empty compilation cache for each run. Execution and condition checks use GPT-5-nano with low reasoning effort, and scoring uses one Gemini vote. Plan generation uses low reasoning effort in both settings. Other compilation calls keep the code's model-specific settings. No instruction changes are included. The replaced model handles plan, memory, and tool compilation, including any later recompilation. This is not a test of plan generation alone.
-
-The call-preparation comparison completes all eight events per model: nano compilation passes 2/8 and GPT-5.4 compilation passes 5/8. The G2 comparison was stopped before the GPT-5.4 run finished. We use its compilation traces as examples but report no paired accuracy result for it. These small tests are separate from the main benchmark scores.
-
-The accepted nano plan for G2 reviews checks the plan's third-review threshold but omits the suite's fifth-review follower decision and the fifteenth-review notice. The runtime detects missing branches and requests repairs, but still accepts a plan with only one of the three decisions. The required follower is missing at S005 and S008 but is included at S006 and S007, so an incomplete plan does not force every later event to fail. The same compilation produces a memory rule that names an undeclared register, while its three declared registers have no matching rule. For call preparation, nano turns two optional fields of one brief into separate send steps. Both default branches can therefore send a brief on the same request. The first two events pass, but S003--S008 all fail with conflicting repeated sends while reusing this plan. GPT-5.4's plans include the required threshold checks and combine the selected fields in a single send path. Thus a weak compiler can introduce errors before the executor acts, and plan reuse can repeat those errors on later events.
-
-There is an important limit to this comparison. In this code revision, tool compilation sends a temperature setting that nano rejects, without the compatibility retry used by other calls. Nano therefore also loses this check through an API error. The comparison measures replacing the compiler in the evaluated runtime, not model ability alone. The plan omissions above are visible in successful model responses and are separate from this API error. With two selected workflows and one run per setting, the test does not estimate an accuracy difference across the benchmark.
-
-\paragraph{Memory-label errors.}
-In \texttt{concession-review-cap}, run 1, an approved \$8,000 is stored under \texttt{pool:granted\_concession\_pool\_10d}. At S006, a sum query reads \texttt{pool:all} and returns zero as the prior total. The second \$8,000 approval is therefore reported as \$8,000 rather than \$16,000, although the first record remains in memory. The addition is correct for the records read. The wrong records were read. The model's choice of label and the runtime's handling of that label both contribute to this failure.
-
-\paragraph{Memory-update errors.}
-The same run records no directorate approval at S003, despite approving the request. The object sets a placeholder status instead, leaving its approval history empty. Another failure occurs in \texttt{engineering-work-intake}, run 1: both bug and ticket counts increase after a single bug arrival at S002, and both increase again after a ticket arrival at S004. The recorder accepts both updates. S002 passes the action check, so an event can pass while leaving incorrect state for later events. By S012, the notification reports eight bugs and five tickets rather than the required seven and three. The decision at S012 also uses inconsistent totals, so the final error cannot be assigned to the earlier updates alone.
-
-\paragraph{An early error changes a later decision.}
-A separate sequence in that engineering run shows the link directly. S004 should redirect a platform thread. Instead, it uses an earlier request's identity and creates an extra Payments issue. The issue is added to the stored count. At S005, the count has reached the limit, so the next valid request is rejected. The later decision follows the stored history correctly, but that history is already wrong. Counting each later failure as a new reasoning error would obscure this cause.
-
-\paragraph{Decision-use errors.}
-In \texttt{form-zoho-crm}, run 1, S008, the counter correctly identifies the third weekly submission. The policy selects the escalation branch, but the message to the writing object and the final API call still use the ordinary lead-source value. In \texttt{call-prep-guide}, run 1, S014, both threshold checks return true, yet the next condition check treats their results as insufficient to choose the required tag and recipient. Both fields remain empty. These failures occur after the relevant count has been recovered.
-
-\paragraph{Call-execution errors.}
-This category includes missing calls to other objects, not only API calls. If the plan contains the required message but ReAct does not send it, the failure is in execution. If the plan never includes the message, the failure starts in compilation. The omission can still occur even when the runtime later repairs it. In the completed call-preparation test with GPT-5.4 compilation, S007 marks a send to the Slack object as complete without an outgoing message. The runtime reopens the step and retries the send. The final brief is sent but has incorrect optional fields. This trace shows recovery from a missing message, not elimination of the underlying execution error. Checks for missing calls reduce this failure but do not justify treating every omitted message as repaired.
-
-In \texttt{gmb-review-router}, run 2, S005, a tool generates the requested draft, but the next call files placeholder text saying that the draft would be inserted. The needed text was available but was not used in the call. Other inspected cases omit a final write after successful lookups or repeat a correct write with conflicting values. A correct later call does not undo a wrong earlier call. A missing call can also follow an earlier error: in \texttt{call-prep-guide}, run 3, S003, two false threshold checks should leave optional fields empty, but a further check treats them as unresolved and skips the brief. The reply says the brief was sent, while the recorded calls contain only a CRM lookup. That case involves the compiled plan and the interpretation of its conditions, not just tool execution.
-
-\paragraph{Instruction-update errors.}
-Of 80 recorded patches to behavior text in the single-judge runs, 66 preserve less than 90\% of the original text. We measure preservation by matching characters after normalizing whitespace. Text loss alone does not prove that a rule was lost, so this count is not a semantic error rate. A direct example comes from \texttt{email-triage-ledger}, in the separately panel-judged subset. In run 1, the patch contains only the new exception and omits the baseline lookup, counting, and writing rules. The runtime replaces the old behavior with this text, compiles a new plan, and reuses that plan for later events. Across its three runs, only one of 36 post-modification and regression events passes. The fix was introduced after this run. This analysis does not measure its effect on accuracy.
-
-\paragraph{Judge error and limits of attribution.}
-One inspected failure, \texttt{engineering-work-intake}, run 3, S029, makes the required Jira call. The judge rejects it because the expectation also describes earlier issues, which are absent from the current event's call record. We flag this apparent judge error and leave the published score unchanged. More generally, the traces show errors in nano's calls and condition checks, as well as in compiled plans and runtime behavior. They do not show that model size alone causes these errors. The compiler comparison exposes both model errors and a model-specific API failure. These causes can occur together. The counts in Table~\ref{tab:results:error-audit} describe observed outputs, not the frequency of each cause.
-% Reproducible audit: programmable-online-llm-objects/
-% docs/analysis/POLO_ERROR_ANALYSIS_20260923.md and
-% docs/analysis/polo_error_annotations_20260923.json.
-% Offline extraction and fixed sample: scripts/analyze_polo_errors.py.
-
-\FloatBarrier
 
 \subsection{Ablation Setup}
 \label{app:results:ablation-setup}
@@ -261,15 +116,49 @@ In the profiled examples, self-authored state uses 8.0\% of the plain single-age
     
     
 \end{table}
-% TODO: Replace these profiles with mean query tokens across all 10 personas
-% and matched repetitions for self-authored POLO, plain transcript, and ReAct + search.
-% Average questions and repetitions within persona before averaging personas.
 
-% Source: programmable-online-llm-objects/evaluations/MEMORA_FINAL_MATRIX.md.
 
-% Reported raw cost totals retained only for calculating normalized costs once
-% matching denominators are supplied. Baselines, USD: LangGraph single 9.97,
-% multi 6.96; Letta single 35.75, multi 12.20; CrewAI single 41.94, multi 9.20;
-% OpenClaw single 0.94, multi 1.87. Ablations (second run, code 085326a5): full POLO
-% (10 workflows) 32.53, transcript 33.87, verifier disabled 28.98, single object 14.93;
-% no compiler (40 workflows) 39.59, ReAct 8.37, single pass 1.76.
+
+
+\FloatBarrier
+\subsection{\benchmarkName{}: Reasoning Effort, Recording Votes, and Drift}
+\label{app:results:drift}
+
+\paragraph{Reasoning effort and recording votes.}
+Two settings were measured on ten workflows, one run each, with everything else held fixed. Lowering the object seat's reasoning
+effort from \texttt{low} to \texttt{minimal} cost 36.8 points on state-dependent events and 9.7 overall on matched events, while
+raising cost per event by 64\%: the model emits fewer reasoning tokens but longer answers and more retries. The state recorder can
+take a majority of three model calls per write; a single call moved overall accuracy by $+4.9$ and state-dependent accuracy by
+$-3.6$ points, within run-to-run spread, and is the reported configuration. It reduces input tokens per event from 297k to 237k,
+output from 24.9k to 19.6k, and cost per event from \$0.027 to \$0.023.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{artifacts/state-decay-vs-ceiling.pdf}
+    \caption{Accuracy on state-dependent events against position in the session, with input tokens per event (dashed).
+    The transcript agent's context grows 3.2$\times$ across the session while its accuracy does not move ($-0.15$ points per ten
+    events): the added history is inert. \paradigmNameShort{} starts 4.4$\times$ higher and declines by 5.0 points per ten events
+    as its recorded state drifts.}
+    \label{fig:results:decay-vs-ceiling}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Data behind Figure~\ref{fig:results:decay-vs-ceiling}: accuracy on state-dependent events (\%), judged events ($n$),
+    and input tokens per event.}
+    \label{tab:results:decay-vs-ceiling}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        Events & 1--10 & 11--20 & 21--30 & 31--40 & 41--50 & 51--60 \\
+        \midrule
+        \paradigmNameShort{} & 60.5 & 57.2 & 60.3 & 53.0 & 44.2 & 34.9 \\
+        \quad $n$ & 491 & 836 & 784 & 668 & 240 & 321 \\
+        \quad input tokens/event & 245k & 248k & 280k & 272k & 260k & 332k \\
+        \midrule
+        Transcript agent & 13.6 & 18.6 & 14.9 & 13.8 & 15.4 & 14.6 \\
+        \quad $n$ & 494 & 843 & 784 & 669 & 240 & 321 \\
+        \quad input tokens/event & 55k & 96k & 131k & 137k & 141k & 177k \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -40,28 +40,58 @@ The authors manually divide each workflow into objects with named responsibiliti
 \paragraph{Three stages.}
 \emph{Base} events test the original instructions. An ordinary message then changes a named rule while the workflow continues. \emph{Post-mod} events test the changed rule. \emph{Regression} events test behavior that should remain unchanged. In the stored records, regression events have the role \texttt{irrelevant}. This refers to the change's scope, not to inputs that should be ignored. Both later stages use new events, and state is retained across stages.
 
-\subsection{Memory Requirements and Reference Agents}
+\subsection{Memory Requirements and Construction Probes}
 \label{app:benchmark:memory}
 
-Each example must require the memory capabilities described in Section~\ref{sec:design}. The requirements and reference agents are specified below.
+The samples are designed to require the memory capabilities described in Section~\ref{sec:design}. Deterministic construction probes make the intended failure modes explicit, with results stored in the benchmark manifest. These checks are applied during benchmark construction, independently of later system evaluations.
 
 \paragraph{Two interleaved counts.}
 Every workflow tracks two counts at once: over different subjects, different clocks, or both, for example, a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the event stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
 
 \paragraph{Long-range dependence.}
-Decisive events depend on evidence from many events earlier in the stream. These are verified per event by counterfactual replays: we remove the earlier evidence, and expect the correct answers to change.
+Stored per-event tests identify events whose answers depend on earlier evidence. For each, an independent oracle is replayed after earlier evidence is removed or altered; the answer must change, and neither the current session nor any one input shard may suffice.
 
 \paragraph{Decoys.}
 The stream includes events that superficially match a rule but must not be counted, such as requests that are rejected, or that are ineligible according to a stated condition (e.g., ignore sales below \$200). A system that counts arrivals instead of accepted work reaches the thresholds incorrectly.
 
-\paragraph{Reference agents.}
-We test each example against deliberately defective reference agents. Agents that remember too \emph{little}: an agent that forgets everything between events, one that sees a single count or a single window. Agents that remember \emph{wrongly}: an agent that never ages out a rolling window or resets a calendar count, one that counts rejected requests. Agents that mishandle the \emph{modification}: ignoring it, applying it retroactively, or applying it beyond its named scope. We also test fixed-answer agents that never escalate, always escalate, or repeat the most common answer. An example is admitted only if every one of these agents fails it. The same agents serve as reference floors when reporting results (Section~\ref{sec:evaluation}).
+\paragraph{Controlled failure modes.}
+The rule simulator replays a design with one capability switched off at a time (\path{src/data/rule_engine.py}). Its probes forget all prior events or retain only the current session or one input shard; track only one of two counts; disable window aging or calendar resets; count rejected requests or ignore eligibility; and ignore, pre-apply, or over-apply the instruction change. A further probe repeats a recent answer pattern. The packer also computes fixed-answer controls for always taking an action, never taking it, and choosing the most common outcome (\path{src/data/baselines.py}).
+
+\paragraph{Results of the construction probes.}
+For each probe, the manifest records the percentage of structurally decisive design events on which its outcome differs from the correct simulator. The outcome comparison includes the decision, target, binding rule, and modification-added action. Across all 100 benchmark samples, these boards cover 3,493 design-decisive events; Table~\ref{tab:benchmark:construction-probes} reports how many samples had at least one difference. Some probes are emitted only for designs with a relevant feature. The packer uses the board to guide event layout and enforces bounds on the fixed-answer controls, but does not require every probe to differ on every sample. No sample has a fixed-answer-control violation in the stored manifest.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Deterministic construction probes across the benchmark. Counts are samples with at least one changed design-decisive outcome, divided by samples where the probe was recorded.}
+\label{tab:benchmark:construction-probes}
+\begin{tabularx}{\linewidth}{X r}
+\toprule
+Limited policy & Samples with a difference \\
+\midrule
+No prior event memory & 100/100 \\
+Current session only & 100/100 \\
+One input shard only & 100/100 \\
+Only one count & 100/100 \\
+Window handling disabled & 84/97 \\
+Calendar reset disabled & 3/3 \\
+Count rejected requests & 14/14 \\
+Ignore eligibility precondition & 0/2 \\
+Ignore instruction change & 100/100 \\
+Apply instruction change retroactively & 8/100 \\
+Apply instruction change beyond its scope & 94/94 \\
+Repeat a recent answer pattern & 100/100 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The retroactive-change probe matches the correct design outcome on the scored design-decisive events in most samples; this check therefore does not establish that every sample detects that particular failure mode. Separate per-event construction checks test oracle agreement, counterfactual dependence, and rejection of catalogued wrong answers.
 
 \subsection{Example: Out-of-Office Task Tracking}
 \label{app:benchmark:example}
 \label{app:benchmark:workflow}
 
-This example is taken from the evaluated workflow \texttt{absent-owner-task-capture-n52-v4}. It contains 66 operational events from January 6 to April 18, 2026, and one instruction change on March 1. The following excerpts show the rules, state requirements, and expected actions. They are inputs and ground truth, not claims about how any evaluated system performed.
+This example is taken from the benchmark sample \texttt{absent-owner-task-capture-n52-v4}. It contains 66 operational events from January 6 to April 18, 2026, and one instruction change on March 1. The following excerpts show the rules, state requirements, and expected actions.
 
 \paragraph{Workflow.}
 A Slack reaction with the emoji \texttt{:ooo-capture:} creates a task for an absent colleague. Other emoji reactions are ignored. The system reads the message, its identifier and link, and the named owner. It looks up the owner's coverage channel, coverage person, and handle. It then creates a task with normal priority and no watchers, subject to two rules:
@@ -116,7 +146,7 @@ PM005 must therefore add a watcher at Quentin's fourth task. IRR005 must not do 
 \subsection{Evaluation Evidence}
 \label{app:benchmark:eval}
 
-The judge compares an event's expected behavior with recorded API calls. A reply that claims success or an internal message requesting an action does not count as a completed external action. The scoring prompt is \path{config/prompts/llm_objects/judge_ledger.yaml} at revision \texttt{085326a5}. The following excerpt states its evidence rule.
+The judge compares an event's expected behavior with recorded API calls. A reply that claims success or an internal message requesting an action does not count as a completed external action. The scoring prompt is \path{config/prompts/llm_objects/judge_ledger.yaml} at revision \texttt{d3058c98}. The following excerpt states its evidence rule.
 \begin{promptbox}{Evaluation judge: evidence}
 \begin{lstlisting}
 You are shown the API calls the system made -- the actions it performed on the

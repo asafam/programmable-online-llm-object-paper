@@ -7,12 +7,13 @@
 
 We compare \paradigmNameShort{} with LangGraph, Letta, CrewAI, and OpenClaw, each in single-agent and multi-agent configurations. We select these frameworks because they provide different memory mechanisms and support instruction changes while retaining memory. Single-agent systems receive the full workflow instructions. Multi-agent systems use the same manually authored graph, with one agent per object and the same responsibilities and connections. All systems receive the workflow's events and instruction changes and act through the same deterministic mock tools.
 
+The main \paradigmNameShort{} comparison uses runtime revision \texttt{d3058c98}.
+
 \paragraph{Memory configurations.}
 LangGraph retains conversation messages through its checkpointer. Letta carries editable memory blocks alongside its conversation. CrewAI retrieves stored memory records. OpenClaw's single-agent run retains its session transcript. Its multi-agent run starts fresh sessions for each event and uses persistent files across events. \paradigmNameShort{} updates structured state between messages. These are comparisons of complete systems, including their execution and communication mechanisms.
-% TODO: Add the frozen framework versions and configuration files for each arm.
 
 \paragraph{Models.}
-All agent calls use \texttt{GPT-5-nano} with low reasoning effort, including routing, execution, and condition evaluation. The exception is \paradigmNameShort{} compilation, which uses \texttt{GPT-5.4}. This choice reflects the latency and cost of processing ongoing workflows. Reported costs include compiler and router calls. Evaluation judges and benchmark generation are separate from the agent calls. The focused compiler comparison in Appendix~\ref{app:results:error-taxonomy} is a separate test with its own model settings.
+All agent calls use \texttt{GPT-5-nano} with low reasoning effort, including routing, execution, and condition evaluation. The exception is \paradigmNameShort{} compilation, which uses \texttt{GPT-5.4}. This choice reflects the latency and cost of processing ongoing workflows. Reported costs include compiler and router calls. Evaluation judges and benchmark generation are separate from the agent calls.
 
 \paragraph{State in the evaluated runtime.}
 The runtime holds state in object-owned partitions. Its executor prompt also exposes \texttt{read\_shared\_state}, a read-only tool for another object's partition, and counting tools for recorded occurrences. The saved run includes these instructions. Thus ownership is separate, but the implementation does not enforce the programming model's strict prohibition on reading another object's state. Counts and window sums can be computed by tools. These results do not isolate private-state enforcement or unaided model arithmetic. The schema-compilation prompt receives the object's instructions, registered tools, and an example incoming message to show its format (Appendix~\ref{app:prompts}).
@@ -31,7 +32,7 @@ The evaluated event records specify their recipients. Multi-agent systems delive
 
 The tools represent external systems such as email, Slack, and task trackers. They return fixed responses from the workflow's data and record calls and arguments. Events are delivered in the specified order. Each workflow run starts with a fresh system instance.
 
-After each graded event, the judge compares the expected behavior with the recorded API calls. Internal state, replies, and messages between objects do not establish that an external action occurred. Appendix~\ref{app:benchmark:eval} gives the evidence rules. The main-table comparison uses one \texttt{Gemini 3.1 Pro} vote. Runs scored by a judge panel are excluded from the main-table comparison. The ablations use Gemini. The before/after analysis retains its separately reported population and is identified as such in Appendix~\ref{app:results:workmem}.
+After each graded event, the judge compares the expected behavior with the recorded API calls. Internal state, replies, and messages between objects do not establish that an external action occurred. Appendix~\ref{app:benchmark:eval} gives the evidence rules. The main-table comparison uses one \texttt{Gemini 3.1 Pro} vote. The ablations use Gemini.
 
 \subsection{Metrics}
 

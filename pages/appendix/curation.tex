@@ -13,5 +13,5 @@ We generate each event stream deterministically from its specification. The spec
 \paragraph{Agent graphs.}
 The authors manually define each workflow's objects, their responsibilities, and their connections. The same graph is used by \paradigmNameShort{} and every multi-agent baseline. Single-agent baselines receive the full workflow instructions. Appendix~\ref{app:experiment:graph} describes how the graph is used.
 
-\paragraph{Memory checks.}
-We check whether decisive events depend on earlier evidence and whether incorrect counting rules change the expected actions. These checks cover interleaved counts, rolling windows, decoys, and the scope of instruction changes. Appendix~\ref{app:benchmark:memory} gives the reference agents.
+\paragraph{Memory checks and design probes.}
+We check whether selected events depend on earlier evidence. During sample construction, deterministic design probes replay the rule with one capability disabled, and the packer checks fixed-answer floors. Their results and limits are reported in Appendix~\ref{app:benchmark:memory}.

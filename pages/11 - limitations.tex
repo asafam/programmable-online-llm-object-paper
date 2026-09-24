@@ -1,10 +1,10 @@
 \section*{Limitations}
 
 % resources
-Budget and runtime limits led to different evaluated subsets across frameworks. Each ablation variant runs once, and some use a smaller subset. Coverage is given in Appendix~\ref{app:results:workmem}.
+All systems execute with \texttt{GPT-5-nano}, chosen for price and latency: an ongoing workflow handles many small events that need speed and a modest budget more than long reasoning, and a \texttt{GPT-5.4} executor would cost about 23x more.
 
 % models and implementation
-The results depend on the models and runtime used. POLO uses a stronger model for compilation and routing than for execution. Its evaluated runtime also provides counting tools and permits read access to other objects' state partitions. The comparisons therefore do not isolate model size, unaided arithmetic, or strict private-state enforcement. Appendix~\ref{app:experiment} gives the setup.
+The paradigm depends on compilation: a plan is compiled once per message kind and reused, so its token share is small, but it requires a strong model. POLO compiles with \texttt{GPT-5.4} (and routes with it in the ablations) while executing with the smaller model the baselines use throughout; removing compilation lowers state-dependent accuracy by 36.2 points (Table~\ref{tab:results:ablations}). The runtime also provides counting tools and read access to other objects' state partitions. The comparisons therefore do not isolate model size, unaided arithmetic, or strict private-state enforcement (Appendix~\ref{app:experiment}).
 
 % benchmark and judging
-The benchmark covers workflows with explicit memory requirements and instruction changes. It does not establish the same results for open-ended conversation. Although the authors review the events and their expected behavior, LLM judging can still be wrong. Appendix~\ref{app:results:error-taxonomy} reports an apparent judging error and failures in compilation, state updates, execution, and instruction changes.
+The benchmark covers workflows with explicit memory requirements and instruction changes, not open-ended conversation, and LLM judging can still be wrong.
