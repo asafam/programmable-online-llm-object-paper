@@ -41,7 +41,7 @@ Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence 
 \paradigmNameShort{} scores 1.7$\times$ the best baseline overall and 3.4$\times$ on state-dependent events. Per event it costs about 20$\times$ more than the cheapest baseline (LangGraph single-agent, \$0.001).
 Per correct state-dependent decision the gap is 5$\times$ (\$0.09 versus \$0.02), and no baseline reaches its accuracy at any tested budget (Appendix~\ref{app:results:workmem}).
 Two design choices raise the cost: Each LLM-object spends tokens both on executing the event and on writing its state.  The compiler, accounts for 34\% of the cost, runs on \texttt{GPT-5.4}. Though it is cached and reused for every event, so a strong model in this seat costs are fenced.
-Expensive output tokens are more than half the cost. This sets a floor on how far the cost can be cut while keeping this accuracy. Cheaper models where accuracy compares, model RL trainings, and prompt optimization and improved caching, are left for future work.
+Expensive output tokens are more than half the cost. This sets a floor on how far the cost can be cut while keeping this accuracy. Cheaper models where accuracy compares, model RL training, and prompt optimization and improved caching, are left for future work.
 
 % modification: a before/after comparison, not a causal claim; position effects depend on models and architecture
 \paragraph{Accuracy after an instruction change and over a session.}
