@@ -835,7 +835,12 @@ Underfull \hbox (badness 1496) in paragraph at lines 42--43
  []
 
 ) (pages/5 - benchmark [5]) (pages/6 - experiments [6]) (pages/7 - results
-[7] [8]) (pages/9 - conclusions) (pages/11 - limitations.tex) [9]
+[7]
+
+LaTeX Warning: Reference `tab:results:decay-vs-ceiling' on page 8 undefined on 
+input line 48.
+
+[8]) (pages/9 - conclusions) (pages/11 - limitations.tex) [9]
 (pages/13 - ai use.tex) (pages/12 - ethics.tex) (pages/14 - reproducibility.tex
 ) (main.bbl
 Underfull \hbox (badness 1946) in paragraph at lines 9--14
@@ -845,27 +850,24 @@ Underfull \hbox (badness 1946) in paragraph at lines 9--14
 
 [10
 
-] [11] [12] [13]) [14] (pages/appendix/index.tex (pages/appendix/usage
+] [11] [12]) [13] (pages/appendix/index.tex (pages/appendix/usage
 File: artifacts/expense-object-graph/expense-object-graph.pdf Graphic file (typ
 e pdf)
 <use artifacts/expense-object-graph/expense-object-graph.pdf>
+ [14
 
-[15
-
-] [16] [17] [18] [19]
+]
+[15] [16] [17]
 File: artifacts/appendix-state/spending-state.pdf Graphic file (type pdf)
 <use artifacts/appendix-state/spending-state.pdf>
- [20]
+ [18] [19]
 File: artifacts/appendix-state/payment-state.pdf Graphic file (type pdf)
 <use artifacts/appendix-state/payment-state.pdf>
- [21] [22]) (pages/appendix/handling
+ [20] [21]) (pages/appendix/handling
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
 put line 5.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [23])
-(pages/appendix/llm-object [24]
+ [22])
+(pages/appendix/llm-object
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 7.0pt on input line 9.
 LaTeX Font Info:    Trying to load font information for TS1+zi4 on input line 1
@@ -918,6 +920,7 @@ Package textcomp Info: Symbol \textasciigrave not provided by
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 14.
+ [23]
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 38.
@@ -1056,7 +1059,6 @@ Package textcomp Info: Symbol \textasciigrave not provided by
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 60.
- [25]
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 90.
@@ -1064,16 +1066,17 @@ Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 90.
 )
-(pages/appendix/benchmark
-Underfull \vbox (badness 1087) has occurred while \output is active []
+(pages/appendix/benchmark [24] [25] [26] [27]) (pages/appendix/curation)
+(pages/appendix/experiment [28] [29]) (pages/appendix/results
 
- [26]
-[27] [28]) (pages/appendix/curation [29]) (pages/appendix/experiment [30])
-(pages/appendix/results [31] [32] [33]
-File: artifacts/state-decay-vs-ceiling.pdf Graphic file (type pdf)
-<use artifacts/state-decay-vs-ceiling.pdf>
-)) [34] [35] (main.aux)
+LaTeX Warning: Reference `app:results:drift' on page 30 undefined on input line
+ 37.
+
+[30] [31])) [32] (main.aux)
+
+LaTeX Warning: There were undefined references.
+
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 75C779858C27937B8FFCA089C503C009;7568.
+(rerunfilecheck)             Checksum: 35361A78E89363EC7981931BF06EE954;7323.
  )
-Output written on main.xdv (35 pages, 311124 bytes).
+Output written on main.xdv (32 pages, 303528 bytes).

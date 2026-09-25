@@ -1,10 +1,10 @@
 \section{Runtime Prompt Excerpts}
 \label{app:prompts}
 
-The excerpts below come from code revision \texttt{d3058c98}, used in the reported \paradigmNameShort{} run. They show compilation, state updates, and condition evaluation. They are excerpts, not complete prompts, and are lightly edited for punctuation. The source files are under \path{config/prompts/llm_objects/} in the runtime repository. Names in braces are filled in at runtime.
+These excerpts come from code revision \texttt{d3058c98}, used in the reported \paradigmNameShort{} run. They show compilation, state updates, and condition evaluation. They omit parts of the prompts and have minor punctuation edits. The source files are under \path{config/prompts/llm_objects/} in the runtime repository. Names in braces are filled in at runtime.
 
 \paragraph{Compile.}
-Compile produces a reusable plan for a kind of message. The plan keeps conditions unresolved until execution. The excerpt is from \path{planner_ast.yaml}, field \texttt{template\_contract\_kind}.
+The compiler produces a reusable plan for a kind of message. It leaves conditions open until execution. The excerpt is from \path{planner_ast.yaml}, field \texttt{template\_contract\_kind}.
 \begin{promptbox}{Compile: reusable plans}
 \begin{lstlisting}
 ## BLUEPRINT MODE -- this plan is a reusable PROGRAM for ONE KIND of event
@@ -18,7 +18,7 @@ The plan you emit will be COMPILED: stored under a description of the KIND of ev
 \end{promptbox}
 
 \paragraph{State authoring.}
-The schema compiler receives the object's role, behavior, tools, and an example incoming message. Its instructions ask for state that supports rules across messages. The following excerpt is from \path{planner_ast.yaml}, field \texttt{memory\_schema\_contract}. The provided state types are implementation choices, not a claim that these types cover every program.
+The schema compiler receives the object's role, behavior, tools, and an example incoming message. It defines fields for rules that span messages. The excerpt is from \path{planner_ast.yaml}, field \texttt{memory\_schema\_contract}. These state types are choices made in this runtime. They may not suit every program.
 \begin{promptbox}{State schema: types and keys}
 \begin{lstlisting}
 Read the behavior's CROSS-EVENT rules (caps, quotas, rolling windows, rotations, availability, budgets) and declare the typed registers that make them mechanically evaluable. Output STRICT JSON:
@@ -31,7 +31,7 @@ Rules:
 \end{promptbox}
 
 \paragraph{Execute and update state.}
-The executor emits state updates as operations on JSON fields. Setting a field replaces its value. Appending extends a collection when the responsibility requires keeping separate entries. This excerpt is from \path{executor.yaml}, field \texttt{system\_prompt}.
+The executor changes state through operations on JSON fields. Setting a field replaces its value. Appending adds an entry to a collection. The excerpt is from \path{executor.yaml}, field \texttt{system\_prompt}.
 \begin{promptbox}{Executor: state updates}
 \begin{lstlisting}
 Your state is a **nested JSON object**. You modify it by emitting
@@ -62,7 +62,7 @@ send `[]`) when nothing changed -- do not invent updates.
 \end{promptbox}
 
 \paragraph{Condition evaluation.}
-An LLM evaluates a plan's branch condition from the supplied values. It does not score task completion. The deterministic verifier separately checks for missing execution and requests repairs. This excerpt is from \path{verifier.yaml}, field \texttt{condition\_runner\_stepwise}.
+An LLM checks whether a plan's branch condition holds for the supplied values. It does not score task completion. The verifier separately checks for missing actions and requests repairs. The excerpt is from \path{verifier.yaml}, field \texttt{condition\_runner\_stepwise}.
 \begin{promptbox}{Condition evaluation}
 \begin{lstlisting}
 You decide ONE yes/no question: is the given CONDITION true or false for the data shown?
@@ -91,5 +91,6 @@ whether the condition, as written, holds.
 \end{lstlisting}
 \end{promptbox}
 
+\normalcolor
 \paragraph{Implementation scope.}
-The evaluated executor also receives instructions for object-owned state partitions and counting tools. The prompt permits reading another object's partition. Appendix~\ref{app:experiment} describes this difference from the strict private-state model illustrated in Appendix~\ref{app:usage}.
+The evaluated executor also receives instructions for each object's state and counting tools. The prompt permits reading another object's state. Appendix~\ref{app:experiment} explains how this differs from the private-state model illustrated in Appendix~\ref{app:usage}.

@@ -44,7 +44,7 @@ The executor receives the definition, current state, incoming message, and ready
 The verifier checks the steps against the recorded actions. Missing work that can still be retried is reopened. Completed steps remain complete. Processing ends when every step is done, failed, or skipped and no repair remains. The ablation in Appendix~\ref{app:results:ablation-setup} specifies which checks are disabled.
 
 \paragraph{Update state.}
-The object retains the updated domain values and removes the processing trace. A running total keeps its new value. A pending request keeps the fields needed to finish it. Tool results and intermediate messages are not retained unless their contents are needed in the object's state. The resulting state is the input to the next handling.
+The object retains the updated domain values and removes the processing trace. A running total keeps its new value. A pending request keeps the fields needed to finish it. Tool results and intermediate messages are not retained unless their contents are needed in the object's state. The object uses this state for the next message.
 
 \paragraph{Return a result.}
 If a reply was requested, the runtime returns the reply collected during execution. The reply is separate from the plan. If none was requested, it returns $\varnothing$.

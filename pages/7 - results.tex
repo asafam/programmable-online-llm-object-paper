@@ -95,6 +95,7 @@ Removing compilation lowers overall accuracy by 27.2 points and state-dependent 
 Keeping compilation on a cheaper model also have net negative effects: a \texttt{GPT-5.4-mini} compiler loses 26.7 points on state-dependent events and a \texttt{GPT-5-nano} compiler 50.0 (Table~\ref{tab:results:ablations}).
 
 \paragraph{Verification improves execution.}
+The gpt-5-nano executor can skip a step or perform one incorrectly. The verifier compares the executor's actions with the compiled plan, identifies skipped or incorrect steps, and sends them back for execution.
 Disabling the verifier lowers state-dependent accuracy by 35.2 percentage points (95\% CI: 10.6--55.5) and accuracy on other events by 15.3 points.
 
 \paragraph{A single object does at least as well.}

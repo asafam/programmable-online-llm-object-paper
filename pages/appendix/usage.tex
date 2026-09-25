@@ -10,7 +10,7 @@
 \label{app:usage}
 
 \paragraph{Why ``LLM-object''?}
-The name echoes the plain old Java object (POJO). Fowler and colleagues gave ordinary Java objects a name when frameworks encouraged special object types~\citep{fowler2005pojo}. Likewise, the object is the unit of an NL program: it owns state and behavior and receives messages. Unlike a POJO, an LLM-object follows a natural-language definition through an LLM and a runtime. The analogy is about how programs are composed, not how reliably each instruction is executed.
+The name echoes the plain old Java object (POJO). Fowler and colleagues named ordinary Java objects when frameworks encouraged special object types~\citep{fowler2005pojo}. An LLM-object is the unit of an NL program. It owns state and behavior and receives messages. Unlike a POJO, it follows a natural-language definition through an LLM and a runtime. The analogy concerns program structure, not execution accuracy.
 
 This example shows how a \paradigmNameShort{} program is created through conversation, run, and changed while running. The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
 
@@ -23,7 +23,7 @@ This example shows how a \paradigmNameShort{} program is created through convers
 
 \subsection{Example: Expense Approvals}
 
-Consider an example: the university wants to automate its expense approvals. Students email a receipt and a short note for each expense as it occurs. Expenses from different students and conferences are interleaved.
+A university wants to automate expense approvals. Students email a receipt and a short note for each expense. Expenses from different students and conferences arrive in mixed order.
 
 \paragraph{Requirements.}
 
@@ -33,7 +33,7 @@ Approved expenses count against both totals in the month of approval, then go to
 
 \subsection{Creating Objects Through Conversation}
 
-We illustrate creation through a conceptual command-line interface. The administrator first creates a program:
+We illustrate creation through an example command-line interface. The administrator first creates a program:
 
 \begin{lstlisting}[basicstyle=\small\ttfamily]
 polo program new expenses
@@ -132,16 +132,16 @@ Enter instructions:
 \noindent\texttt{>}\enspace Send students the requests, decisions, and payment updates the other objects give you. Include the expense reference. Keep messages until delivery is confirmed and tell the requesting object whether delivery succeeded.
 \end{conversationprompt}
 
-The definitions are plain language. They describe what each object is responsible for, what it keeps track of, how it acts, and who it works with. These are the aspects of an object's definition in Section~\ref{sec:paradigm}, expressed without technical labels. The administrator names peers as one would name colleagues to ask for help. Each object derives its state schema from its instructions and initializes its private state. The administrator supplies neither state fields nor update code. The runtime retains the definition and state between messages. Later messages address the same object. An instruction change updates its behavior while preserving the state still needed under the new instructions.
+Each plain-language definition describes an object's role, what it tracks, how it acts, and which peers it contacts. These are the parts of an object definition in Section~\ref{sec:paradigm}. Each object derives its state fields from its instructions and initializes its private state. The administrator supplies neither state fields nor update code. The runtime keeps the definition and state between messages. An instruction change updates the behavior while preserving state needed under the new instructions.
 
-Two pairs make the modularity explicit: \texttt{Student Allowance} asks \texttt{University Funding Check} for an allowance, and \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange or check payment. \texttt{Student Allowance} owns the conference spending totals. \texttt{Payment Coordinator} owns the pending payments. The university-facing objects handle the external systems.
+Two pairs show how the objects divide work. \texttt{Student Allowance} asks \texttt{University Funding Check} for an allowance, and \texttt{Payment Coordinator} asks \texttt{Finance ERP} to arrange or check payment. \texttt{Student Allowance} owns the conference spending totals. \texttt{Payment Coordinator} owns the pending payments. The other two objects handle the university systems.
 
 Every expense carries the same reference through the program, and the ERP treats repeated submissions with that reference as the same payment request. Once all nine objects are in place, the administrator tells \texttt{Expense Intake}: ``Start watching for expenses.''
 
 \paragraph{The instructions determine what survives.}
 The administrator describes responsibilities, not JSON fields. From ``keep approved spending separately for each student and conference,'' \texttt{Student Allowance} needs a total identified by both student and conference. From ``start fresh each month,'' \texttt{Lab Budget} needs the current month and its spending total. Waiting for a reply requires a pending request. The objects choose fields for these values when they author their state.
 
-The following snapshots illustrate one possible schema, not a fixed schema supplied to the objects or a measured execution trace. They show the state before Maya's March 3 expense, after earlier expenses have been approved. Each block belongs to one object.
+The following snapshots show one possible set of state fields. The authors did not supply these fields to the objects, and the snapshots are not from a measured run. They show the state before Maya's March 3 expense, after earlier expenses have been approved. Each block belongs to one object.
 
 \begin{conversationprompt}{Student Allowance: before Event17}
 \begin{lstlisting}[basicstyle=\small\ttfamily]
@@ -169,7 +169,7 @@ The two objects have different keys and reset rules. A message to \texttt{Lab Bu
 
 \paragraph{External events.}
 
-An emitter delivers new expense emails and student replies to \texttt{Expense Intake}. Manager decisions arrive at \texttt{Travel and Reimbursements}. \texttt{Payment Coordinator} uses heartbeats to request current payment status through \texttt{Finance ERP}. The runtime also supplies heartbeats, messages carrying the current time, so objects can act when a deadline passes even if no new expense arrives. Each object handles these messages in the same way as a message from a peer, using its definition and current state.
+The runtime delivers new expense emails and student replies to \texttt{Expense Intake}. Manager decisions arrive at \texttt{Travel and Reimbursements}. It also sends heartbeats that carry the current time, so objects can act when a deadline passes even if no new expense arrives. \texttt{Payment Coordinator} uses them to request payment status through \texttt{Finance ERP}. Each object handles these messages using its definition and current state, just as it handles a message from a peer.
 
 \paragraph{An expense moves through the objects.}
 
@@ -201,7 +201,7 @@ The \$800 in this example is a university response for Maya, not an allowance as
 
 On March 26th at 10:00, Maya submits another \$200 expense for the same conference, Event18. Her approved conference spending is still \$380, while intervening expenses have brought the lab's March total to \$2{,}900. \texttt{Student Allowance} obtains a fresh university check. Suppose Maya's allowance remains \$800. It reports that \$420 remains and the expense fits. \texttt{Lab Budget}, however, reports that only \$100 remains. \texttt{Expense Approver} forwards the expense to \texttt{Travel and Reimbursements}, noting that the student allowance is sufficient but the lab budget is not. Neither spending total changes while the expense awaits a decision.
 
-The requests are otherwise identical. The accumulated spending changes the answer. After a month and three hundred expenses, \texttt{Lab Budget} holds the current month and its running total, not a ledger to sum again. \texttt{Student Allowance} holds the current total for each student and conference. The university allowance is checked again because academic records and funding policy can change outside the program.
+The requests are otherwise identical, but accumulated spending changes the answer. \texttt{Lab Budget} holds the current month and its running total, not a ledger it must sum again. \texttt{Student Allowance} holds the current total for each student and conference. The university allowance is checked again because academic records and funding policy can change outside the program.
 
 \begin{figure}[htbp]
 \centering
@@ -260,7 +260,7 @@ The object holds the current review status, deadline, and reminder flag, not the
 
 \paragraph{Persistent and private state.}
 
-These states persist between events, but they are not combined into one shared memory. When \texttt{Lab Budget} handles a message, it receives its definition, its own month and spending total, and the incoming message. Maya's conference spending and the manager's pending queue belong to other objects. When \texttt{Student Allowance} handles a message, it receives its own conference totals and pending checks, not the lab's monthly spending. \texttt{University Funding Check} keeps unfinished university queries, \texttt{Expense Intake} keeps expenses awaiting details, \texttt{Expense Approver} keeps its queue and current checks, \texttt{Travel and Reimbursements} keeps unresolved reviews, \texttt{Payment Coordinator} keeps unfinished payments, \texttt{Finance ERP} keeps unresolved ERP requests, and \texttt{Student Notifications} keeps messages awaiting delivery.
+These states persist between events, but they are not combined into one shared memory. When \texttt{Lab Budget} handles a message, it receives its definition, its own month and spending total, and the incoming message. Maya's conference spending and the manager's pending queue belong to other objects. \texttt{Student Allowance} receives its own conference totals and pending checks, not the lab's monthly spending. Other objects keep the work they own, such as unfinished university queries, manager reviews, payments, and messages awaiting delivery.
 
 The distinction matters: \$420 remaining for Maya at one conference and \$100 remaining for the lab in March answer different questions. Treating one as the other would change the approval decision. The two balances are computed by different objects, and their replies identify which balance they report. The approver uses both replies, but it does not maintain either spending total. This separation keeps unrelated totals out of each budget object's state. It does not guarantee that an LLM will never confuse the replies. On the first April handling, \texttt{Lab Budget} starts a new monthly total, while Maya's conference spending remains \$380. Likewise, \texttt{Payment Coordinator} may hold a \$200 reimbursement that is still pending, while \texttt{Lab Budget} already includes that \$200 in approved spending. The payment status and approved total are different state values with different owners. Confirming payment must not count the expense a second time.
 
@@ -268,7 +268,7 @@ The distinction matters: \$420 remaining for Maya at one conference and \$100 re
 
 \paragraph{Updating an object definition.}
 
-Following our example, December is a busy month, and the department decides to raise this month's lab budget. The administrator updates \texttt{Lab Budget} by sending it a message in plain NL:
+In December, the department raises the lab budget for that month. The administrator updates \texttt{Lab Budget} with an NL message:
 
 \begin{conversationprompt}{To Lab Budget}
 \small
@@ -286,7 +286,7 @@ The university may also change how allowances are determined. For example, if it
 Conference funding now includes the achievement supplement. Check it along with the base allowance in the university systems, and return the combined amount and conditions.
 \end{conversationprompt}
 
-The example assumes the supplement is accessible through the connected university tools. \texttt{Student Allowance} continues to ask the same question and compare the returned allowance with its own spending total. Its definition need not describe the new lookup, and its accumulated totals are not moved to the funding-check object. The change is expressed where the responsibility belongs. The payment pair follows the same pattern: if the university replaces its finance interface, the connection and \texttt{Finance ERP} definition can be updated while \texttt{Payment Coordinator} continues to track the outstanding payments, provided their references remain valid in the replacement system.
+The example assumes the connected university tools can access the supplement. \texttt{Student Allowance} continues to ask the same question and compare the returned allowance with its own spending total. Its definition need not describe the new lookup, and its totals stay in its own state. The payment pair works the same way. If the university replaces its finance interface, the connection and \texttt{Finance ERP} definition can change while \texttt{Payment Coordinator} tracks pending payments, provided their references remain valid in the new system.
 
 \paragraph{Changing what an object tracks.}
 
@@ -312,6 +312,6 @@ The object chooses a field for the new count. For example, if the change arrives
 \end{lstlisting}
 \end{conversationprompt}
 
-The existing spending total is preserved. The next approved expense updates both the total and the new count. The user requested the behavior in NL. They did not name the field or write the update code.
+The existing spending total remains. The next approved expense updates both the total and the new count. The administrator requested this behavior in NL without naming a field or writing update code.
 
 \endgroup

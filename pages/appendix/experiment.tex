@@ -5,7 +5,7 @@
 \label{app:experiment:configs}
 \label{app:experiment:fairness}
 
-We compare \paradigmNameShort{} with LangGraph, Letta, CrewAI, and OpenClaw, each in single-agent and multi-agent configurations. We select these frameworks because they provide different memory mechanisms and support instruction changes while retaining memory. Single-agent systems receive the full workflow instructions. Multi-agent systems use the same manually authored graph, with one agent per object and the same responsibilities and connections. All systems receive the workflow's events and instruction changes and act through the same deterministic mock tools.
+We compare \paradigmNameShort{} with LangGraph, Letta, CrewAI, and OpenClaw in single-agent and multi-agent setups. These frameworks use different forms of memory and can change instructions while keeping that memory. Single-agent systems receive the full workflow instructions. Multi-agent systems use the same graph written by the authors, with one agent per object and the same duties and connections. All systems receive the same events and instruction changes and use the same deterministic mock tools.
 
 The main \paradigmNameShort{} comparison uses runtime revision \texttt{d3058c98}.
 
@@ -16,16 +16,16 @@ LangGraph retains conversation messages through its checkpointer. Letta carries 
 All agent calls use \texttt{GPT-5-nano} with low reasoning effort, including routing, execution, and condition evaluation. The exception is \paradigmNameShort{} compilation, which uses \texttt{GPT-5.4}. This choice reflects the latency and cost of processing ongoing workflows. Reported costs include compiler and router calls. Evaluation judges and benchmark generation are separate from the agent calls.
 
 \paragraph{State in the evaluated runtime.}
-The runtime holds state in object-owned partitions. Its executor prompt also exposes \texttt{read\_shared\_state}, a read-only tool for another object's partition, and counting tools for recorded occurrences. The saved run includes these instructions. Thus ownership is separate, but the implementation does not enforce the programming model's strict prohibition on reading another object's state. Counts and window sums can be computed by tools. The same counting tools are given to every baseline, so the comparison does not favor \paradigmNameShort{} in arithmetic aids; it does not isolate private-state enforcement or unaided model arithmetic. The schema-compilation prompt receives the object's instructions, registered tools, and an example incoming message to show its format (Appendix~\ref{app:prompts}).
+The runtime stores each object's state separately. The executor prompt also gives it \texttt{read\_shared\_state}, a read-only tool for another object's state, and tools that count recorded events. These instructions are present in the saved run. The implementation therefore allows reads that the programming model's private-state rule forbids. Tools can also compute counts and window sums. Every baseline receives the same counting tools. The comparison does not test strict private-state enforcement or the models' ability to count without tools. The schema compiler receives the object's instructions, registered tools, and an example incoming message that shows the input format (Appendix~\ref{app:prompts}).
 
 \subsection{Manually Authored Agent Graphs}
 \label{app:experiment:graph}
 
-An agent graph lists the objects, their NL responsibilities, their tools, and the peers they can message. The authors write this graph for each workflow. Each multi-agent system receives the same graph, so differences in graph authoring are not part of the comparison.
+An agent graph lists the objects, their NL duties, their tools, and the peers they can message. The authors write one graph for each workflow. Every multi-agent system receives that graph, so graph design does not vary between systems.
 
 Each node supplies its object's definition. An edge identifies a peer that it can contact. Entry objects receive external messages and pass work to other objects according to their instructions. For example, the task-capture workflow in Appendix~\ref{app:benchmark:example} has an intake object, two counting objects, a policy object, and a writing object. The two counts have different time windows and are kept by different objects.
 
-The evaluated event records specify their recipients. Multi-agent systems deliver each event to its entry object. Single-agent systems deliver it to their only agent. The graph and recipients are fixed inputs to the evaluation, not choices made by the systems while answering.
+Each event record names its recipient. Multi-agent systems deliver the event to that entry object. Single-agent systems deliver it to their only agent. The systems do not choose the graph or recipients during evaluation.
 
 \subsection{Environment and Judging}
 \label{app:experiment:infra}
@@ -40,10 +40,10 @@ After each graded event, the judge compares the expected behavior with the recor
 Overall pass rate is the fraction of scored event instances that pass. Decisive events require accumulated state. Base events test the original workflow. Post-mod events test the changed rule, and regression events test behavior that should remain unchanged. These roles are separate from a chronological split into all events before and after the change. Following \citet{yao2024taubench}, Pass$^3$ is the fraction of events that pass in all three repeated runs.
 
 \paragraph{Uncertainty.}
-Confidence intervals resample workflows, retaining all events and repeated runs within each sampled workflow. The reported intervals use 2,000 bootstrap draws. Coverage and scoring populations are stated alongside the results. Per-arm intervals do not replace a paired interval for a difference between systems.
+We calculate confidence intervals by resampling workflows while keeping each workflow's events and repeated runs together. The intervals use 2,000 draws. We report the scored events alongside the results. An interval for each system does not show the uncertainty in the difference between systems, which requires a paired interval.
 
 \paragraph{Cost.}
-Input tokens per event include cached input tokens. \$/event divides the model cost by the number of scored events. \$/success divides it by the number of passing events. Cost per correct state-dependent decision divides the same total by the number of passing decisive events. Both include calls made during failed attempts, including compilation, routing, execution, and retries. Both the main comparison and the ablations exclude evaluation judging.
+Input tokens per event include cached input tokens. \$/event is total model cost divided by scored events. \$/success is the same cost divided by passing events. Cost per correct state-dependent decision divides it by passing decisive events. These costs include failed attempts, compilation, routing, execution, and retries. They exclude evaluation judging in both the main comparison and the ablations.
 
 \subsection{Ablations}
 \label{sec:ablations}
