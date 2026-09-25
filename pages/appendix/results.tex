@@ -27,14 +27,15 @@ Letta & Single & 120 & 7,533 & 3,498 \\
 Letta & Multi & 120 & 7,498 & 3,483 \\
 CrewAI & Single & 120 & 7,126 & 3,254 \\
 CrewAI & Multi & 120 & 7,140 & 3,254 \\
-OpenClaw & Single & 119 & 7,779 & 3,294 \\
-OpenClaw & Multi & 102 & 6,359 & 2,919 \\
+OpenClaw & Single & 10 & 644 & 316 \\
+OpenClaw & Multi & 10 & 644 & 316 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:live-modification} uses the same \paradigmNameShort{} run for accuracy, tokens, and cost. State recording uses one model call per write. 
-We also tested a three-call majority, with similar results (Appendix~\ref{app:results:drift}). 
+The revised OpenClaw rows use one run on the same ten workflows for each topology, with 644 scored events and 316 decisive events per topology. They are therefore not a three-run estimate, and Pass$^3$ is unavailable. Input/output tokens and agent cost come from raw Azure per-call usage attributed by worker and event completion time. The per-event figures include calls assigned to scored events; they exclude modification calls, a discarded single-agent retry, and calls after the final scored event. For OpenClaw single/multi respectively, attributed totals are 63.81M/28.84M input tokens, 70.7k/292.0k output tokens, and \$0.706/\$0.607 agent cost. The full raw Azure logs including those excluded calls contain 73.19M/29.62M input tokens and \$0.804/\$0.631 agent cost. Costs use the measured cached-token subset and the rates in \texttt{config/pricing.yaml}; judge cost is excluded.
+
+The \paradigmNameShort{} accuracy in Table~\ref{tab:live-modification} comes from a run with three state-recording votes per write. For token and cost reporting, we divide recorder usage by three to estimate one vote per write, leaving other calls unchanged.
 Token and cost totals include compilation, routing, execution, and state recording. The judge tokens were excluded from the total tokens count and cost. Model reasoning accounts for 77--81\% of \paradigmNameShort{}'s output across its components.
 
 \paragraph{Compilation and routing use.}
