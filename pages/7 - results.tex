@@ -11,7 +11,7 @@
 \paragraph{\paradigmNameShort{} has the highest reported accuracy.}
 \paradigmNameShort{} scores 1.7$\times$ better than the best baseline overall and 3.4$\times$ better on state-dependent events (Table~\ref{tab:live-modification}).
 After an instruction change, \paradigmNameShort{} scores 1.7$\times$ the best baseline but 13.3 points below its pre-change accuracy (6.8 averaged within workflows; 95\% CI: 1.0--12.7). Accuracy also falls at later positions (Table~\ref{tab:results:gate-position}), which overlap with post-change events, so the two effects are not separated.
-Its Pass$^3$ is about 2$\times$ the best baseline's, largely following from its higher accuracy.
+Its Pass$^3$ is about 2$\times$ the best baseline, largely following from its higher accuracy.
 
 This accuracy comes with a price.
 Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. Since plans are compiled once per message kind and reused, this cost grows with the number of message kinds, not events.
@@ -48,9 +48,9 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
 % Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
 
 \paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
+Figure~\ref{fig:baseline-input-tokens} shows that the \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
 An LLM-object makes multiple LLM calls per event, but the input tokens per call remain stable.
-Measuring just the state tokens---it stays small. It grows when a new data is written into it (e.g., append items to lists) and shrinks when an item is no longer needed.
+Measuring just the state tokens---it stays small. It grows when new data is written into it (e.g., append items to lists) and shrinks when an item is no longer needed.
 Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
 
 \begin{figure}[htbp]
@@ -161,5 +161,5 @@ We test whether an LLM-object can self-author its state---i.e., define a useful 
 % \paragraph{Both authored-state variants score above our single-agent baselines.}
 % Both self-authored and hand-authored state LLM-objects paradigm  have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
 
-Table~\ref{tab:results:memora} shows that both self-authored and hand-authored state LLM-objects paradigm have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
+Table~\ref{tab:results:memora} shows that both self-authored and hand-authored state LLM-objects paradigms have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
 \emph{Hand-authored and self-authored state are not distinguishable}: The weekly and quarterly advantages of hand-authored state are not statistically significant, and self-authored state has the higher mean monthly. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
