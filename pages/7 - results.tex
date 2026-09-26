@@ -122,6 +122,7 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
 % Limiting the whole paradigm to a single-object topology, with the same state discipline, compilation, and verification, changes overall accuracy by $+4.2$ points and state-dependent accuracy by $+11.4$ (95\% CI: $-9.8$ to $+30.9$) while using 105k fewer input tokens per event (Appendix Table~\ref{tab:results:ablation-cost}).
 % Yet, neither the single-object nor the multi-object program is clearly better than the other. The single-object program is cheaper, but the multi-object program is more modular and easier to modify.
 
+Each variant ran three times on a workflow subset; 95\% CIs are in Appendix~\ref{app:results:ablation-setup}.
 Table~\ref{tab:results:ablations} shows that \textbf{structured state impacts accuracy mainly on state-dependent decisions}: a transcript lowers state-dependent accuracy by 22.9 points.
 \textbf{The compiler model choice has the largest effect on accuracy}. A strong model compiler delivers better performance. Weaker models reduce accuracy, and the effect is larger on state-dependent events.
 The gpt-5-nano executor can skip a step or perform one incorrectly. \textbf{Verification mitigates the weak execution model}. 
