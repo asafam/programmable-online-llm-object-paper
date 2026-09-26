@@ -27,13 +27,13 @@ Letta & Single & 120 & 7,533 & 3,498 \\
 Letta & Multi & 120 & 7,498 & 3,483 \\
 CrewAI & Single & 120 & 7,126 & 3,254 \\
 CrewAI & Multi & 120 & 7,140 & 3,254 \\
-OpenClaw & Single & 10 & 644 & 316 \\
-OpenClaw & Multi & 10 & 644 & 316 \\
+OpenClaw & Single & 30 & 1,932 & 948 \\
+OpenClaw & Multi & 30 & 1,932 & 948 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The revised OpenClaw rows use one run on the same ten workflows for each topology, with 644 scored events and 316 decisive events per topology. They are therefore not a three-run estimate, and Pass$^3$ is unavailable. Input/output tokens and agent cost come from raw Azure per-call usage attributed by worker and event completion time. The per-event figures include calls assigned to scored events; they exclude modification calls, a discarded single-agent retry, and calls after the final scored event. For OpenClaw single/multi respectively, attributed totals are 63.81M/28.84M input tokens, 70.7k/292.0k output tokens, and \$0.706/\$0.607 agent cost. The full raw Azure logs including those excluded calls contain 73.19M/29.62M input tokens and \$0.804/\$0.631 agent cost. Costs use the measured cached-token subset and the rates in \texttt{config/pricing.yaml}; judge cost is excluded.
+The OpenClaw rows use three runs on ten workflows for each topology, with 1,932 scored events and 948 decisive events per topology. Input/output tokens and agent cost come from raw Azure per-call usage attributed by worker and event completion time. The per-event figures include calls assigned to scored events; they exclude modification calls and calls after the final scored event. One single-agent workflow run finished before a restart, and its Azure calls were not logged. It counts toward accuracy but not toward tokens and cost, which use the remaining 1,872 single-agent events. For OpenClaw single/multi respectively, attributed totals are 198.30M/66.32M input tokens, 191.8k/486.2k output tokens, and \$1.862/\$1.178 agent cost. The full raw Azure logs including those excluded calls contain 201.32M/67.94M input tokens and \$1.904/\$1.228 agent cost. Costs use the measured cached-token subset and the rates in \texttt{config/pricing.yaml}; judge cost is excluded.
 
 The \paradigmNameShort{} accuracy in Table~\ref{tab:live-modification} comes from a run with three state-recording votes per write. For token and cost reporting, we divide recorder usage by three to estimate one vote per write, leaving other calls unchanged.
 Token and cost totals include compilation, routing, execution, and state recording. The judge tokens were excluded from the total tokens count and cost. Model reasoning accounts for 77--81\% of \paradigmNameShort{}'s output across its components.
