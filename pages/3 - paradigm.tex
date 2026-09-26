@@ -1,8 +1,6 @@
 \section{Paradigm}
 \label{sec:paradigm}
 
-%
-Our proposed paradigm is built around three main pillars. First, LLM-based elements that \emph{form} the program (rather than generate the program). Second, these elements are defined and communicate solely in natural language. Third, a live program amenable to updates runs continuously without losing state or resetting. This section describes the core components that realize these pillars.
 
 \subsection{LLM-Objects}
 
@@ -32,8 +30,23 @@ Each object holds structured state that persists between messages. Each handling
 % history independence follows from the memory discipline
 The design goal is \emph{history independence}: handling depends only on the definition, the state, and the incoming message, so different histories that lead to the same state are handled the same way. In practice, the runtime adds one more input, the compiled plan cached per message kind (below), and repeated handling of the same event does not always agree (Pass$^3$ in Section~\ref{sec:results}). The substantive claim is about the form of the state: it is a small structured record rather than the transcript that produced it. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
+\begin{algorithm}[t]
+\caption{Handling an operational message in an LLM-object}
+\label{alg:handling}
+\begin{algorithmic}[1]
+\Require definition $D$, persistent state $\sigma_t$, message $m$
+\State $P \gets \textsc{Compile}(D, \mathit{kind}(m))$
+\Repeat
+  \State $(\Delta\sigma, r) \gets \textsc{Execute}(P)$
+  \State $P \gets \textsc{Verify}(P)$
+\Until{$\textsc{Complete}(P)$}
+\State $\sigma_{t+1} \gets \textsc{UpdateState}(\sigma_t, \Delta\sigma)$
+\State \Return $r$
+\end{algorithmic}
+\end{algorithm}
+
 \paragraph{Message handling.}
-The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. It waits only when no step is ready and a result is outstanding. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. The state holds the updated values, not the trace that produced them. When a reply is expected, the harness collects it from the executor and returns it to the sender. Appendix~\ref{app:handling} gives the full procedure as Algorithm~\ref{alg:handling:full}.
+The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. When a reply is expected, the harness collects it from the executor and returns it to the sender. Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure (Algorithm~\ref{alg:handling:full}).
 
 \paragraph{Emitters and external events.}
 LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.

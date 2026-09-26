@@ -9,15 +9,12 @@
 
 % performance: scores in the main text, coverage and exclusions in the appendix
 \paragraph{\paradigmNameShort{} has the highest reported accuracy.}
-\paradigmNameShort{} scores 1.7$\times$ better than the best baseline overall and 3.4$\times$ better on state-dependent events. (Table~\ref{tab:live-modification}).
-Different baselines represent different memory mechanisms, but none reach \paradigmNameShort{}'s accuracy at the budget they were run with.
+\paradigmNameShort{} scores 1.7$\times$ better than the best baseline overall and 3.4$\times$ better on state-dependent events (Table~\ref{tab:live-modification}).
 After an instruction change, \paradigmNameShort{} scores 1.7$\times$ the best baseline but 13.3 points below its pre-change accuracy (6.8 averaged within workflows; 95\% CI: 1.0--12.7). Accuracy also falls at later positions (Table~\ref{tab:results:gate-position}), which overlap with post-change events, so the two effects are not separated.
 Its Pass$^3$ is about 2$\times$ the best baseline's, largely following from its higher accuracy.
 
-This accuracy comes with a price. 
-Increased token usage stems from the paradigm architecture emitting multiple LLM calls per event. 
-Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. However, the compiler is used once per message kind and reused across events. So the strong model's cost is bounded by the number of distinct message kinds rather than by the number of events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
-Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence intervals.
+This accuracy comes with a price.
+Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. Since plans are compiled once per message kind and reused, this cost grows with the number of message kinds, not events.
 
 \begin{table}[htbp]
 \caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. Appendix G.1 gives coverage and confidence intervals.} 
@@ -58,7 +55,7 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\linewidth]{artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf}
+    \includegraphics[width=0.8\linewidth]{artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf}
     \caption{Mean input tokens per model call by event position (log scale). \paradigmNameShort{} remains stable with session length.}
     \label{fig:baseline-input-tokens}
 \end{figure}
@@ -124,7 +121,7 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
 % Limiting the whole paradigm to a single-object topology, with the same state discipline, compilation, and verification, changes overall accuracy by $+4.2$ points and state-dependent accuracy by $+11.4$ (95\% CI: $-9.8$ to $+30.9$) while using 105k fewer input tokens per event (Appendix Table~\ref{tab:results:ablation-cost}).
 % Yet, neither the single-object nor the multi-object program is clearly better than the other. The single-object program is cheaper, but the multi-object program is more modular and easier to modify.
 
-Table~\ref{tab:results:ablations} shows that \textbf{structured state impacts accuracy mainly on state-dependent decisions}: a transcript lowers state-dependent accuracy by 22.9 points. The basic transcript-based ReAct reference scores 39.5 points lower on state-dependent events and 7.9 points lower on others.
+Table~\ref{tab:results:ablations} shows that \textbf{structured state impacts accuracy mainly on state-dependent decisions}: a transcript lowers state-dependent accuracy by 22.9 points.
 \textbf{The compiler model choice has the largest effect on accuracy}. A strong model compiler delivers better performance. Weaker models reduce accuracy, and the effect is larger on state-dependent events.
 The gpt-5-nano executor can skip a step or perform one incorrectly. \textbf{Verification mitigates the weak execution model}. 
 

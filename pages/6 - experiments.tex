@@ -4,7 +4,6 @@
 We run three experiments: the full evaluation on \benchmarkName{}, an ablation of \paradigmNameShort{}'s design choices, and an external evaluation on Memora~\citep{uddin2026recall}. 
 The main comparison uses \texttt{GPT-5-nano} with low reasoning effort for execution and the stronger \texttt{GPT-5.4} for compilation. Baselines use \texttt{GPT-5-nano} only, so the comparison does not separate the paradigm from the stronger compiler model. 
 The evaluated runtime also exposes a read-only counting and arithmetic-aiding tools (Appendix~\ref{app:experiment:configs}). 
-Plans are compiled for new message kinds and reused under the same instructions. This reuse is intended to keep compilation's share of input tokens small. 
 We also report cost in dollars, including compilation, to account for the different model prices. 
 All systems act on the same deterministic mock API environment. 
 Full configurations, baseline descriptions, judging protocol, and metric definitions are in Appendix~\ref{app:experiment}.

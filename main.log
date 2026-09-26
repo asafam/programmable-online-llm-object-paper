@@ -828,8 +828,10 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmss' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
+Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
+put line 34.
  [4]
-Underfull \hbox (badness 1496) in paragraph at lines 42--43
+Underfull \hbox (badness 1496) in paragraph at lines 55--56
 \T1/ptm/m/n/10 Messages fall into two cat-e-gories by pur-pose: \T1/ptm/m/it/10
  op-er-a-tional \T1/ptm/m/n/10 mes-sages carry the pro-gram's
  []
@@ -862,10 +864,7 @@ File: artifacts/appendix-state/spending-state.pdf Graphic file (type pdf)
  [18] [19]
 File: artifacts/appendix-state/payment-state.pdf Graphic file (type pdf)
 <use artifacts/appendix-state/payment-state.pdf>
- [20] [21]) (pages/appendix/handling
-Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 5.
- [22])
+ [20] [21]) (pages/appendix/handling [22])
 (pages/appendix/llm-object
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 7.0pt on input line 9.
@@ -1078,4 +1077,4 @@ LaTeX Warning: There were undefined references.
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 35361A78E89363EC7981931BF06EE954;7323.
  )
-Output written on main.xdv (33 pages, 318912 bytes).
+Output written on main.xdv (33 pages, 318308 bytes).
