@@ -36,7 +36,7 @@ Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence 
         LangGraph & Single & 36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127.1k/0.9k & \textbf{0.001} & \textbf{0.004} \\
         LangGraph & Multi & 30.8 & 12.4 & 30.3 & 27.6 & 38.6 & 14.1 & 116.4k/1.4k & \textbf{0.001} & 0.005 \\
         Letta & Single & 24.7 & 3.4 & 25.6 & 17.6 & 25.9 & 10.7 & 97.7k/0.7k & 0.005 & 0.021 \\
-        Letta & Multi & 15.1 & 1.7 & 17.3 & 6.4 & 7.0 & 9.8 & 34.5k/0.4k & 0.002 & 0.013 \\
+        Letta & Multi & 15.1 & 1.7 & 17.3 & 6.4 & 7.0 & 9.8 & 259.4k/5.3k & 0.015 & 0.100 \\
         OpenClaw & Single & 24.9 & 11.4 & 26.0 & 19.2 & 21.8 & 10.1 & 105.9k/0.1k & \textbf{0.001} & \textbf{0.004} \\
         OpenClaw & Multi & 9.7 & 0.0 & 11.5 & 1.9 & 2.6 & 8.7 & 34.3k/0.3k & \textbf{0.001} & 0.006 \\
         \bottomrule
@@ -51,13 +51,14 @@ Appendix~\ref{app:results:workmem} gives the evaluation coverage and confidence 
 % Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
 
 \paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per event stay steady across event positions, while the baselines grow steadily. 
-Our paradigm makes multiple LLM calls per event, but the input tokens per call remain stable.
-Measured on its own, the saved state stays small. It grows when a new data is written into it and shrinks when an item is no longer needed. Over the events sessions it stayed between about 300 and 750 tokens.
+Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
+An LLM-object makes multiple LLM calls per event, but the input tokens per call remain stable.
+Measuring just the state tokens---it stays small. It grows when a new data is written into it (e.g., append items to lists) and shrinks when an item is no longer needed.
+Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=1.0\linewidth]{artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf}
+    \includegraphics[width=0.9\linewidth]{artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf}
     \caption{Mean input tokens per model call by event position (log scale). \paradigmNameShort{} remains stable with session length.}
     \label{fig:baseline-input-tokens}
 \end{figure}
