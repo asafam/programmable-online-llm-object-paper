@@ -2,6 +2,6 @@
 
 We introduced \paradigmNameShort{}, a paradigm in which software is a set of persistent LLM-objects defined and modified in NL, each holding structured, self-authored state that is rewritten at every event. 
 We released \benchmarkName{}, 100 workflows whose decisive events depend on accumulated counts and mid-stream rule changes. 
-\paradigmNameShort{} scores 61.2\% overall and 54.2\% on state-dependent events, against 36.2\% and 15.9\% for the best of eight framework baselines, at 5$\times$ the cost per correct state-dependent decision. 
-Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 22.9 points, and on Memora a self-authored schema performs comparably to a developer-written one. 
+\paradigmNameShort{} scores 61.2\% overall and 54.2\% on state-dependent events, against 36.2\% and 15.9\% for the best of eight framework baselines, at about 5$\times$ the cost per correct state-dependent decision (\$0.09 vs.\ \$0.02). 
+Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 22.9 points, and on Memora a self-authored schema is not distinguishable from a developer-written one. 
 Treating LLM-objects as live programming components opens a design space this paper has only begun to map.

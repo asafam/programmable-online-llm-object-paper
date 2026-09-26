@@ -49,9 +49,9 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
 % Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
 
 \paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that the \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
-An LLM-object makes multiple LLM calls per event, but the input tokens per call remain stable.
-Measuring just the state tokens---it stays small. It grows when new data is written into it (e.g., append items to lists) and shrinks when an item is no longer needed.
+Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per model call stay steady across event positions, while the baselines' grow.
+An LLM-object makes several calls per event, but each call's input stays stable.
+The state itself stays small: it grows as entries are added (e.g., list items) and shrinks when they are no longer needed.
 Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
 
 \begin{figure}[htbp]

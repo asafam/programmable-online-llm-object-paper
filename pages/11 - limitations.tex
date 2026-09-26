@@ -6,7 +6,7 @@ All systems execute with \texttt{GPT-5-nano}, chosen for price and latency: an o
 % models and implementation
 The paradigm depends on compilation: a plan is compiled once per message kind and reused, but producing it requires a strong model. POLO compiles with \texttt{GPT-5.4} while routing and executing with the smaller model the baselines use throughout. Removing compilation lowers state-dependent accuracy by 36.2 points (Table~\ref{tab:results:ablations}). 
 Compiling with \texttt{GPT-5-nano}, the baselines' model, lowers accuracy by 45.2 points (Table~\ref{tab:results:ablations}), so part of \paradigmNameShort{}'s advantage comes from the stronger compiler.
-POLO's runtime also gives objects counting tools, which the baselines receive as well. We do not measure how much the shared-state tool contributes to the gap (Appendix~\ref{app:experiment}).
+All systems get counting tools, but only POLO gets a tool that reads another object's state; we do not measure its effect on the gap (Appendix~\ref{app:experiment}).
 
 % benchmark and judging
 % The benchmark covers workflows with explicit memory requirements and instruction changes, not open-ended conversation, and LLM judging can still be wrong.
