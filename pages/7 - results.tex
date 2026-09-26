@@ -15,7 +15,7 @@ After an instruction change, \paradigmNameShort{} scores 1.7$\times$ the best ba
 Its Pass$^3$ is about 2$\times$ the best baseline, largely following from its higher accuracy.
 
 This accuracy comes with a price.
-Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. Since plans are compiled once per message kind and reused, this cost grows with the number of message kinds, not events.
+Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. Since plans are compiled once per message kind and reused, this cost grows with the number of message kinds, not events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
 
 \begin{table}[htbp]
 \caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. Appendix G.1 gives coverage and confidence intervals.} 
