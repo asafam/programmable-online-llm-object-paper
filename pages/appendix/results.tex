@@ -71,7 +71,8 @@ The executor's input tokens per call remain stable across event positions (Figur
 \paragraph{Saved state over a workflow.}
 In the concession-review sample workflow, the saved state holds 221 tokens after event 10 and 297 after event 60. Time-window lists keep only recent entries, and pending items are removed once decided.
 
-The LLM-object no only accumulates information but also clears it as needed. The \texttt{directorate} object keeps a list of items in a rolling window. At the 60th event point, this list has multiple empty entries as the window has moved past the last items for most directors.
+The LLM-object not only accumulates information but also clears it as needed. The \texttt{directorate} object keeps a list of items in a rolling window. At the 60th event point, this list has multiple empty entries as the window has moved past the last items for most directors.
+The small executor model also makes mistakes: it saves one key under different spellings (\texttt{Amara-Diop}, \texttt{Elif\_Sahin}), leaves empty items (\texttt{REQ-1013}), and removes or keeps items at the wrong time.
 
 \begin{promptbox}{Saved state, concession-review: 10th event}
 \begin{lstlisting}
