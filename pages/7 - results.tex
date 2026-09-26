@@ -48,7 +48,7 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
 % Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
 
 \paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
+Figure~\ref{fig:baseline-input-tokens} shows that the \paradigmNameShort{} executor's input tokens per event stay steady across event positions, while the baselines grow steadily. 
 An LLM-object makes multiple LLM calls per event, but the input tokens per call remain stable.
 Measuring just the state tokens---it stays small. It grows when new data is written into it (e.g., append items to lists) and shrinks when an item is no longer needed.
 Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
@@ -161,5 +161,5 @@ We test whether an LLM-object can self-author its state---i.e., define a useful 
 % \paragraph{Both authored-state variants score above our single-agent baselines.}
 % Both self-authored and hand-authored state LLM-objects paradigm  have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
 
-Table~\ref{tab:results:memora} shows that both self-authored and hand-authored state LLM-objects paradigm have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
+Table~\ref{tab:results:memora} shows that both self-authored and hand-authored state LLM-objects paradigms have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
 \emph{Hand-authored and self-authored state are not distinguishable}: The weekly and quarterly advantages of hand-authored state are not statistically significant, and self-authored state has the higher mean monthly. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
