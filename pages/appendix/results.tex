@@ -44,7 +44,7 @@ Token and cost totals include compilation, routing, execution, and state recordi
 The compiler uses \texttt{GPT-5.4}. Routing, execution, and condition evaluation use \texttt{GPT-5-nano} with low reasoning effort. A router checks if an incoming message has a plan and if not, the compiler creates a plan. Instruction changes invalidate stored plans, and repairs can require further compilation.
 
 \paragraph{Composition of an executor call.}
-\ref{app:results:executor-call}
+\label{app:results:executor-call}
 Only the saved state carries information from earlier events.
 The rest of the executor's input is either fixed (harness instructions) or changes only with the instructions (tool and response schemas, object definition) or the event kind (plan). 
 The executor's input tokens per call remain stable across event positions (Figure~\ref{fig:baseline-input-tokens}).
