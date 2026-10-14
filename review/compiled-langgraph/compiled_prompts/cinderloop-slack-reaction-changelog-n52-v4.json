@@ -1,0 +1,12 @@
+{
+ "sample_id": "cinderloop-slack-reaction-changelog-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1809,
+ "completion_tokens": 659,
+ "cached_tokens": 0,
+ "usd": 0.0144075,
+ "original_sha256": "afcdb17749d0a539675968cb6f677ea4444e8bde79a1256e4c3d280915f4fb7e",
+ "compiled_sha256": "c259c9fdfd773b8f0ad72e6a69e23ca6ec7ff6e8a1a98b8ea0513260d30b9574",
+ "original_chars": 5980,
+ "compiled_chars": 7496
+}

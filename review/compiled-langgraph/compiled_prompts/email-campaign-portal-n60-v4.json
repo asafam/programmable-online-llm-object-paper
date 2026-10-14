@@ -1,0 +1,12 @@
+{
+ "sample_id": "email-campaign-portal-n60-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2429,
+ "completion_tokens": 1490,
+ "cached_tokens": 0,
+ "usd": 0.028422500000000003,
+ "original_sha256": "deedae81dbc29115644a48faf9aa771a2a53062cead4a21af0e7bfaae6073fbf",
+ "compiled_sha256": "1ced854691b0fdaeadb18a656983ef43b338826d38d505fcbad8baf037e383d3",
+ "original_chars": 9025,
+ "compiled_chars": 13586
+}

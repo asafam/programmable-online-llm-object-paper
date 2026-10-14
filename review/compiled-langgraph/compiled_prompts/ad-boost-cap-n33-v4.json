@@ -1,0 +1,12 @@
+{
+ "sample_id": "ad-boost-cap-n33-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1350,
+ "completion_tokens": 1446,
+ "cached_tokens": 0,
+ "usd": 0.025065,
+ "original_sha256": "125cf43eb1c1a7dddf163b53e47e313aadd11c2a2fae0c279b728932d1af5395",
+ "compiled_sha256": "a8ce1e6ac7911673f05d58fcaed2078419927b3bad5cf69022c5df4ef523b53f",
+ "original_chars": 4397,
+ "compiled_chars": 9019
+}

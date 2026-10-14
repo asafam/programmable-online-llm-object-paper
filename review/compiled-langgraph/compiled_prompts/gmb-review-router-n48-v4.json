@@ -1,0 +1,12 @@
+{
+ "sample_id": "gmb-review-router-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2096,
+ "completion_tokens": 1261,
+ "cached_tokens": 0,
+ "usd": 0.024155000000000003,
+ "original_sha256": "71f5cef3ffd1a8c81ba2bcbef6660b48a076581207f124889adf398c8f6a4aa5",
+ "compiled_sha256": "a12f90f7749d557aa8a619e898435d8161f34a5d77e6fbc53902adfba2de82d6",
+ "original_chars": 7493,
+ "compiled_chars": 10982
+}

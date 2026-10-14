@@ -1,0 +1,12 @@
+{
+ "sample_id": "curated-clip-routing-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2146,
+ "completion_tokens": 979,
+ "cached_tokens": 0,
+ "usd": 0.02005,
+ "original_sha256": "769a9511c3c731e8314963e768b13d3b2133951449eb104e56f83dcbc4b2f9fe",
+ "compiled_sha256": "c88ae1da35a80072dbde33850bac496cbc56396bbaa92121adba3f30ec6962dd",
+ "original_chars": 7231,
+ "compiled_chars": 9448
+}

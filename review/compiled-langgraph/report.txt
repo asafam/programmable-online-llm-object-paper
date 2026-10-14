@@ -1,0 +1,32 @@
+cells: 2   samples with >=3 run(s) in every cell: 40
+   langgraph_single        40 complete
+   langgraph_single_compiled  40 complete
+
+=== COMMON SUBSET (comparable) ===
+cell                       p^3    pass    gate    base postmod   irrel  events    agent$  lat s/ev tok in/out
+-------------------------------------------------------------------------------------------------------------
+langgraph_single         19.5%   36.3%   16.0%   37.0%   28.7%   39.5%    7525      9.97      19.5 956500k/6662k
+langgraph_single_compiled   20.7%   31.5%    9.6%   32.3%   24.7%   33.3%    7383     13.25      20.2 1442227k/7846k
+
+=== 95% CI (cluster bootstrap over samples, 2000 resamples) ===
+cell                               pass  [95% CI]             gate  [95% CI]
+----------------------------------------------------------------------------
+langgraph_single          36.3%  [ 32.2%,  40.5%]    16.0%  [ 10.8%,  22.1%]
+langgraph_single_compiled    31.5%  [ 26.7%,  36.5%]     9.6%  [  6.0%,  14.0%]
+   (samples are the cluster: all ~63 events of a sample share one agent and one
+    session, so resampling events instead would understate the interval)
+
+=== EXCLUDED as infra (not scored) ===
+   langgraph_single           8/7533  ( 0.1%)  {'infra_provider': 8}
+   langgraph_single_compiled   150/7533  ( 2.0%)  {'infra_provider': 150}
+
+=== DEAD EVENTS (scored, but the agent never ran) ===
+   langgraph_single           5/7525  ( 0.1%)
+   langgraph_single_compiled    17/7383  ( 0.2%)
+
+=== SPEND (all coverage, not just the common subset) ===
+   agent  $   23.22
+   judge  $   93.00   (harness cost, excluded from every cell above)
+   TOTAL  $  116.22   of $500 budget (23%)
+
+   judge `cached_input` is an ASSUMED rate (config/pricing.yaml); it drives 80% of this figure.

@@ -1,0 +1,12 @@
+{
+ "sample_id": "g2-reviews-product-team-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1943,
+ "completion_tokens": 1023,
+ "cached_tokens": 0,
+ "usd": 0.0202025,
+ "original_sha256": "22544c8ba15ebdba9b56d77e1d47ae8fdfe530003711b78c0fe3a6787bb660bc",
+ "compiled_sha256": "f79547f1d4b258e3fc492ba07ed33d0530f2977be2c42fa586f7098dfe57f200",
+ "original_chars": 6703,
+ "compiled_chars": 9439
+}

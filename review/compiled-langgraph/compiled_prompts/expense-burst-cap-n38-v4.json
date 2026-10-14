@@ -1,0 +1,12 @@
+{
+ "sample_id": "expense-burst-cap-n38-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1352,
+ "completion_tokens": 1698,
+ "cached_tokens": 0,
+ "usd": 0.02885,
+ "original_sha256": "674717fbb56fb70f8a5b223c9422bc513c62a191b5a25b140d93dfff6b48d65d",
+ "compiled_sha256": "09bbfe3f8c533b2c34cca8a9486b06bcb360c48af6cc2ea06703a41a18a813a8",
+ "original_chars": 4456,
+ "compiled_chars": 10589
+}

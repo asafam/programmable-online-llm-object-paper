@@ -1,0 +1,12 @@
+{
+ "sample_id": "avenrock-salesforce-claim-alerts-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2382,
+ "completion_tokens": 814,
+ "cached_tokens": 0,
+ "usd": 0.018165,
+ "original_sha256": "1a4b35da84bd24e95cd0cf9a67f21fd277726c4148dacba34d8005128a82996e",
+ "compiled_sha256": "5a474c6b003b1d3bc52e16b811dcd37279faedc4b9840cd96364e35b5bfb3a2d",
+ "original_chars": 7872,
+ "compiled_chars": 9780
+}

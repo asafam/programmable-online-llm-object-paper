@@ -1,0 +1,12 @@
+{
+ "sample_id": "campaign-trend-digest-n43-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1849,
+ "completion_tokens": 759,
+ "cached_tokens": 0,
+ "usd": 0.0160075,
+ "original_sha256": "8eb0791da251bab931d564859523a95cf8f5c1eda830d0964d4db80304c7ebac",
+ "compiled_sha256": "39202e67cdb6f118bad0bf63b61f0bbf674391161883bdaec901d072d70706a9",
+ "original_chars": 6345,
+ "compiled_chars": 8209
+}

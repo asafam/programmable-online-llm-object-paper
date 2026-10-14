@@ -1,0 +1,12 @@
+{
+ "sample_id": "fathom-notes-post-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2019,
+ "completion_tokens": 1110,
+ "cached_tokens": 0,
+ "usd": 0.0216975,
+ "original_sha256": "f5be05b7cfd4ef854b9271d7a1aba1df5af4f54010d776d27211c1c4fae64694",
+ "compiled_sha256": "2420229522092798ffe048ce941d9da8a520209155b634de8d908b97ba50f727",
+ "original_chars": 6915,
+ "compiled_chars": 9724
+}

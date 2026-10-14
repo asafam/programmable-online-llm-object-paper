@@ -1,0 +1,12 @@
+{
+ "sample_id": "ai-image-generator-n58-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2620,
+ "completion_tokens": 837,
+ "cached_tokens": 0,
+ "usd": 0.019105,
+ "original_sha256": "26710203bc375e8b04cf0d2007b4a2a397b42bd4f99de1ca482f8495139533d3",
+ "compiled_sha256": "01032cdf2535aa936e47c2ea6e437098b6ac0c024d0c4a0993715ce8c305a6f1",
+ "original_chars": 8956,
+ "compiled_chars": 10919
+}

@@ -1,0 +1,12 @@
+{
+ "sample_id": "calder-echo-client-collective-routing-n50-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2380,
+ "completion_tokens": 963,
+ "cached_tokens": 0,
+ "usd": 0.020395,
+ "original_sha256": "8ce874f47d40c9b5a6fe2bc9884bd25aec71af3df283e2ed9328531a128d24a5",
+ "compiled_sha256": "907db40c7c909eed4f345107c18552f0901664b664b2d48a1a413b770fa04323",
+ "original_chars": 8261,
+ "compiled_chars": 10537
+}

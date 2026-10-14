@@ -1,0 +1,12 @@
+{
+ "sample_id": "contact-list-n44-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2232,
+ "completion_tokens": 1130,
+ "cached_tokens": 0,
+ "usd": 0.02253,
+ "original_sha256": "8c217e27d082c02339e2303f807dcc27713ea73f5c3b441a07e5b0f75a0659d8",
+ "compiled_sha256": "a7e0e85765ba6c87b8b18519fbbd684c4cfa541014a17bede6b8c13ab1ffdb30",
+ "original_chars": 7581,
+ "compiled_chars": 10563
+}

@@ -1,0 +1,12 @@
+{
+ "sample_id": "concession-review-cap-n38-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1418,
+ "completion_tokens": 1529,
+ "cached_tokens": 0,
+ "usd": 0.02648,
+ "original_sha256": "0f804ce944919d730fc0a32ff8cd1374d4e0a94b0e1acbeb7c1ffb75cd7a000a",
+ "compiled_sha256": "2a93ab459ab1418d3b0ea38393826cf9046f2464901cef1b77a5a2649195cd61",
+ "original_chars": 4738,
+ "compiled_chars": 10040
+}

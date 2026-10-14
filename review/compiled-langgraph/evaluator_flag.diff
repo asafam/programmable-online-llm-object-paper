@@ -1,0 +1,83 @@
+diff --git a/src/data/evaluate_langgraph.py b/src/data/evaluate_langgraph.py
+index c621a32c..9d681710 100644
+--- a/src/data/evaluate_langgraph.py
++++ b/src/data/evaluate_langgraph.py
+@@ -512,6 +512,19 @@ def _failed_result(tc: Sample, tc_idx: int, run_idx: int) -> SampleResult:
+     )
+ 
+ 
++def _compiled_prompt(args, tc: Sample) -> Optional[str]:
++    """The compiled single-agent prompt for this sample, when --system-prompt-dir is set."""
++    d = getattr(args, "system_prompt_dir", None)
++    if not d:
++        return None
++    if args.multi_agent:
++        raise ValueError("--system-prompt-dir applies to the single-agent topology only")
++    path = Path(d) / f"{tc.sample_id}.md"
++    if not path.exists():
++        raise FileNotFoundError(f"no compiled prompt for {tc.sample_id}: {path}")
++    return path.read_text()
++
++
+ def _run_one(tc_idx: int, tc: Sample, run_idx: int, args, llm, harness) -> SampleResult:
+     """One (test case, run) pair: fresh graph + checkpointer, walk timeline, judge."""
+     mod_type = tc.modifications[0].mod_type.value if tc.modifications else "none"
+@@ -524,7 +537,7 @@ def _run_one(tc_idx: int, tc: Sample, run_idx: int, args, llm, harness) -> Sampl
+                             multi_agent=args.multi_agent, ledger=api_ledger,
+                             sharded=not getattr(args, "native_multi_agent", False),
+                             include_primitives=not getattr(args, "no_primitives", False),
+-                            sample=tc)
++                            sample=tc, system_prompt=_compiled_prompt(args, tc))
+         event_results, mod_results = run_test_case(
+             tc, agent, harness,
+                 api_ledger=api_ledger,
+@@ -582,6 +595,8 @@ def run(args: argparse.Namespace) -> Path:
+     else:
+         topology = "multi-agent, sharded (no cross-agent shared state)"
+     print(f"LangGraph baseline ({topology}) — agent: {agent_provider}/{agent_model}  judge: {judge_label}")
++    if getattr(args, "system_prompt_dir", None):
++        print(f"System prompt: compiled, from {args.system_prompt_dir}")
+     print(f"Test cases: {len(selected)}  runs: {args.runs}  parallel: {args.parallel}  "
+           f"output: {args.output}")
+ 
+@@ -698,6 +713,9 @@ def build_parser() -> argparse.ArgumentParser:
+                         "API) tools are untouched. Tests how much of the pass rate depends on that "
+                         "deterministic-counting crutch. Report as its own arm, never merged with the "
+                         "default (with-primitives) numbers.")
++    p.add_argument("--system-prompt-dir", default=None,
++                   help="Directory of <sample_id>.md compiled single-agent prompts "
++                        "(scripts/compile_single_prompt.py); replaces the system prompt")
+     p.add_argument("--limit", "-n", type=int, default=None, help="First N test cases only")
+     p.add_argument("--tc", nargs="+", default=None, help="Specific TCs by 1-based index, id, or sample_id")
+     p.add_argument("--steps-only", action="store_true", help="Run only base steps; skip mods and events")
+diff --git a/src/data/langgraph_agent.py b/src/data/langgraph_agent.py
+index 92c24fb7..a02cbf8d 100644
+--- a/src/data/langgraph_agent.py
++++ b/src/data/langgraph_agent.py
+@@ -1016,6 +1016,7 @@ def build_agent(
+     sharded: bool = True,
+     include_primitives: bool = True,
+     sample=None,
++    system_prompt: Optional[str] = None,
+ ) -> LangGraphAgent:
+     """Assemble a ready-to-run :class:`LangGraphAgent` for one test-case run.
+ 
+@@ -1023,7 +1024,8 @@ def build_agent(
+     :func:`build_multi_agent_graph` for what it controls. ``include_primitives``
+     see :func:`build_external_tools`. ``sample`` is the test case itself and is
+     REQUIRED when ``multi_agent=False``: the single-agent manual is built from
+-    its steps and seed, not from ``objects``.
++    its steps and seed, not from ``objects``. ``system_prompt`` replaces the
++    single-agent manual (the compiler-matched arm, scripts/compile_single_prompt.py).
+     """
+     tool_log: list[dict] = []
+     # Scoped by default to the TC's own tools + primitives -- see
+@@ -1045,7 +1047,7 @@ def build_agent(
+         # replays the conversation on every turn. A harness-supplied state tool
+         # would be scaffolding the framework does not itself provide.
+         tools = list(external_tools)
+-        manual = single_agent_system_prompt(sample)
++        manual = system_prompt if system_prompt is not None else single_agent_system_prompt(sample)
+         graph = build_single_agent_graph(llm, tools, manual, checkpointer=checkpointer)
+ 
+     return LangGraphAgent(graph=graph, tool_log=tool_log, thread_id=thread_id, multi_agent=multi_agent)

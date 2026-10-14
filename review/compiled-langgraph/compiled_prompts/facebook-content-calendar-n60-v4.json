@@ -1,0 +1,12 @@
+{
+ "sample_id": "facebook-content-calendar-n60-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2190,
+ "completion_tokens": 1122,
+ "cached_tokens": 0,
+ "usd": 0.022305,
+ "original_sha256": "f723c4aee6d684e5b6fb182894b07440f1e6b68822b6ba468171216a35d79d6e",
+ "compiled_sha256": "d24390fd4687d9586648e1b76470b63a96df36617863cb28e1beb2f07fbccc24",
+ "original_chars": 7700,
+ "compiled_chars": 10980
+}

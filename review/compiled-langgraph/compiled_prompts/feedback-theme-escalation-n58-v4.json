@@ -1,0 +1,12 @@
+{
+ "sample_id": "feedback-theme-escalation-n58-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1861,
+ "completion_tokens": 944,
+ "cached_tokens": 0,
+ "usd": 0.0188125,
+ "original_sha256": "7cb72e33f558950ef92f944b5bf1edceb762f1f0dd2da4b2543f4e8bedc8306a",
+ "compiled_sha256": "d43cf40c23d97d0ae72f91c45a8bb6f05fb49672770069ec7452a0c8bf1e8688",
+ "original_chars": 6771,
+ "compiled_chars": 9285
+}

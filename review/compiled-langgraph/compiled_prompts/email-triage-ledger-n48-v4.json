@@ -1,0 +1,12 @@
+{
+ "sample_id": "email-triage-ledger-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1922,
+ "completion_tokens": 1315,
+ "cached_tokens": 0,
+ "usd": 0.02453,
+ "original_sha256": "bdb4e232b3e1e0517720cefb1af4552467a2bf017296ea3cfe7713a2fa9e1ca6",
+ "compiled_sha256": "2d51c641542e6f8d93902491cca42994004cf0285de1463afe168dbf36758b93",
+ "original_chars": 6673,
+ "compiled_chars": 10779
+}
