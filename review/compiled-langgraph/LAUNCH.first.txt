@@ -1,0 +1,6 @@
+started : 2026-09-30T15:48:36+0300 (approx.)
+code    : a649d39c08a334c0c13483056f76fb39a09aa27c (+uncommitted src/scripts changes)
+input   : f9bc47c127f218c4  data/sessions_wip/v47_first40.jsonl
+prompts : outputs/COMPILED_LG_v47_40x3/compiled_prompts (40 compiled)
+maxproc : 20
+relaunch: 2026-09-30T18:05:58+0300 under caffeinate -i (first launch stalled when the Mac slept at 16:48)

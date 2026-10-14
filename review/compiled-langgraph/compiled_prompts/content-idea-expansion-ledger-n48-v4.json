@@ -1,0 +1,12 @@
+{
+ "sample_id": "content-idea-expansion-ledger-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2207,
+ "completion_tokens": 867,
+ "cached_tokens": 0,
+ "usd": 0.0185225,
+ "original_sha256": "82d1ac8ad82af0b79b2cd72351aa4eb1ff77bd36a70c27218278e904a4cadb91",
+ "compiled_sha256": "10a7b70d735f1433f405717ff4bfe118500759b8fceda39d46f58cea4203f621",
+ "original_chars": 7267,
+ "compiled_chars": 9352
+}

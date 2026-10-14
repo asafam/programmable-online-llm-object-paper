@@ -1,0 +1,12 @@
+{
+ "sample_id": "emoji-task-capture-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1853,
+ "completion_tokens": 1600,
+ "cached_tokens": 0,
+ "usd": 0.0286325,
+ "original_sha256": "b3b2a3edcf05f0fe1d223e8723fb7c2cb6a96603ac14dc05f767e2af3220af4e",
+ "compiled_sha256": "f67f28bed86a5c61a355433d76d3887c6e7af3b46422ded13cb8bb1e2330a075",
+ "original_chars": 6100,
+ "compiled_chars": 10917
+}

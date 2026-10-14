@@ -1,0 +1,12 @@
+{
+ "sample_id": "call-prep-portal-n50-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2007,
+ "completion_tokens": 799,
+ "cached_tokens": 0,
+ "usd": 0.0170025,
+ "original_sha256": "f7fb935da3b756d39e1d94ad865b47c1b33b3ed62b9eb4d0fc636406d71731ca",
+ "compiled_sha256": "da0dd86f2af82765bd07d37a3476bb53c03c87fa5925c1d51b69512557cb6e1d",
+ "original_chars": 7098,
+ "compiled_chars": 9079
+}

@@ -1,0 +1,12 @@
+{
+ "sample_id": "emberline-applicant-notices-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2055,
+ "completion_tokens": 1037,
+ "cached_tokens": 0,
+ "usd": 0.0206925,
+ "original_sha256": "afeaced308df3c5ed6dd694c77fe83f1cc7e1de876f663d6b234a4cfc77aa987",
+ "compiled_sha256": "b49ffa48b21198ca8af4e08068cd42e1cdb2d5b44c0ca4ba9aa698da6ebb394c",
+ "original_chars": 7935,
+ "compiled_chars": 10897
+}

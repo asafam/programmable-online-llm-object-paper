@@ -1,0 +1,12 @@
+{
+ "sample_id": "document-approval-rotation-n32-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1393,
+ "completion_tokens": 2109,
+ "cached_tokens": 0,
+ "usd": 0.0351175,
+ "original_sha256": "562d1030d4872bf30bde1002a56af3f60ff4901f2ecb0b0d258b3e2eb6775346",
+ "compiled_sha256": "047e277ac730589bf7d567cc1b0f30950a3fcac71d3f52ab99ed737492c6a141",
+ "original_chars": 4828,
+ "compiled_chars": 12421
+}

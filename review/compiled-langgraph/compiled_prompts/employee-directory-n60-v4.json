@@ -1,0 +1,12 @@
+{
+ "sample_id": "employee-directory-n60-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2141,
+ "completion_tokens": 1180,
+ "cached_tokens": 0,
+ "usd": 0.0230525,
+ "original_sha256": "60fef70ef39fc2a5df43450d4f26d8c35dba486a7ff95b9ca581a04711dc4351",
+ "compiled_sha256": "941e2fb85fd062861ab93f063ea03cabbbe2ad54c57129e4ac1d623f90ff463a",
+ "original_chars": 8013,
+ "compiled_chars": 11545
+}

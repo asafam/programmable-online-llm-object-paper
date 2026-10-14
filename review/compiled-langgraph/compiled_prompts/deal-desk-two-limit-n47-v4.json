@@ -1,0 +1,12 @@
+{
+ "sample_id": "deal-desk-two-limit-n47-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1385,
+ "completion_tokens": 1951,
+ "cached_tokens": 0,
+ "usd": 0.0327275,
+ "original_sha256": "dca0eee9824119125f95c2f57157e2d739a32faeaa2dc628c78855867d08a928",
+ "compiled_sha256": "492b77eeaea9d082a42c8948ba09c27f6cc9f35a31974ec12e2a66c882349e3f",
+ "original_chars": 4498,
+ "compiled_chars": 10906
+}

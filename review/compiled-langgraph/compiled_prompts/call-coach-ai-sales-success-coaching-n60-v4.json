@@ -1,0 +1,12 @@
+{
+ "sample_id": "call-coach-ai-sales-success-coaching-n60-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2273,
+ "completion_tokens": 772,
+ "cached_tokens": 0,
+ "usd": 0.0172625,
+ "original_sha256": "00620de68d0a08d3431ca25b41beb7c894287e961d4558232262699fc7a956c1",
+ "compiled_sha256": "b21de88f17bb0975514c62a54b9a811849375282d699e77128002d01ae6c6327",
+ "original_chars": 7248,
+ "compiled_chars": 9235
+}

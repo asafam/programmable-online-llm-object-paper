@@ -1,0 +1,12 @@
+{
+ "sample_id": "expense-burst-tracker-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1937,
+ "completion_tokens": 1003,
+ "cached_tokens": 0,
+ "usd": 0.0198875,
+ "original_sha256": "8f44ed8d6eab1f891326e467d724168da017abd55eb148551e7bba71c0ceedc9",
+ "compiled_sha256": "58ace355d0ea84b5f824dd605a09f4772fdbef50124bdcd6e53298cfb6d291f3",
+ "original_chars": 7050,
+ "compiled_chars": 9621
+}

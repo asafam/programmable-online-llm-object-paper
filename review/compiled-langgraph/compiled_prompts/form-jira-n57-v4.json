@@ -1,0 +1,12 @@
+{
+ "sample_id": "form-jira-n57-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2123,
+ "completion_tokens": 857,
+ "cached_tokens": 0,
+ "usd": 0.018162499999999998,
+ "original_sha256": "f2d4a006b7feb1f17d612c2be36e919b53ceb819166a7d083cbbda3b8a5f401a",
+ "compiled_sha256": "0c4f4c9bf62355414730f821b413d44e7daf3db03fb51c6a28785490f876115a",
+ "original_chars": 7147,
+ "compiled_chars": 9102
+}

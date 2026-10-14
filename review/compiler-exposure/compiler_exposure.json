@@ -1,0 +1,83 @@
+{
+ "runs": 120,
+ "events": 7522,
+ "total": {
+  "calls": 270597,
+  "in": 2238715987,
+  "out": 187565235,
+  "cached": 1504592512,
+  "usd": 199.15800494000376
+ },
+ "gpt54": {
+  "calls": 4865,
+  "in": 24299543,
+  "out": 2221513,
+  "cached": 5471744,
+  "usd": 81.76012850000002
+ },
+ "share_calls": 0.017978765470422806,
+ "share_in_tokens": 0.010854232131768842,
+ "share_out_tokens": 0.011843948586741034,
+ "share_all_tokens": 0.010930742800761782,
+ "share_uncached_in_tokens": 0.025646637985524166,
+ "share_usd": 0.41052895927848954,
+ "by_model_job": {
+  "gpt-5-nano|": {
+   "calls": 265732,
+   "in": 2214416444,
+   "out": 185343722,
+   "cached": 1499120768,
+   "usd": 117.39787644000373
+  },
+  "gpt-5.4|behavior read": {
+   "calls": 375,
+   "in": 163557,
+   "out": 53608,
+   "cached": 0,
+   "usd": 1.213012500000001
+  },
+  "gpt-5.4|memory-schema compile": {
+   "calls": 1098,
+   "in": 5155573,
+   "out": 668456,
+   "cached": 2759424,
+   "usd": 16.707068499999984
+  },
+  "gpt-5.4|plan compile (new kind)": {
+   "calls": 1450,
+   "in": 16811301,
+   "out": 1354211,
+   "cached": 2225408,
+   "usd": 57.33424950000003
+  },
+  "gpt-5.4|plan recompile": {
+   "calls": 27,
+   "in": 316027,
+   "out": 24318,
+   "cached": 123776,
+   "usd": 0.8763415
+  },
+  "gpt-5.4|tool-contract compile": {
+   "calls": 1911,
+   "in": 1840878,
+   "out": 120731,
+   "cached": 363136,
+   "usd": 5.596104000000011
+  },
+  "gpt-5.4|wait match": {
+   "calls": 4,
+   "in": 12207,
+   "out": 189,
+   "cached": 0,
+   "usd": 0.0333525
+  }
+ },
+ "gpt54_calls_per_run_by_job": {
+  "behavior read": 3.125,
+  "memory-schema compile": 9.15,
+  "plan compile (new kind)": 12.083333333333334,
+  "plan recompile": 0.225,
+  "tool-contract compile": 15.925,
+  "wait match": 0.03333333333333333
+ }
+}

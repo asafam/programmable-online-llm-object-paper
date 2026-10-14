@@ -1,0 +1,12 @@
+{
+ "sample_id": "gong-followup-drafts-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2053,
+ "completion_tokens": 1091,
+ "cached_tokens": 0,
+ "usd": 0.021497499999999996,
+ "original_sha256": "42d0e49272efa300127630ef49d12f60f393eeea26b8fbbe2ba44c37bd835c5f",
+ "compiled_sha256": "3fdeba2951eb68f4751e06d2e556ee22455f4c1c75701f0ad5d15cf81717fe9f",
+ "original_chars": 6298,
+ "compiled_chars": 9351
+}

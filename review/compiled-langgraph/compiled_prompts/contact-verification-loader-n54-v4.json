@@ -1,0 +1,12 @@
+{
+ "sample_id": "contact-verification-loader-n54-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2073,
+ "completion_tokens": 1158,
+ "cached_tokens": 0,
+ "usd": 0.0225525,
+ "original_sha256": "e823472cedcc8fd058e3d7a4a22eb549d6a9a31c2c93a86aac1dd58e344e3cfc",
+ "compiled_sha256": "409bd73abaee5ac6503e66e0cab138c576eb9ce368980d189e888498913f5ae5",
+ "original_chars": 7053,
+ "compiled_chars": 10455
+}

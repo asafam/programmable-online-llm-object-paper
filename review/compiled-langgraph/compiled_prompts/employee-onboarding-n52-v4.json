@@ -1,0 +1,12 @@
+{
+ "sample_id": "employee-onboarding-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2315,
+ "completion_tokens": 1526,
+ "cached_tokens": 0,
+ "usd": 0.0286775,
+ "original_sha256": "07a691e36bce699af0e59148f1903d9480eaa5c22feb1299b371c9a122424d4b",
+ "compiled_sha256": "c058988e0e1d901068298dbdf24814df536094337571bc2e7289e2c3880217df",
+ "original_chars": 8282,
+ "compiled_chars": 12144
+}

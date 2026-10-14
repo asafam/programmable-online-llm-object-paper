@@ -1,0 +1,12 @@
+{
+ "sample_id": "clapperboard-capture-n60-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2188,
+ "completion_tokens": 1037,
+ "cached_tokens": 0,
+ "usd": 0.021025,
+ "original_sha256": "6bc21e9b18772ccc4db6569461236e6565a0f40ee986d6f8417e6e9f561ad88b",
+ "compiled_sha256": "e5c40a73e3eafe160e95807076f429204a8ff7442d440be0f9d6c6c8158bc8f5",
+ "original_chars": 7063,
+ "compiled_chars": 9770
+}

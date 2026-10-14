@@ -1,0 +1,12 @@
+{
+ "sample_id": "copper-finch-opportunity-scout-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2536,
+ "completion_tokens": 1250,
+ "cached_tokens": 0,
+ "usd": 0.02509,
+ "original_sha256": "2c91ed7da3a773d9e61e6832dfc647e7a8049bac2049f0c8c079546778c7efc1",
+ "compiled_sha256": "403fa090573553c9f440071020d166ea91f4b122d92c4c31bc21b089927a3667",
+ "original_chars": 9300,
+ "compiled_chars": 12497
+}

@@ -1,0 +1,12 @@
+{
+ "sample_id": "form-zoho-crm-n44-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1894,
+ "completion_tokens": 825,
+ "cached_tokens": 0,
+ "usd": 0.01711,
+ "original_sha256": "d8d2f55a5b2b54c3dca3dfde45b32d9c7b5bf2dcc197e472aede35c113d9fc52",
+ "compiled_sha256": "333cb13cbd16a585993f14145aa3a2097ab3e6177bd106575718389924299475",
+ "original_chars": 6732,
+ "compiled_chars": 8769
+}

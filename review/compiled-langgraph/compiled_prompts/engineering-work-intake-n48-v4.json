@@ -1,0 +1,12 @@
+{
+ "sample_id": "engineering-work-intake-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1930,
+ "completion_tokens": 1040,
+ "cached_tokens": 0,
+ "usd": 0.020425,
+ "original_sha256": "ce6193353a43595b710661398f479488c55295ec021ef4e3bc4c7bd8c2cef8c5",
+ "compiled_sha256": "6f16f9c25a08d161ad85eed586c5dffbe139339eca81db56a6da9fe0547a9f76",
+ "original_chars": 6596,
+ "compiled_chars": 8953
+}

@@ -1,0 +1,12 @@
+{
+ "sample_id": "asterwick-offboarding-alerts-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 22055,
+ "completion_tokens": 1127,
+ "cached_tokens": 0,
+ "usd": 0.07204250000000001,
+ "original_sha256": "6e978c16ccea0583050c7a5e6d852b943d909266efd7dfaf2a173e13380c5f6c",
+ "compiled_sha256": "eebd3922d220646df71563cde8cbc25b7c3af65422fb3e8e2180d75dabb92074",
+ "original_chars": 72574,
+ "compiled_chars": 75661
+}

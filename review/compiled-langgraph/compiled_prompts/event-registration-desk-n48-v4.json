@@ -1,0 +1,12 @@
+{
+ "sample_id": "event-registration-desk-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1922,
+ "completion_tokens": 886,
+ "cached_tokens": 0,
+ "usd": 0.018095,
+ "original_sha256": "4596bcc619617b1c1ab8df1e57e303ee891a634eb68b50e2d6b398e0a0f25117",
+ "compiled_sha256": "420c7df54a7105d4fd9fce6fa3ecde06737e1df3cfe51f230bbf309a7aeaa2d3",
+ "original_chars": 6650,
+ "compiled_chars": 9051
+}

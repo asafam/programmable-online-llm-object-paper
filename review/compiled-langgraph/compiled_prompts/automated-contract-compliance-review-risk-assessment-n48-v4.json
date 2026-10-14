@@ -1,0 +1,12 @@
+{
+ "sample_id": "automated-contract-compliance-review-risk-assessment-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 3514,
+ "completion_tokens": 1067,
+ "cached_tokens": 0,
+ "usd": 0.024790000000000003,
+ "original_sha256": "c8523803e82de0035e847fc0e40f7675e81d167401f3aebb41d6876534a73654",
+ "compiled_sha256": "9e36f5d850fd41f24e34e467d0430676ec97474601861ca405958cdc6e68a0e5",
+ "original_chars": 12964,
+ "compiled_chars": 15619
+}

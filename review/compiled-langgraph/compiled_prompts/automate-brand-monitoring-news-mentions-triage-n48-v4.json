@@ -1,0 +1,12 @@
+{
+ "sample_id": "automate-brand-monitoring-news-mentions-triage-n48-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1849,
+ "completion_tokens": 1023,
+ "cached_tokens": 0,
+ "usd": 0.0199675,
+ "original_sha256": "eb7007b72cc4783e1a01077728f42e56bc4cfb379a8d2293f3bac3c8e68f8eaf",
+ "compiled_sha256": "e754363c811990c409c7cc24aef2290a45516d2954ff0490540349e2d4211d43",
+ "original_chars": 6464,
+ "compiled_chars": 9258
+}

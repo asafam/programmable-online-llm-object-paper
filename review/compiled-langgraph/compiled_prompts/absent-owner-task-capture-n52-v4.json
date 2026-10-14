@@ -1,0 +1,12 @@
+{
+ "sample_id": "absent-owner-task-capture-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 1828,
+ "completion_tokens": 671,
+ "cached_tokens": 0,
+ "usd": 0.014635000000000002,
+ "original_sha256": "32c42f4c5e122c5765cd4a7eb8efb5022ae022b799c181b7784cbd6453e0bfaf",
+ "compiled_sha256": "78b1d3a5aa7571766530040566b1013d8fcc392429ee0c21067c730483f932d6",
+ "original_chars": 5896,
+ "compiled_chars": 7590
+}

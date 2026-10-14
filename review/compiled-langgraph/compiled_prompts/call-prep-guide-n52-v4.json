@@ -1,0 +1,12 @@
+{
+ "sample_id": "call-prep-guide-n52-v4",
+ "model": "gpt-5.4",
+ "prompt_tokens": 2235,
+ "completion_tokens": 1144,
+ "cached_tokens": 0,
+ "usd": 0.022747500000000004,
+ "original_sha256": "111b239d472078f40af55734870fd79a28af656b4300122aafddf72934a21314",
+ "compiled_sha256": "1f0f490600eb124565a9917885f9d16c0b348241722e2c5652628d8bb3af888c",
+ "original_chars": 7959,
+ "compiled_chars": 11077
+}
