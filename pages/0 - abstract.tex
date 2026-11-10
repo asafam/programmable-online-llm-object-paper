@@ -3,7 +3,7 @@ The dominant paradigm for building software with LLMs is agent-assisted code gen
 We ask not whether LLMs can produce software, but whether they can \emph{be} it.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 % an LLM-object
-An LLM-object is neither a standard agent nor a traditional software object: an LLM-object holds structured, private, and self-authored state with the semantics of program variables. It generates and executes code programs in response to input messages.
+An LLM-object is neither a standard agent nor a traditional software object: instead of transcript based memory, it holds a persistent, structured, private, and self-authored state with the semantics of program variables. Unlike static code, it generates and executes code programs on-the-fly in response to input messages.
 % benchmark
 We build \textsc{\benchmarkName}, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on accumulated data across the entire history of the workflow, and on rule changes arriving mid-stream.
 % results
