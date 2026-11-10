@@ -13,6 +13,15 @@ Semantic parsers~\citep{Quirk2015LanguageTCA,Yin2018TRANXATA} and code assistant
 
 Multi-agent frameworks~\citep{autogen,crewai,langgraph} and commercial agent systems~\citep{claudecode,cursor,codex} coordinate and delegate work among LLM-backed agents. Live platforms such as OpenClaw~\citep{openclaw} and Letta~\citep{packer2023memgpt} also support persistent agents and runtime changes. These capabilities alone do not distinguish \paradigmNameShort{}; its contribution is the programmatic model and memory discipline described above. Modularity assigns responsibilities and state to separate components~\citep{parnas1972modules}, but does not guarantee higher accuracy: coordination can introduce failures~\citep{cemri2025mast}, and single agents can match or outperform teams under equal budgets~\citep{Tran2026SingleAgentLOA}.
 
+\subsection{Compiling Agents into Code}
+
+Recent work turns agent instructions into code to make execution cheaper and more deterministic.
+CodeAct~\citep{wang2024executablecodeactionselicit} generates new code at each step.
+AutoHarness~\citep{lou2026autoharness} and Compiled AI~\citep{trooskens2026compiled} compile the whole instruction set into one program.
+Compile, Then Page~\citep{yu2026compile} compiles a standard operating procedure offline into one function per user goal.
+GenCache~\citep{XX} is the closest to our runtime: it generates a program at run time for each cluster of similar requests
+\paradigmNameShort{} generates one program per input kind at run time, validates it, and caches it for reuse. It is also live: when the instructions change, the runtime invalidates the affected programs and migrates the state schema, and the state persists across events.
+
 \subsection{Long-Horizon and Memory Benchmarks}
 
 Long-running agents must retain state and recover across extended workflows~\citep{anthropic2025harness,kwa2026measuring,tran2025multi,Jaye2026CORPGENSC,du2026memory}. 
