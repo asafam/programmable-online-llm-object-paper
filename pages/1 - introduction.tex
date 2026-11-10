@@ -5,14 +5,14 @@ Large language models (LLMs) have become the dominant tool for powering code gen
 
 We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which programs are collections of \emph{LLM-objects}. The LLM-objects are the software: they are defined in simple NL without writing code or specifying state fields. 
 Under this paradigm, an object is an LLM powered component that is defined in NL and can be modified while running. 
-It is neither a standard agent nor a traditional software object: each object is realized as an LLM with a harness runtime rather than a class written in code. It has a private, structured, persistent state instead of transcript-based memory. It calls tools only for the generation of the programs.
+It is neither a standard agent nor a traditional software object: each object is realized as an LLM with a harness runtime rather than a class written in code. It has a private, structured, persistent state instead of transcript-based memory. It does not call tools to act: it generates programs, and the programs act.
 LLM-objects are a live, persistent, stateful program entities that can be defined and modified in NL while running. Each object has its own private state, which it can read and update in response to messages from other objects. The state is structured, self-authored, and persistent: the object derives its schema from its NL definition and can revise it when the definition changes.
 We target specific type of programs: long-running workflows, automations, policies, and other processes defined and modified in NL while running.
 
-Upon an NL input the LLM-object generates a program based on its definition and invokes it. In the generated code, the program can read and update the object's state, send messages to other LLM-objects, or create new objects. The program can call LLM tools APIs to extract information from the input. 
+Upon an NL input the LLM-object generates a program based on its definition and invokes it. In the generated code, the program can read and update the object's state, send messages to other LLM-objects, or create new objects. The program can also call an LLM to extract information from the input.
 The generated program itself is ephemeral: it is generated on demand for each input kind (e.g., a request for expenses approval, or an update to an existing request). Additional inputs of the same kind reuse the program. 
 State is the only information that persists between input handlings. 
-Upon a change to the instruction of the object, the programs are invalidated and the state is updated according to the new instruction.
+Upon a change to the instructions of an object, the runtime invalidates its programs and migrates its state schema to the new instructions.
 
 Like OOP objects, they are persistent, encapsulate domain logic, keep private state, and communicate by message passing. 
 Objects borrow their computational model from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}: in response to a message, an object can update its state, send messages, and also create new LLM-objects. Programs are also live, or \emph{online}: an object can be modified through the same message interface, while running, without restart or state loss.
