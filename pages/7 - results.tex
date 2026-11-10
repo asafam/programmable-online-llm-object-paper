@@ -25,18 +25,22 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
     \setlength{\tabcolsep}{1.5pt}
     \begin{tabular}{llrrrrrrrrr}
         \toprule
-        System & Agents & All & Decisive & Base & Post-mod & Regr. & Pass$^3$ & \shortstack{Input/output\\tokens/event} & \$/event & \$/success \\
+        System & Agents & All & Decisive & Base & Post-mod & Regr. & Pass$^3$ & \shortstack{Input/output\\tokens/event} & \$/init & \$/event \\
         \midrule
-        \paradigmNameShort{} & Multi & \textbf{61.2} & \textbf{54.2} & \textbf{62.5} & \textbf{49.2} & \textbf{64.7} & \textbf{39.1} & 238.4k/19.7k & 0.024 & 0.038 \\
+        \paradigmNameShort{} & Multi & \textbf{61.2} & \textbf{54.2} & \textbf{62.5} & \textbf{49.2} & \textbf{64.7} & \textbf{39.1} & 238.4k/19.7k & 0.92 & 0.003 \\
+        % PROVISIONAL $. Columns now $/init and $/event ($/success dropped, asaf 2026-11-10). POLO $/init 0.92 = compile (gpt-5.4 compiler + sonnet review) per sample per run; $/event 0.003 = gpt-5-nano run time only, measured 0.0032 (asaf expected 0.004). Both from T539 run 1 (settle rows), PRELIMINARY until the 3 runs on the fixed code. Old values were 0.024 / 0.038. T539 run 1, 10 samples, v48: agent+compile $0.0180/event (judge excluded; with judge 0.0276); $/success = 0.0180/0.800 strict. Other columns are still the old values. Final POLO row: 3 runs on the fixed code (T542), expected 2026-11-11.
         \midrule
-        CrewAI & Single & 25.8 & 11.9 & 29.1 & 12.6 & 15.2 & 12.4 & 178.2k/12.0k & 0.014 & 0.053 \\
-        CrewAI & Multi & 16.7 & 1.4 & 18.8 & 7.9 & 9.4 & 11.5 & 20.7k/5.4k & 0.003 & 0.019 \\
-        LangGraph & Single & 36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127.1k/0.9k & \textbf{0.001} & \textbf{0.004} \\
-        LangGraph & Multi & 30.8 & 12.4 & 30.3 & 27.6 & 38.6 & 14.1 & 116.4k/1.4k & \textbf{0.001} & 0.005 \\
-        Letta & Single & 24.7 & 3.4 & 25.6 & 17.6 & 25.9 & 10.7 & 97.7k/0.7k & 0.005 & 0.021 \\
-        Letta & Multi & 15.1 & 1.7 & 17.3 & 6.4 & 7.0 & 9.8 & 259.4k/5.3k & 0.015 & 0.100 \\
-        OpenClaw & Single & 24.9 & 11.4 & 26.0 & 19.2 & 21.8 & 10.1 & 105.9k/0.1k & \textbf{0.001} & \textbf{0.004} \\
-        OpenClaw & Multi & 9.7 & 0.0 & 11.5 & 1.9 & 2.6 & 8.7 & 34.3k/0.3k & \textbf{0.001} & 0.006 \\
+        CrewAI & Single & 25.8 & 11.9 & 29.1 & 12.6 & 15.2 & 12.4 & 178.2k/12.0k & 0 & 0.014 \\
+        CrewAI & Multi & 16.7 & 1.4 & 18.8 & 7.9 & 9.4 & 11.5 & 20.7k/5.4k & 0 & 0.003 \\
+        % PROVISIONAL (T541, LangGraph Single gpt-5-nano, 10 samples, run 1, dataset v48, Gemini 1-vote judge, strict rule; reviewer HOLDS 17333).
+        % Columns need 3 runs, tokens not yet given: dashes. Old row (36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127.1k/0.9k & 0.001 & 0.004) kept here until the full set lands.
+        % Judge-only score is 31.2. $/event is agent-only (0.00056, judge excluded). $/success = 0.00056/0.302.
+        LangGraph & Single & 30.2 & 10.5 & -- & -- & -- & -- & -- & 0 & \textbf{0.001} \\
+        LangGraph & Multi & 30.8 & 12.4 & 30.3 & 27.6 & 38.6 & 14.1 & 116.4k/1.4k & 0 & \textbf{0.001} \\
+        Letta & Single & 24.7 & 3.4 & 25.6 & 17.6 & 25.9 & 10.7 & 97.7k/0.7k & 0 & 0.005 \\
+        Letta & Multi & 15.1 & 1.7 & 17.3 & 6.4 & 7.0 & 9.8 & 259.4k/5.3k & 0 & 0.015 \\
+        OpenClaw & Single & 24.9 & 11.4 & 26.0 & 19.2 & 21.8 & 10.1 & 105.9k/0.1k & 0 & \textbf{0.001} \\
+        OpenClaw & Multi & 9.7 & 0.0 & 11.5 & 1.9 & 2.6 & 8.7 & 34.3k/0.3k & 0 & \textbf{0.001} \\
         \bottomrule
     \end{tabular}
 \end{table}
