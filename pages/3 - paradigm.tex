@@ -5,66 +5,64 @@
 \subsection{LLM-Objects}
 
 % base definition of llm-object
-An LLM-object is the core component of \paradigmNameShort{}, a special class of agentic LLM with a harness. LLM-objects are persistent and stateful, and live for the duration of the program (or until explicitly destroyed). An object's definition specifies the object's name, its role, the peers it communicates with through NL messages, tools it can use, and the behavior that governs how it processes messages---all expressed in NL. The object's definition can be modified at runtime, and the object continues from its current state.
-
-% self-authored state: creation and changes to the schema
-\paragraph{Self-authored state.}
-The object derives its state schema from its NL definition and general state-design principles. These guide it to identify durable entities and their keys, distinguish updates from appending, summing, or counting, and retain fields needed to handle later messages (e.g., tracking student spending requires a total keyed by student ID). The schema remains fixed unless the instructions change, when the object can revise it to match.
-
-For a fixed model and inference configuration $\theta$, the object's initial state is derived from its initial NL definition:
-\begin{equation}
-\label{eq:state-initialization}
-    \sigma_0 \sim \mathsf{Init}_{\theta}(D_0).
-\end{equation}
-An LLM-object then reads only three things on each invocation: its definition, state, and the incoming message. We write this as
-\begin{equation}
-\label{eq:three-input-contract}
-    (o_t, \sigma_{t+1}) \sim \mathsf{Agent}_{\theta}(D_t, \sigma_t, m_t).
-\end{equation}
-Here, $D_t$ is the object's current definition, $\sigma_t$ its state, and $m_t$ the incoming message, including its sender and intent. The output $o_t$ consists of outgoing messages, tool requests, and any reply. $\sigma_{t+1}$ is the updated state. Modifying the object's instructions changes $D_t$. For a fixed model and inference configuration, the same definition, state, and message yield the same output distribution, although individual outputs may vary.
+An LLM-object is the core component of \paradigmNameShort{}. It is an LLM powered program component. 
+Under the hood, an LLM-object is an LLM with a harness runtime that manages its state, compiles its NL definition into programs, and executes them. 
+Unlike traditional agents with transcript-based memory, the object keeps a structured, persistent state that is self-authored.
+It is live for the duration of the program it is part of---it can be modified while running. Upon a modification, the object's state persists and migrated to match the new definition.
+Coarsely, it is made of three parts: (1) a compiler that turns the NL definition into a code program for each kind of input, (2) a verifier that checks the generated program, and (3) an executor that runs the program on each input and updates the object's state.
 
 % structured, persistent state: what survives and what remains private
-\paragraph{Structured, persistent state.}
-Each object holds structured state that persists between messages. Each handling updates its values and discards its processing trace. The updated state is all that survives. The object stores the current values directly: a running total, or, for a rule that counts over a window, the dated entries that window needs. It does not keep the messages that produced them. State is owned by the object, and other objects communicate with it through messages rather than reading its state. The evaluated runtime keeps state in object-owned partitions but does not enforce this privacy rule, and it provides counting tools over recorded entries (Section~\ref{sec:experiments}). Tool results and peer replies also arrive as messages, and their retained effects are written into state.
+\paragraph{Structured, persistent, self-authored state.}
+Each object holds structured state that persists between messages.
+The object derives its state schema from its NL definition and general state-design principles. Its state is an artifact of the object generated code programs, and is not fixed by a developer.
+Each input handling updates its values and discards its processing trace. The updated state is all that survives. 
+The object stores the current values directly: a running total, or, for a rule that counts over a window, the dated entries that window needs. It does not keep the messages that produced them. 
+The object keeps encapsulation---the state is owned privately by the object, and other objects communicate with it through messages rather than reading its state directly.
 
 % history independence follows from the memory discipline
 The design goal is \emph{history independence}: handling depends only on the definition, the state, and the incoming message, so different histories that lead to the same state are handled the same way. In practice, the runtime adds one more input, the compiled plan cached per message kind (below), and repeated handling of the same event does not always agree (Pass$^3$ in Section~\ref{sec:results}). The substantive claim is about the form of the state: it is a small structured record rather than the transcript that produced it. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
-\begin{algorithm}[t]
-\caption{Handling an operational message in an LLM-object}
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.44\linewidth}
+\small
+\captionof{algorithm}{Handling an operational message in an LLM-object}
 \label{alg:handling}
 \begin{algorithmic}[1]
-\Require definition $D$, persistent state $\sigma_t$, message $m$
-\State $P \gets \textsc{Compile}(D, \mathit{kind}(m))$
-\Repeat
-  \State $(\Delta\sigma, r) \gets \textsc{Execute}(P)$
-  \State $P \gets \textsc{Verify}(P)$
-\Until{$\textsc{Complete}(P)$}
+\Require definition $D$, persistent state $\sigma_t$, program cache $C$, message $m$
+\State $k \gets \textsc{Classify}(m, C)$
+\If{$k \notin C$}
+  \State $P \gets \textsc{Compile}(D, k)$ \Comment{once per kind}
+  \State $C[k] \gets \textsc{Verify}(P)$
+\EndIf
+\State $(\Delta\sigma, r) \gets \textsc{Execute}(C[k], m, \sigma_t)$
 \State $\sigma_{t+1} \gets \textsc{UpdateState}(\sigma_t, \Delta\sigma)$
 \State \Return $r$
 \end{algorithmic}
-\end{algorithm}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\linewidth}
+\centering
+\includegraphics[width=\linewidth]{artifacts/llm_object_handling.pdf}
+\captionof{figure}{The compiler and the executor in action.}
+\label{fig:handling}
+\end{minipage}
+\end{figure}
 
 \paragraph{Message handling.}
-The NL instructions in the definition are compiled by an LLM call into a \emph{plan}: tool calls and messages to peer LLM-objects connected by data dependencies, branches, and loops. The harness caches the plan by message kind. A modification to the definition invalidates the cache. The executor receives the object's definition, state, and incoming message, fills in symbolic values, and dispatches steps whose inputs are available. Verification checks what the plan required against what the executor actually did and reopens only missing work, leaving completed work intact. Once every step is done, failed, or skipped and no repair remains, the harness writes the updated values to the object's persistent state and discards the processing trace. When a reply is expected, the harness collects it from the executor and returns it to the sender. Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure (Algorithm~\ref{alg:handling:full}).
+% compile & verify
+Upon an incoming message, the runtime classifies it by kind and compiles a program for that kind if it has not been seen before. The NL instructions in the object's definition are the blueprints for programs that handle messages. The harness runtime, in the role of the compiler, generates a code program for each kind of message, and the verifier checks that it is consistent with the definition. The compiled program is cached for reuse on future messages of that kind.
+% execute
+Once the compiled code-program is given per the message kind, the object's runtime, in the role of the executor, executes the program with the message and the object's current state as inputs. 
+The program can call APIs in the code, read and update the object's state, send messages to other LLM-objects, or create new objects.
+To read an NL message, whether the input or one from a peer object received during the execution, the program calls the small model for one narrow job at a time, such as extracting a value or answering a yes/no question. The program decides when to ask and what to do with the answer.
+When the execution is complete, the harness collects any reply from the executor and returns it to the sender. The state is saved for the next message handling, and the processing trace is discarded.
+Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure (Algorithm~\ref{alg:handling:full}).
+% strong model for compile & verify, small model for execute
+Compilation and verification run once per message kind, while execution runs on every message of that kind. We therefore use a strong LLM to compile and verify, paid for once per kind, and a small LLM to execute, so each message costs only a small-LLM call.
 
 \paragraph{Emitters and external events.}
-LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
+LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. 
+An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
 
 \subsection{Communication Protocol}
 Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program itself. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response, and the intent is \emph{Ask} (expects a reply), \emph{Tell} (no reply), or \emph{Response} (a reply to a prior Ask). Following the actor model~\citep{hewitt1973actor}, a sender does not block on an Ask, and the runtime correlates each Response with its Ask. Tool invocations are an Ask to the tool returned as a Response, and synchronous tool APIs are wrapped to fit. The evaluated runtime does not authenticate administrative messages or separate them from the operational channel.
-
-% \subsection{A Natural Language Program}
-% An \emph{NL program} is a collection of persistent LLM-objects, their state, and
-% their interactions. The program has no static code artifact: its logic is the
-% LLM-objects' NL definitions, which evolve as objects are modified during
-% execution. There is no central orchestrator---the program's structure emerges from
-% each object's role and peer declarations, which together dictate how processing
-% flows across the program.
-
-% \subsection{Runtime}
-% The runtime is an interactive system --- the medium --- to define LLM-objects, and
-% interact with them through NL administrative messages. Its design draws on
-% Smalltalk~\citep{goldberg1983smalltalk80}: a uniform computational medium, a live-persistent
-% system image, and message passing as the sole mechanism of computation---here, with
-% NL as the message medium.

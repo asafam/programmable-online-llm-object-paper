@@ -19,7 +19,6 @@ Recent work turns agent instructions into code to make execution cheaper and mor
 CodeAct~\citep{wang2024executablecodeactionselicit} generates new code at each step.
 AutoHarness~\citep{lou2026autoharness} and Compiled AI~\citep{trooskens2026compiled} compile the whole instruction set into one program.
 Compile, Then Page~\citep{yu2026compile} compiles a standard operating procedure offline into one function per user goal.
-GenCache~\citep{XX} is the closest to our runtime: it generates a program at run time for each cluster of similar requests
 \paradigmNameShort{} generates one program per input kind at run time, validates it, and caches it for reuse. It is also live: when the instructions change, the runtime invalidates the affected programs and migrates the state schema, and the state persists across events.
 
 \subsection{Long-Horizon and Memory Benchmarks}
