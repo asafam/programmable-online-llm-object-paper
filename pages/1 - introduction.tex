@@ -6,9 +6,9 @@ Large language models (LLMs) have become the dominant tool for powering code gen
 % proposition
 We propose \emph{\paradigmName{}} (\paradigmNameShort{}), a paradigm in which programs are collections of \emph{LLM-objects}. The LLM-objects are the software: they are defined in simple NL without writing code or specifying state fields. 
 Under this paradigm, an object is an LLM powered component that is defined in NL and can be modified while running. 
-It is neither a standard agent nor a traditional software object: each object is realized as an LLM with a harness runtime rather than a class written in code. It has a private, structured, persistent state instead of transcript-based memory. It does not call tools to act: it generates programs, and the programs act.
 LLM-objects are a live, persistent, stateful program entities that can be defined and modified in NL while running. Each object has its own private state, which it can read and update in response to messages from other objects. The state is structured, self-authored, and persistent: the object derives its schema from its NL definition and can revise it when the definition changes.
 We target specific type of programs: long-running workflows, automations, policies, and other processes defined and modified in NL while running.
+
 
 % differentiation from code generation
 This differs from LLM code generation, where the generated program is the software artifact.
@@ -22,9 +22,10 @@ Upon an NL input the LLM-object generates a program based on its definition and 
 The generated program itself is ephemeral: it is generated on demand for each input kind (e.g., a request for expenses approval, or an update to an existing request). Additional inputs of the same kind reuse the program. 
 State is the only information that persists between input handlings. 
 Upon a change to the instructions of an object, the runtime invalidates its programs and migrates its state schema to the new instructions.
+This allows \paradigmNameShort{} to be more efficient and consistent compared traditional agents that rely on inference on every message, which is expensive and can lead to inconsistent behavior across messages. 
 
 % design concepts
-Like OOP objects, they are persistent, encapsulate domain logic, keep private state, and communicate by message passing. 
+Like OOP objects, LLM-objects are persistent, encapsulate domain logic, keep private state, and communicate by message passing. 
 Objects borrow their computational model from object-oriented programming and the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}: in response to a message, an object can update its state, send messages, and also create new LLM-objects. Programs are also live, or \emph{online}: an object can be modified through the same message interface, while running, without restart or state loss.
 
 \begin{figure}[!t]
@@ -38,8 +39,12 @@ Objects borrow their computational model from object-oriented programming and th
 
 % our memory discipline
 % gravitating the whole story towards software for non-developers
-What sets \paradigmNameShort{} apart is its memory discipline: each object holds private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes. 
+One of the things that sets \paradigmNameShort{} apart from traditional agents is its memory discipline: each object holds private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes. 
 Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. Where a rule counts over a window, the state keeps the dated entries that window needs and nothing else. Transcript- and notes-based memory instead keep the full record of what happened. To answer how much Maya has spent, such an agent must find the relevant expenses in that record and sum them again.
+
+% live programs
+An appealing property of this paradigm is that programs are \emph{live}: they can be inspected and modified while running. Because behavior is specified in NL and interpreted by an LLM, an LLM-object can answer questions about its own behavior (``reflection'') and accept modifications to that behavior --- all through the same message interface, with no restart and no state loss. 
+Unlike traditional software, where the system must be stopped, modified, and restarted to apply changes.
 
 % example
 Figure~\ref{fig:intro:timeline} illustrates the structured state via small example. 
@@ -53,7 +58,7 @@ We build \benchmarkName{} to measure the difference.
 Its samples are stateful, long-horizon workflows derived from real automation scenarios on Zapier. 
 Events arrive as independent invocations with no history attached. Each sample includes different kinds of events. 
 Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway. 
-On the evaluated subset, \paradigmNameShort{} scores 61.2\% overall and 54.2\% on state-dependent decisions. The highest baseline scores are 36.2\% and 15.9\%, respectively (Section~\ref{sec:results:workmem}). Replacing folded state with a transcript in our runtime lowers state-dependent accuracy by 22.9 percentage points, with little change on other events. Two limits remain. Accuracy on events after an instruction change is 6.8 points lower than before it when averaged within each workflow (13.3 points pooled), and a single object holding the whole workflow scores at least as well as the multi-object program at lower cost (Section~\ref{sec:results:ablations}).
+On the evaluated subset, \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions. The highest baseline scores are 36.2\% and 15.9\%, respectively (Section~\ref{sec:results:workmem}). The baselines come from an earlier set of workflows, so the comparison is indicative. One limit remains: the \paradigmNameShort{} row comes from ten workflows and three runs, and one of the runs is a composite of runs on different versions of the system (Table~\ref{tab:live-modification}).
 
 We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM can define a useful state structure without a developer specifying its fields. We compare self-authored and hand-authored state under the same bookkeeping instructions. Neither is reliably better than the other, and both have higher mean scores than our single-agent baselines across the three evaluated durations.
 

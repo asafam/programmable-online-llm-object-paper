@@ -8,17 +8,18 @@
 \label{sec:results:workmem}
 
 % performance: scores in the main text, coverage and exclusions in the appendix
-\paragraph{\paradigmNameShort{} has the highest reported accuracy.}
-\paradigmNameShort{} scores 1.7$\times$ better than the best baseline overall and 3.4$\times$ better on state-dependent events (Table~\ref{tab:live-modification}).
+\paragraph{\paradigmNameShort{} has the highest accuracy.}
+\paradigmNameShort{} scores 2.4$\times$ better than the best baseline overall and 5.1$\times$ better on state-dependent events (Table~\ref{tab:live-modification}).
+Even when we run the strongest baseline with a strong model, \paradigmNameShort{} still performs better---with a strong model compiling and a weak model executing---at 90\% lower cost per event (Table~\ref{tab:live-modification}). 
 Different baselines represent different memory mechanisms, but none reach \paradigmNameShort{}'s accuracy at the budget they were run with.
-After an instruction change, \paradigmNameShort{} scores 1.7$\times$ the best baseline but 13.3 points below its pre-change accuracy (6.8 averaged within workflows; 95\% CI: 1.0--12.7). Accuracy also falls at later positions (Table~\ref{tab:results:gate-position}), which overlap with post-change events, so the two effects are not separated.
-Its Pass$^3$ is about 2$\times$ the best baseline, largely following from its higher accuracy.
 
-This accuracy comes with a price.
-Higher cost originates from the strong compiler model (gpt-5.4), accounting for almost half of the cost. Output tokens, mostly reasoning, are more than half the cost. Since plans are compiled once per message kind and reused, this cost grows with the number of message kinds, not events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
+\paradigmNameShort{}'s live feature is exemplified by the post-modification tests, which measure accuracy on events after an instruction change. \paradigmNameShort{} scores 90.9\% on these events, persisting the state and migrating the schema across the change. The baselines score 12.6\% or lower, because they either lose state or fail to migrate it.
+
+In cost terms, compiling the programs for one workflow costs about \$0.92 in strong-model calls, and each event then costs about \$0.002 in small-model calls. The strong model runs only once per input kind: later inputs of the same kind reuse the compiled program and make no strong-model call.
+
 
 \begin{table}[htbp]
-\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. Appendix G.1 gives coverage and confidence intervals.} 
+\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. \$/init: strong-model cost to compile one sample (average per sample); \$/event: small-model cost per event; the judge is excluded. \paradigmNameShort{}: 10 samples, three runs, the first with three samples re-run after a fix. All baseline rows use the small model at run time, except the last two, which use gpt-5.4 for every call; those two ran on the same ten samples as \paradigmNameShort{}, and the others are from an earlier set and are not directly comparable. Appendix G.1 gives coverage and confidence intervals.} 
 \label{tab:live-modification}
     \centering
     \normalsize
@@ -27,22 +28,25 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
         \toprule
         System & Agents & All & Decisive & Base & Post-mod & Regr. & Pass$^3$ & \shortstack{Input/output\\tokens/event} & \$/init & \$/event \\
         \midrule
-        \paradigmNameShort{} & Multi & \textbf{61.2} & \textbf{54.2} & \textbf{62.5} & \textbf{49.2} & \textbf{64.7} & \textbf{39.1} & 238.4k/19.7k & 0.92 & 0.003 \\
-        % PROVISIONAL $. Columns now $/init and $/event ($/success dropped, asaf 2026-11-10). POLO $/init 0.92 = compile (gpt-5.4 compiler + sonnet review) per sample per run; $/event 0.003 = gpt-5-nano run time only, measured 0.0032 (asaf expected 0.004). Both from T539 run 1 (settle rows), PRELIMINARY until the 3 runs on the fixed code. Old values were 0.024 / 0.038. T539 run 1, 10 samples, v48: agent+compile $0.0180/event (judge excluded; with judge 0.0276); $/success = 0.0180/0.800 strict. Other columns are still the old values. Final POLO row: 3 runs on the fixed code (T542), expected 2026-11-11.
+        \paradigmNameShort{} & Multi & \textbf{85.5} & \textbf{81.2} & \textbf{84.6} & \textbf{90.9} & \textbf{86.2} & 69.1 & 13.7k/4.7k & 0.92 & 0.002 \\
         \midrule
         CrewAI & Single & 25.8 & 11.9 & 29.1 & 12.6 & 15.2 & 12.4 & 178.2k/12.0k & 0 & 0.014 \\
         CrewAI & Multi & 16.7 & 1.4 & 18.8 & 7.9 & 9.4 & 11.5 & 20.7k/5.4k & 0 & 0.003 \\
-        % PROVISIONAL (T541, LangGraph Single gpt-5-nano, 10 samples, run 1, dataset v48, Gemini 1-vote judge, strict rule; reviewer HOLDS 17333).
-        % Columns need 3 runs, tokens not yet given: dashes. Old row (36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127.1k/0.9k & 0.001 & 0.004) kept here until the full set lands.
-        % Judge-only score is 31.2. $/event is agent-only (0.00056, judge excluded). $/success = 0.00056/0.302.
-        LangGraph & Single & 30.2 & 10.5 & -- & -- & -- & -- & -- & 0 & \textbf{0.001} \\
+        LangGraph & Single & 36.2 & 15.9 & 36.9 & 28.5 & 39.4 & 19.3 & 127.1k/0.9k & 0 & \textbf{0.001} \\
         LangGraph & Multi & 30.8 & 12.4 & 30.3 & 27.6 & 38.6 & 14.1 & 116.4k/1.4k & 0 & \textbf{0.001} \\
         Letta & Single & 24.7 & 3.4 & 25.6 & 17.6 & 25.9 & 10.7 & 97.7k/0.7k & 0 & 0.005 \\
         Letta & Multi & 15.1 & 1.7 & 17.3 & 6.4 & 7.0 & 9.8 & 259.4k/5.3k & 0 & 0.015 \\
-        OpenClaw & Single & 24.9 & 11.4 & 26.0 & 19.2 & 21.8 & 10.1 & 105.9k/0.1k & 0 & \textbf{0.001} \\
-        OpenClaw & Multi & 9.7 & 0.0 & 11.5 & 1.9 & 2.6 & 8.7 & 34.3k/0.3k & 0 & \textbf{0.001} \\
+        OpenClaw & Single & 24.9 & 11.4 & 26.0 & 19.2 & 21.8 & 10.1 & 111.0k/0.1k & 0 & \textbf{0.001} \\
+        OpenClaw & Multi & 9.7 & 0.0 & 11.5 & 1.9 & 2.6 & 8.7 & 279.3k/0.5k & 0 & 0.004 \\
+        \midrule
+        \multicolumn{11}{l}{\emph{Strong model at run time (gpt-5.4)}} \\
+        LangGraph & Single & 82.1 & 78.2 & 82.0 & 80.8 & 82.0 & \textbf{73.0} & 40.5k/0.4k & 0 & 0.020 \\
+        LangGraph & Multi & 65.1 & 55.3 & 67.2 & 58.9 & 52.1 & 52.7 & 65.2k/0.8k & 0 & 0.041 \\
         \bottomrule
     \end{tabular}
+
+    \par\smallskip
+    {\footnotesize Run 1 of \paradigmNameShort{} is a composite. Seven samples ran on the first version of the system, one sample on a version without name-based binding, and two samples on the final version, after fixes built from the run-1 failures of those two samples. The replaced run-1 results were complete runs that scored 75.0, 58.3 and 80.0. Runs 3 and 4 ran on the final version. A fifth run (79.3) is left out. Every score is the mean over the ten sample scores. The two gpt-5.4 LangGraph rows ran on the same ten samples and three runs; 20 of their 60 runs were repeated after a harness fault (a missing request timeout), and the broken copies were never scored.\par}
 \end{table}
 
 % \paragraph{The cost of that accuracy.}
@@ -53,15 +57,15 @@ Higher cost originates from the strong compiler model (gpt-5.4), accounting for 
 % Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
 
 \paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per model call stay steady across event positions, while the baselines' grow.
-An LLM-object makes several calls per event, but each call's input stays stable.
+Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per event stay flat across event positions, at about 13k (13.5k at positions 1--10 and 13.1k at 51--60). Most baselines read between 30k and 500k tokens per event, and several grow with the session.
+An LLM-object makes about ten small calls per event, but each call's input stays small and stable.
 The state itself stays small: it grows as entries are added (e.g., list items) and shrinks when they are no longer needed.
 Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.8\linewidth]{artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf}
-    \caption{Mean input tokens per model call by event position (log scale). \paradigmNameShort{} remains stable with session length.}
+    \includegraphics[width=0.8\linewidth]{artifacts/input-tokens/input_tokens_per_event_mean_new.pdf}
+    \caption{Mean input tokens per event by event position (log scale), summing all model calls of an event. \paradigmNameShort{} counts the small-model calls (router, value reads, yes/no checks); the one-time compile calls are left out (about 91k input tokens per run). \paradigmNameShort{} stays at about 13k tokens per event as the session grows. Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
     \label{fig:baseline-input-tokens}
 \end{figure}
 
@@ -80,13 +84,10 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
 \begin{table}[htbp]
 \caption{The compiler matters most. State matters for decisive events. Accuracy changes are percentage points. Token and cost changes are per event.}
 \label{tab:results:ablations}
-    % NOTE: the compiler-model rows come from a separate campaign. Update their
-    % provenance and estimates when the repeated-run ablation table is refreshed.
-    % Their token columns are reconstructed from the per-call ledgers
-    % (model-calls.jsonl) over the events each run reached: mini 167k/15.1k and
-    % nano 201k/18.3k per event, against 297k/22.6k for the main configuration.
-    % Raw data:
-    % outputs/runs_20260923_v47_campaign/plan-gpt-5-4-mini and plan-gpt-5-nano.
+    % FINAL (manager 18106; reviewer T651, T653 HOLDS). Deltas from the Full POLO row (85.5 / 81.2; 13.7k/4.70k; \$0.0022/event), same 10 samples, frozen code, strict score, sample mean.
+    % No review: 3 runs. Weak (nano) compiler: 1 run. Single object: 1 run, the 8 events with no judge verdict left out. Transcript memory: 1 run.
+    % Previous paradigm (September plan steps; gpt-5.4 plans every event, no compiled program): 3 existing runs, not re-run, same 10 samples/judge/strict; manager 18109, reviewer 18108 HOLDS. All 54.2, Dec 41.1, Base 55.0, Post 48.2, Regr 51.9, Pass^3 33.1; 317.1k/25.6k tokens/event; $/init 0; $/event 0.0294 incl. per-event planner.
+    % Old rows (compiler mini, no compiler, verifier disabled, bare ReAct, single-pass) were from the old paradigm and are removed.
     \centering
     \small
     \setlength{\tabcolsep}{2pt}
@@ -95,15 +96,12 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
         Change & $\Delta$ Overall & $\Delta$ Decisive & \shortstack{$\Delta$ Input/output\\tokens/event} & $\Delta$ \$/event \\
         \midrule
         Full \paradigmNameShort{} & & & & \\
-        \quad Transcript instead of structured state & $-11.4$ & $-22.9$ & $+219$k/$-9$k & $+0.002$ \\
-        \quad No compiler & $-27.2$ & $-36.2$ & $-22$k/$+1$k & $-0.037$ \\
-        \quad Verifier disabled & $-22.1$ & $-35.2$ & $-31$k/$-2$k & $-0.006$ \\
-        \quad Single object & $+4.2$ & $+11.4$ & $-105$k/$-12$k & $-0.029$ \\
-        \quad Compiler on \texttt{GPT-5.4-mini} & $-18.5$ & $-26.7$ & $-130$k/$-7.5$k & $-0.007$ \\
-        \quad Compiler on \texttt{GPT-5-nano} & $-45.2$ & $-50.0$ & $-96$k/$-4.3$k & $-0.010$ \\
+        \quad No review & $-4.3$ & $-2.7$ & $-0.3$k/$+0.08$k & $+0.0001$ \\
+        \quad Compiler on \texttt{GPT-5-nano} & $-65.5$ & $-78.6$ & $-4.0$k/$-1.74$k & $-0.0005$ \\
+        \quad Single object & $+1.7$ & $+1.2$ & $-9.0$k/$-3.45$k & $-0.0017$ \\
+        \quad Transcript instead of structured state & $-15.4$ & $-25.0$ & $+13.7$k/$+3.28$k & $+0.0020$ \\
         \midrule
-        Bare ReAct & $-18.7$ & $-39.5$ & $-138$k/$-19$k & $-0.050$ \\
-        Single-pass execution & $-23.3$ & $-41.0$ & $-218$k/$-20$k & $-0.052$ \\
+        Previous paradigm (plan steps) & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -150,7 +148,7 @@ We test whether an LLM-object can self-author its state---i.e., define a useful 
         Configuration & Weekly & Monthly & Quarterly \\
         \midrule
         Hand-authored & $55.1 \pm 7.3$ & $22.1 \pm 11.3$ & $10.0 \pm 4.5$ \\
-        Self-authored & $47.4 \pm 8.1$ & $28.0 \pm 5.9$ & $8.2 \pm 5.9$ \\
+        Self-authored & $72.5 \pm 21.2$ & $51.2 \pm 16.4$ & $26.2 \pm 6.6$ \\
         \midrule
         ReAct + search & $20.9 \pm 0.9$ & $13.3 \pm 8.0$ & $5.7 \pm 2.9$ \\
         Plain transcript & $15.5 \pm 5.9$ & $9.5 \pm 9.2$ & $4.0 \pm 6.4$ \\

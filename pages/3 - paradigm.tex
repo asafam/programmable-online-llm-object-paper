@@ -49,16 +49,20 @@ The design goal is \emph{history independence}: handling depends only on the def
 \end{figure}
 
 \paragraph{Message handling.}
+% route
+Upon an incoming message, the runtime calls an LLM, the router, to classify the message kind and select the program to run. A message kind is analogous to a function signature and its docstring: it describes what a method does and the messages it accepts. 
 % compile & verify
-Upon an incoming message, the runtime classifies it by kind and compiles a program for that kind if it has not been seen before. The NL instructions in the object's definition are the blueprints for programs that handle messages. The harness runtime, in the role of the compiler, generates a code program for each kind of message, and the verifier checks that it is consistent with the definition. The compiled program is cached for reuse on future messages of that kind.
+If the message kind is new, the runtime compiles a program for it. The NL instructions in the object's definition are the blueprints for programs that handle messages. The runtime calls an LLM, the compiler, that reads the instructions and generates a code program for each kind of message.
+The verifier, another LLM call, checks that it is consistent with the definition. The compiled program is cached for reuse on future messages of that kind.
+After the program is compiled and verified it is cached for reuse on future messages of that kind. 
 % execute
-Once the compiled code-program is given per the message kind, the object's runtime, in the role of the executor, executes the program with the message and the object's current state as inputs. 
+Once the compiled code-program is given per the message kind, the object's runtime, in the role as the executor, executes the program with the message and the object's current state as inputs. 
 The program can call APIs in the code, read and update the object's state, send messages to other LLM-objects, or create new objects.
-To read an NL message, whether the input or one from a peer object received during the execution, the program calls the small model for one narrow job at a time, such as extracting a value or answering a yes/no question. The program decides when to ask and what to do with the answer.
+Each compiled program is one typed function. It declares the object's state as a typed record and takes the message and the state as inputs, together with a few typed parameters that each carry a one-line description. Before the program runs, a single call to the small model reads the values of all parameters from the message, and from the original message of the chain when the message is a forwarded one. A parameter whose name matches a data field the sender attached takes that value directly, without a model call. The harness then calls the function like any other. During the execution, a program can still call the small model for one narrow job, such as answering a yes/no question about a message. The program decides when to ask and what to do with the answer.
 When the execution is complete, the harness collects any reply from the executor and returns it to the sender. The state is saved for the next message handling, and the processing trace is discarded.
 Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling} gives the full procedure (Algorithm~\ref{alg:handling:full}).
 % strong model for compile & verify, small model for execute
-Compilation and verification run once per message kind, while execution runs on every message of that kind. We therefore use a strong LLM to compile and verify, paid for once per kind, and a small LLM to execute, so each message costs only a small-LLM call.
+Compilation and verification run once per message kind, while execution runs on every message of that kind. We therefore use a strong LLM to compile and verify, paid for once per kind, and a small LLM to route and execute, so each message costs only a small-LLM call. The cost of compilation and verification is amortized over all messages of that kind.
 
 \paragraph{Emitters and external events.}
 LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. 
