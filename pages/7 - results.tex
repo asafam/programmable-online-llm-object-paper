@@ -138,7 +138,7 @@ Appendix Table~\ref{tab:results:ablation-cost} also gives the change in cost per
 We test whether an LLM-object can self-author its state---i.e., define a useful state structure without a developer specifying its fields, comparing both state authoring approaches under the same bookkeeping instructions. Baselines are our own ReAct + search, plain transcript, and no-memory agents.
 
 \begin{table}[t]
-\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores. Weekly and monthly authored-state runs build separate memories. Quarterly runs repeat answering over one memory, so their intervals cover answering variation only.}
+\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores. Weekly and monthly authored-state runs build separate memories. Quarterly runs repeat answering over one memory, so their intervals cover answering variation only. $^\dagger$Framework baselines (gpt-5-nano, one run per persona) differ from the rows above: 9 personas instead of 8 (CrewAI monthly and quarterly: 3), one Gemini judge instead of the three-judge panel, and a short generic task text instead of our specific rules. Their intervals are 95\% $t$-intervals over personas. OpenClaw is not reported (setup fault).}
 \label{tab:results:memora}
     \centering
     \normalsize
@@ -153,6 +153,10 @@ We test whether an LLM-object can self-author its state---i.e., define a useful 
         ReAct + search & $20.9 \pm 0.9$ & $13.3 \pm 8.0$ & $5.7 \pm 2.9$ \\
         Plain transcript & $15.5 \pm 5.9$ & $9.5 \pm 9.2$ & $4.0 \pm 6.4$ \\
         No memory & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        \midrule
+        CrewAI$^\dagger$ & $11.1 \pm 2.6$ & $3.3 \pm 14.4$ & $6.7 \pm 28.7$ \\
+        LangGraph$^\dagger$ & $2.2 \pm 2.6$ & $3.3 \pm 7.7$ & $0.0 \pm 0.0$ \\
+        Letta$^\dagger$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
         \bottomrule
     \end{tabular}
     
