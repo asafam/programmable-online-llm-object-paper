@@ -64,6 +64,12 @@ Algorithm~\ref{alg:handling} summarizes the process. Appendix~\ref{app:handling}
 % strong model for compile & verify, small model for execute
 Compilation and verification run once per message kind, while execution runs on every message of that kind. We therefore use a strong LLM to compile and verify, paid for once per kind, and a small LLM to route and execute, so each message costs only a small-LLM call. The cost of compilation and verification is amortized over all messages of that kind.
 
+\paragraph{Why not LLM code generation?}
+LLM-objects give three things that a program generated once from a specification does not.
+First, \emph{inputs the program did not expect}. Generated code handles only the kinds of input it was generated for, and other inputs can crash it or cause a silent bug. A request for a polka-dot pattern instead of stripes on an existing dress order is neither a new order nor a cancellation. When a message matches no previously seen kind, the runtime ad-hoc compiles a new program for that kind and handles it.
+Second, \emph{state migration}. A data schema migration (e.g., changing allowance tracking per category, not per student) can break other components that read the same fields, and in complex systems this is hard to manage. An LLM-object keeps its state private, so a change to one object does not affect the others.
+Third, \emph{live changes without redeployment}. Changing a running system without downtime usually requires a high-availability environment, which few systems have, and the alternative, patching code in place (a.k.a monkey patching), is risky. In \paradigmNameShort{}, a change is a message to a running object. The object migrates its state and regenerates the affected programs. Messages that arrive in the meantime wait in its mailbox and are handled under the new definition, while the other objects keep running.
+
 \paragraph{Emitters and external events.}
 LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. 
 An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
