@@ -9,8 +9,8 @@ It is also live: it can be modified while running without restart or state loss.
 % benchmark
 We build \benchmarkName, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on accumulated data across the entire history of the workflow, and on rule changes arriving mid-stream.
 % results
-On \benchmarkName{}, \paradigmNameShort{} outperforms agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw), and replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 22.9 points.
-On Memora, an external long-term memory benchmark, a self-authored state schema is not distinguishable from one written by a developer, and both score above transcript-based baselines.
+On \benchmarkName{}, \paradigmNameShort{} outperforms agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw), and replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
+On Memora, an external long-term memory benchmark, \paradigmNameShort{} with a self-authored state schema matches the performance of a hand-authored state schema, and both outperform the baselines and transcript-based memory.
 % artifacts
 The code, benchmark, and generator are released.\footnote{\url{https://anonymous.4open.science/r/programmable-online-llm-objects-FC4E/}}
 \end{abstract}
