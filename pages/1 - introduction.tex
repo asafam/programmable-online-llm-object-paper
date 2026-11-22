@@ -10,7 +10,7 @@ LLM-objects are a live, persistent, stateful program entities that can be define
 We target specific type of programs: long-running workflows, automations, policies, and other processes defined and modified in NL while running.
 
 % differentiation from existing agents
-Agents run for long periods and accept new instructions while running, and we build on both.
+Agents run on long horizon tasks and accept new instructions while running, and we build on both.
 However, they keep the past as record---a transcript, notes, or retrieved past interactions.
 At every message the agent reasons on what happened in the past, even if it is not relevant for the current decision. 
 This is expensive and slow: each message handling requires an LLM inference, with a growing memory footprint. 
@@ -62,12 +62,19 @@ Maya submits a \$200 expense. Her total is \$180, so the expense is approved and
 With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, count each once, sum, and compare at each decision. The \texttt{Student Allowance} object holds Maya's number and reads it. 
 The program can also change while running. An administrator sends an NL message: \emph{``Raise the allowance for students' first conference to \$600.''}. This changes the object's instructions without restarting the program or losing its state. Under the new rule, the same objects approve the held expense, cancel its review, complete its payment, and update Maya's total to \$580.
 
-We build \benchmarkName{} to measure the difference. 
-Its samples are stateful, long-horizon workflows derived from real automation scenarios on Zapier. 
-Events arrive as independent invocations with no history attached. Each sample includes different kinds of events. 
-Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway. 
-On the evaluated subset, \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions. The highest baseline scores are 36.2\% and 15.9\%, respectively (Section~\ref{sec:results:workmem}). The baselines come from an earlier set of workflows, so the comparison is indicative. One limit remains: the \paradigmNameShort{} row comes from ten workflows and three runs, and one of the runs is a composite of runs on different versions of the system (Table~\ref{tab:live-modification}).
+We build \benchmarkName{} to measure the difference.
+Its samples are stateful, long-horizon workflows derived from real automation scenarios on Zapier.
+Events arrive as independent invocations with no history attached, and each sample mixes several kinds of events.
+Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway.
+\paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions, against 36.2\% and 15.9\% for the best of eight agent configurations on the same model, at 14\% of its tokens per event (Section~\ref{sec:results:workmem}).
+Given a frontier model at run time, the best baseline reaches 78.2\% on state-dependent decisions; \paradigmNameShort{} reaches 81.2\% with the small model, at a tenth of the cost per event.
+Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
 
-We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM can define a useful state structure without a developer specifying its fields. We compare self-authored and hand-authored state under the same bookkeeping instructions. Neither is reliably better than the other, and both have higher mean scores than our single-agent baselines across the three evaluated durations.
+We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM-object can define a useful state structure without a developer specifying its fields.
+We compare self-authored and hand-authored state under the same bookkeeping instructions.
+Neither is reliably better than the other, and both score above the same four agent frameworks and transcript-based memory across the three evaluated durations.
 
-Our contributions are threefold: (1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, with state carrying the semantics of program variables, (2) a runtime with object-owned state, asynchronous messages, and objects defined and modified in NL, released as software, and (3) \benchmarkName{}, a workflow benchmark whose decisive events require state accumulated across earlier events.
+Our contributions are threefold: 
+(1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, handling each input with code generated from an NL definition and holding state with the semantics of program variables, 
+(2) a runtime with object-owned, self-authored state, generated per-kind programs, asynchronous messages, and objects defined and modified in NL, released as software, 
+and (3) \benchmarkName{}, a workflow benchmark whose decisive events require state accumulated across earlier events.
