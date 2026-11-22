@@ -3,14 +3,13 @@ The dominant paradigm for building software with LLMs is agent-assisted code gen
 We ask not whether LLMs can produce software, but whether they can \emph{be} it.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 % an LLM-object
-An LLM-object generates a code program for each kind of input when that kind first arrives, and executes it, instead of an expensive LLM-inference on every message.
-It holds a persistent, structured, private, and self-authored state with the semantics of program variables, in place of transcript-based memory.
-It is also live: it can be modified while running without restart or state loss. 
+An LLM-object generates a code program for each kind of input when that kind first arrives and runs it on every later input of that kind, calling an LLM only to extract what the code needs from the input, rather than reasoning over its history on every message.
+It holds a persistent, structured, private, and self-authored state with the semantics of program variables: the object derives its state schema from its own definition, and revises it when the definition changes.
 % benchmark
 We build \benchmarkName, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on accumulated data across the entire history of the workflow, and on rule changes arriving mid-stream.
 % results
-On \benchmarkName{}, \paradigmNameShort{} outperforms agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw), and replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
-On Memora, an external long-term memory benchmark, \paradigmNameShort{} with a self-authored state schema matches the performance of a hand-authored state schema, and both outperform the baselines and transcript-based memory.
+On \benchmarkName{}, \paradigmNameShort{} outperforms agent frameworks representing four memory strategies (LangGraph, Letta, CrewAI, and OpenClaw) at 14\% of the best baseline's tokens per event, and matches the accuracy of the best baseline run on a frontier model at a tenth of its cost per event.
+On Memora, an external long-term memory benchmark, \paradigmNameShort{} with a self-authored state schema matches a hand-authored one, and both outperform the same four agent frameworks and transcript-based memory.
 % artifacts
 The code, benchmark, and generator are released.\footnote{\url{https://anonymous.4open.science/r/programmable-online-llm-objects-FC4E/}}
 \end{abstract}
