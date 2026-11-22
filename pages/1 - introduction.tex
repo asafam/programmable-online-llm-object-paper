@@ -9,13 +9,21 @@ Under this paradigm, an object is an LLM powered component that is defined in NL
 LLM-objects are a live, persistent, stateful program entities that can be defined and modified in NL while running. Each object has its own private state, which it can read and update in response to messages from other objects. The state is structured, self-authored, and persistent: the object derives its schema from its NL definition and can revise it when the definition changes.
 We target specific type of programs: long-running workflows, automations, policies, and other processes defined and modified in NL while running.
 
+% differentiation from existing agents
+Agents run for long periods and accept new instructions while running, and we build on both.
+However, they keep the past as record---a transcript, notes, or retrieved past interactions.
+At every message the agent reasons on what happened in the past, even if it is not relevant for the current decision. 
+This is expensive and slow: each message handling requires an LLM inference, with a growing memory footprint. 
+Multi-agents systems just propel the problem: more agents means more messages, more inferences, more time, and longer transcripts.
+We argue that programs need a different discipline: a structured and persistent state that is updated with each message and read to make decisions, and handling done by generated code, with the LLM called only to turn an NL input into what the code needs.
 
 % differentiation from code generation
-This differs from LLM code generation, where the generated program is the software artifact.
-In \paradigmNameShort{}, the NL definition is the program, and the code is only how it runs.
-This gives two main advantages over generated code.
-First, the LLM-object has no rigid schema to migrate: when the NL definition changes, the object restructures its persistent state schema, keeps its existing values, and regenerates only the affected programs, without a restart.
-Second, an input of a kind that the program did not expect does not crash it or cause a silent bug: the runtime compiles a new program for that kind.
+Where a process is fully specified and fixed, generated code is cheaper, faster, and more reliable than any LLM.
+\paradigmNameShort{} is for the processes that are not: the inputs arrive in NL, the rules are written in NL by people who do not write code, and the rules change while the process runs.
+In \paradigmNameShort{}, the NL definition is the program, and code is generated from it (and discarded when the definition changes).
+When the definition changes, the object revises its state schema, persists its existing values, and regenerates only the affected code, without a restart.
+An input of a kind that the program did not expect does not crash it or cause a silent bug: the runtime generates a new code program for that kind.
+And the program is live: it can be modified while running, without a restart or state loss.
 
 % how it works
 Upon an NL input the LLM-object generates a program based on its definition and invokes it. In the generated code, the program can read and update the object's state, send messages to other LLM-objects, or create new objects. The program can also call an LLM to extract information from the input.
