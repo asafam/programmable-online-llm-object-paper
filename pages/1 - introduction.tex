@@ -5,9 +5,9 @@ Large language models (LLMs) have become the dominant tool for generating code f
 
 % agents can be software but they are not built for it in cases
 LLM-based agents are a common approach to this question~\citep{autogen,crewai,langgraph,claudecode,cursor,codex}. 
-The agents run the process itself: they accept NL instructions, call tools, run over long horizons, and can be modified while running. 
+The agents run the process themselves: they accept NL instructions, call tools, run over long horizons, and can be modified while running. 
 However, these agents keep the past as record---a transcript, notes, or retrieved past interactions. Each message handling requires an LLM inference over a record that keeps growing with every message, even if some of the records are irrelevant to the current message.
-So the handlings become more expensive and slower over time, and the agent can be inconsistent: two different histories that lead to the same current state can produce different outputs.
+So, the handlings becomes more expensive and slower over time, and the agent can be inconsistent: two different histories that lead to the same current state can produce different outputs.
 We argue that programs need a different discipline: a structured and persistent state that is updated with each message and read to make decisions, and handling done by generated code, with the LLM called only to turn an NL input into what the code needs.
 
 % proposition
@@ -21,7 +21,7 @@ First, it has a memory discipline: each object holds a private, structured, pers
 Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. Where a rule counts over a window, the state keeps the dated entries that window needs and nothing else. Transcript- and notes-based memory instead keep the full record of what happened. To answer how much Maya has spent, such an agent must find the relevant expenses in that record and sum them again.
 
 % 2) handling messages via generated code, not LLM inference
-Second, LLM-objects call code programs to to handle messages, not by LLM inference over the entire history.
+Second, LLM-objects call code programs to handle messages, not by LLM inference over the entire history.
 Upon an NL input, an LLM-object generates a program based on its definition for that kind of input (e.g., a request for expense approval, or an update to an existing request) and invokes it. 
 The program reads and updates the object's state, sends messages to other LLM-objects, creates new objects, and call an LLM to turn the NL input into the values the code needs.
 Later inputs of the same kind reuse the program.
@@ -39,7 +39,7 @@ Under this paradigm, LLMs can be the software---when organized as
     \centering
     \includegraphics[width=1.0\linewidth]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
     \caption{\textbf{Self-authored, structured, persistent state in a live program of LLM-objects.}
-    Each object derives its state schema from its NL instructions and retains updated values between events, not messages history.
+    Each object derives its state schema from its NL instructions and retains updated values between events, not message history.
      An NL message changes the allowance rule while the program runs, and the same objects use their retained state to approve and pay a previously held expense. Orange arrows: active message. Shaded fields: state updates. Bottom: self-authored state versus transcript memory.}
     \label{fig:intro:timeline}
 \end{figure}
@@ -53,11 +53,11 @@ LLM-objects also add the properties of software: state with semantics of program
 These make \paradigmNameShort{} appealing for long-running workflows, automations, and policies, such as request approval, support escalation, or order handling. In these processes, the inputs arrive in NL, the rules are written in NL by people who do not write code, and the rules change while the process runs.
 
 % example
-Figure~\ref{fig:intro:timeline} illustrates one the the differentiators: the LLM-object private, structured, persistent state via a small example. 
+Figure~\ref{fig:intro:timeline} illustrates one the differentiators: the LLM-object private, structured, persistent state via a small example. 
 A department reimburses students within a \$500 per-conference allowance and a \$10,000 annual budget. 
 Five objects share the work: \texttt{Expense Approver} coordinates decisions, \texttt{Student Allowance} tracks spending per conference, \texttt{Department Budget} holds the remaining budget, \texttt{Financial Coordinator} queues exceptions, and \texttt{Payments} pays approved expenses. 
 Maya submits a \$200 expense. Her total is \$180, so the expense is approved and \texttt{Student Allowance} updates her total to \$380. When she submits another \$200 for the same conference, approving it would exceed \$500. The expense is held for review and her total remains \$380. 
-With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, count each once, sum, and compare at each decision. Whereas, the \texttt{Student Allowance} LLM-object holds Maya's number and reads it. 
+With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, count each once, sum, and compare at each decision. Whereas the \texttt{Student Allowance} LLM-object holds Maya's number and reads it. 
 The program can also change while running. An administrator sends an NL message: \emph{``Raise the allowance for students' first conference to \$600.''}. This changes the object's instructions without restarting the program or losing its state. Under the new rule, the same objects approve the held expense, cancel its review, complete its payment, and update Maya's total to \$580.
 
 We build \benchmarkName{} to measure the difference.
@@ -65,7 +65,7 @@ Its samples are stateful, long-horizon workflows derived from real automation sc
 Events arrive as independent invocations with no history attached, and each sample mixes several kinds of events.
 Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway.
 \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions, against 36.2\% and 15.9\% for the best of eight agent configurations on the same model, at 14\% of its tokens per event (Section~\ref{sec:results:workmem}).
-Given a frontier model at run time, the best baseline reaches 78.2\% on state-dependent decisions; \paradigmNameShort{} reaches 81.2\% with the small model, at a tenth of the cost per event.
+Given a frontier model at runtime, the best baseline reaches 78.2\% on state-dependent decisions; \paradigmNameShort{} reaches 81.2\% with the small model, at a tenth of the cost per event.
 Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
 
 We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM-object can define a useful state structure without a developer specifying its fields.
