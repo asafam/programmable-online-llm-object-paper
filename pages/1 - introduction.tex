@@ -4,36 +4,36 @@
 Large language models (LLMs) have become the dominant tool for generating code from natural language (NL) specifications, with remarkable success~\citep{chen2021evaluating,li2022competition,ziegler2022productivity,yang2024swe,kessel2024morescent}. But rather than having LLMs \emph{produce} software, we ask: can LLMs \emph{be} the software?
 
 % agents can be software but they are not built for it in cases
-LLM-based agents are a common approach to this question~\citep{autogen,crewai,langgraph,claudecode,cursor,codex}. 
+LLM-based agents are a common approach to this question~\citep{openclaw,autogen,crewai,langgraph}. 
 The agents run the process themselves: they accept NL instructions, call tools, run over long horizons, and can be modified while running. 
-However, these agents keep the past as record---a transcript, notes, or retrieved past interactions. Each message handling requires an LLM inference over a record that keeps growing with every message, even if some of the records are irrelevant to the current message.
-So, the handlings becomes more expensive and slower over time, and the agent can be inconsistent: two different histories that lead to the same current state can produce different outputs.
-We argue that programs need a different discipline: a structured and persistent state that is updated with each message and read to make decisions, and handling done by generated code, with the LLM called only to turn an NL input into what the code needs.
+However, these agents keep a log of past events: a transcript, notes, or retrieved past interactions. Each message handling requires an LLM inference over that log, which keeps growing with every message, even if most of it is irrelevant to the current message.
+As the log grows, the handling becomes slower, more expensive, and more error-prone, and the agent can be inconsistent: a decision should depend only on the input and on the values its rules need, but it also depends on the log, so the same input with the same values can get a different decision.
 
 % proposition
 We propose a different kind of entity: \emph{LLM-objects}. 
-Like a standard agent, it is defined using NL instructions, it runs over long horizons, and it can be modified while running.
-It differs from an agent in two ways: it keeps a state instead of a record of the past, and it handles messages with generated code instead of LLM inference.
+Like a standard agent, an LLM-object is defined using NL instructions, it runs over long horizons, and it can be modified while running.
+It differs from an agent in two ways: it keeps a state instead of a log of the past, and it handles messages with generated code instead of LLM inference over that log.
 
 % Different from traditional agents
 % 1) memory discipline: structured, persistent, self-authored state
 First, it has a memory discipline: each object holds a private, structured, persistent, and \emph{self-authored} state. The object derives its state schema from its NL definition, without a developer specifying its fields, and can revise it when the definition changes.
-Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. Where a rule counts over a window, the state keeps the dated entries that window needs and nothing else. Transcript- and notes-based memory instead keep the full record of what happened. To answer how much Maya has spent, such an agent must find the relevant expenses in that record and sum them again.
+Traditional programs use variables to hold the values they need to run. In \paradigmNameShort{}, state serves the same purpose. Each message handling rewrites the values its rules need and discards the processing trace. The updated state is all that survives an event. 
+Transcript- and notes-based memory instead keep the full record of what happened. 
+For example, to answer how much a student has spent, such an agent must find the relevant expenses in that record and sum them again, while the object reads one number (Figure~\ref{fig:intro:timeline}).
 
 % 2) handling messages via generated code, not LLM inference
-Second, LLM-objects call code programs to handle messages, not by LLM inference over the entire history.
+Second, LLM-objects handle messages with generated code, not with LLM inference over the entire history.
 Upon an NL input, an LLM-object generates a program based on its definition for that kind of input (e.g., a request for expense approval, or an update to an existing request) and invokes it. 
-The program reads and updates the object's state, sends messages to other LLM-objects, creates new objects, and call an LLM to turn the NL input into the values the code needs.
+The program reads and updates the object's state, sends messages to other LLM-objects, creates new objects, and calls an LLM only to turn the NL input into the values the code needs.
 Later inputs of the same kind reuse the program.
-An input of a kind that the program did not expect does not crash it or cause a silent bug: the runtime generates a new code program for that kind.
+An input of a kind that the object did not expect does not crash it or cause a silent bug: the runtime generates a new code program for that kind.
 When the definition changes, the object revises its state schema, persists its existing values, and regenerates only the affected code, without a restart.
 
 % design concepts
 LLM-objects are inspired by objects in object-oriented programming (OOP) and by the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}.
-Like OOP objects, they are persistent, encapsulate domain logic, keep private state, and communicate by message passing. 
-Objects borrow their computational model from object-oriented programming and the actor model: in response to a message, an object can update its state, send messages, and also create new LLM-objects. Programs are also live, or \emph{online}: an object can be modified through the same message interface, while running, without restart or state loss.
-We call this paradigm \emph{\paradigmName{}} (\paradigmNameShort{}). 
-Under this paradigm, LLMs can be the software---when organized as 
+Like OOP objects, they are persistent, encapsulate domain logic, keep private state, and communicate by message passing: in response to a message, an object can update its state, send messages, and also create new LLM-objects. 
+Programs are also live, or \emph{online}: an object can be modified through the same message interface, while running, without restart or state loss.
+We call this paradigm \emph{\paradigmName{}} (\paradigmNameShort{}).
 
 \begin{figure}[!t]
     \centering
@@ -48,23 +48,20 @@ Under this paradigm, LLMs can be the software---when organized as
 \paradigmNameShort{} is not meant to replace standard software.
 Where a process is fully specified and fixed, generated code is cheaper, faster, and more reliable than any LLM.
 \paradigmNameShort{} is for the processes that are not: the inputs arrive in NL, the rules are written in NL by people who do not write code, and the rules change while the process runs.
-LLM-objects keep the properties that make agents appealing: defined and modified in NL, accept NL inputs, adapt to inputs no one anticipated, and change while running without state loss.
-LLM-objects also add the properties of software: state with semantics of program variables, and handling by reusable code with LLM only called to extract values from the input.
-These make \paradigmNameShort{} appealing for long-running workflows, automations, and policies, such as request approval, support escalation, or order handling. In these processes, the inputs arrive in NL, the rules are written in NL by people who do not write code, and the rules change while the process runs.
+LLM-objects keep the properties that make agents appealing: they are defined and modified in NL, accept NL inputs, adapt to inputs no one anticipated, and change while running without state loss.
+LLM-objects also add the properties of software: state with the semantics of program variables, and handling by reusable code, with the LLM called only to extract values from the input.
+These make \paradigmNameShort{} appealing for long-running workflows, automations, and policies, such as request approval, support escalation, or order handling.
 
 % example
-Figure~\ref{fig:intro:timeline} illustrates one the differentiators: the LLM-object private, structured, persistent state via a small example. 
-A department reimburses students within a \$500 per-conference allowance and a \$10,000 annual budget. 
-Five objects share the work: \texttt{Expense Approver} coordinates decisions, \texttt{Student Allowance} tracks spending per conference, \texttt{Department Budget} holds the remaining budget, \texttt{Financial Coordinator} queues exceptions, and \texttt{Payments} pays approved expenses. 
-Maya submits a \$200 expense. Her total is \$180, so the expense is approved and \texttt{Student Allowance} updates her total to \$380. When she submits another \$200 for the same conference, approving it would exceed \$500. The expense is held for review and her total remains \$380. 
-With transcript-based memory, the agent must scan the record, filter Maya's expenses for this conference, count each once, sum, and compare at each decision. Whereas the \texttt{Student Allowance} LLM-object holds Maya's number and reads it. 
-The program can also change while running. An administrator sends an NL message: \emph{``Raise the allowance for students' first conference to \$600.''}. This changes the object's instructions without restarting the program or losing its state. Under the new rule, the same objects approve the held expense, cancel its review, complete its payment, and update Maya's total to \$580.
+Figure~\ref{fig:intro:timeline} shows a small program that reimburses students within a \$500 per-conference allowance.
+To decide on Maya's second expense, an agent must find her earlier expenses for this conference in its log and sum them again, whereas the \texttt{Student Allowance} object reads her total, \$380, from its state.
+When an administrator raises the allowance to \$600 in NL, the same objects approve the expense that was held for review and update her total to \$580, without a restart or state loss.
 
 We build \benchmarkName{} to measure the difference.
 Its samples are stateful, long-horizon workflows derived from real automation scenarios on Zapier.
 Events arrive as independent invocations with no history attached, and each sample mixes several kinds of events.
 Correct handling requires running totals measured against caps, counts that reset each week or month, and rules changed midway.
-\paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions, against 36.2\% and 15.9\% for the best of eight agent configurations on the same model, at 14\% of its tokens per event (Section~\ref{sec:results:workmem}).
+\paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent decisions, against 36.2\% and 15.9\% for the best of eight configurations of four agent frameworks on the same model, at 14\% of that configuration's tokens per event (Section~\ref{sec:results:workmem}).
 Given a frontier model at runtime, the best baseline reaches 78.2\% on state-dependent decisions; \paradigmNameShort{} reaches 81.2\% with the small model, at a tenth of the cost per event.
 Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
 
