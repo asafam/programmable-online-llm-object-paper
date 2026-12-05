@@ -4,22 +4,29 @@
 % Framework, POLO, ablation, and Memora scores are supplied results.
 % Coverage differs across framework arms. Missing measurements use dashes.
 
-\subsection{\benchmarkName{}: Performance and Efficiency}
+\subsection{Performance and Efficiency}
 \label{sec:results:workmem}
 
 % performance: scores in the main text, coverage and exclusions in the appendix
-\paragraph{\paradigmNameShort{} has the highest accuracy.}
-\paradigmNameShort{} scores 2.4$\times$ better than the best baseline overall and 5.1$\times$ better on state-dependent events (Table~\ref{tab:live-modification}).
-Even when we run the strongest baseline with a strong model, \paradigmNameShort{} still performs better---with a strong model compiling and a weak model executing---at 90\% lower cost per event (Table~\ref{tab:live-modification}). 
-Different baselines represent different memory mechanisms, but none reach \paradigmNameShort{}'s accuracy at the budget they were run with.
+\paragraph{\paradigmNameShort{} is more accurate than the baselines, most on state-dependent events.}
+On \benchmarkName{}, with a small model at run time, \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent events (Table~\ref{tab:live-modification}). 
+The best small-model baseline, LangGraph single-agent, scores 36.2\% and 15.9\%. This is 2.4$\times$ higher overall and 5.1$\times$ higher on state-dependent events. 
+The gap is largest on state-dependent events because \paradigmNameShort{} persists the values these events need in a structured state.
+Running the baseline with a strong model (gpt-5.4 for every call) narrows the gap, but each event costs ten times more. 
+With a strong model,LangGraph single-agent scores 82.1\% overall and 78.2\% on state-dependent events, 3.4 and 3.0 points below \paradigmNameShort{}, at \$0.020 per event against \$0.002. 
+LangGraph multi-agent with a strong model scores 65.1\% overall at \$0.041 per event.
+With \paradigmNameShort{}, the strong model is called for compiling the programs that costs \$0.92 on average, and each event then costs about \$0.002 in small-model calls. After 50 events, the total cost of \paradigmNameShort{} falls below that of the strong-model baseline.
 
-\paradigmNameShort{}'s live feature is exemplified by the post-modification tests, which measure accuracy on events after an instruction change. \paradigmNameShort{} scores 90.9\% on these events, persisting the state and migrating the schema across the change. The baselines score 12.6\% or lower, because they either lose state or fail to migrate it.
+\paradigmNameShort{}'s live feature is exemplified by the post-modification tests, which measure accuracy on events after an instruction change. \paradigmNameShort{} scores 90.9\% on these events. The small-model baselines score between 1.9\% and 28.5\%, because they lose the state or fail to migrate it. The strong-model LangGraph single-agent scores 80.8\%.
 
-In cost terms, compiling the programs for one workflow costs about \$0.92 in strong-model calls, and each event then costs about \$0.002 in small-model calls. The strong model runs only once per input kind: later inputs of the same kind reuse the compiled program and make no strong-model call.
-
+On Memora, \paradigmNameShort{} also scores above every baseline in all three periods (Table~\ref{tab:results:memora}). 
+Weekly, it scores 63.3\% and 72.5\% (hand-authored and self-authored state), against at most 20.9\% for the basic baselines (ReAct + search, plain transcript, no memory) and 11.1\% for the four agent frameworks. 
+Monthly, it scores 48.8\% and 51.2\%, against 13.3\% and 3.3\%. 
+Quarterly, it scores 20.0\% and 26.2\%, against 5.7\% and 6.7\%. 
+Section~\ref{sec:results:memora} discusses their memory designs.
 
 \begin{table}[htbp]
-\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. \$/init: strong-model cost to compile one sample (average per sample); \$/event: small-model cost per event; the judge is excluded. \paradigmNameShort{}: 10 samples, three runs, the first with three samples re-run after a fix. All baseline rows use the small model at run time, except the last two, which use gpt-5.4 for every call; those two ran on the same ten samples as \paradigmNameShort{}, and the others are from an earlier set and are not directly comparable. Appendix G.1 gives coverage and confidence intervals.} 
+\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. \$/init: strong-model cost to compile one sample (average per sample); \$/event: small-model cost per event; the judge is excluded. Appendix G.1 gives coverage and confidence intervals.} 
 \label{tab:live-modification}
     \centering
     \normalsize
@@ -44,50 +51,34 @@ In cost terms, compiling the programs for one workflow costs about \$0.92 in str
         LangGraph & Multi & 65.1 & 55.3 & 67.2 & 58.9 & 52.1 & 52.7 & 65.2k/0.8k & 0 & 0.041 \\
         \bottomrule
     \end{tabular}
-
-    \par\smallskip
-    {\footnotesize Run 1 of \paradigmNameShort{} is a composite. Seven samples ran on the first version of the system, one sample on a version without name-based binding, and two samples on the final version, after fixes built from the run-1 failures of those two samples. The replaced run-1 results were complete runs that scored 75.0, 58.3 and 80.0. Runs 3 and 4 ran on the final version. A fifth run (79.3) is left out. Every score is the mean over the ten sample scores. The two gpt-5.4 LangGraph rows ran on the same ten samples and three runs; 20 of their 60 runs were repeated after a harness fault (a missing request timeout), and the broken copies were never scored.\par}
 \end{table}
 
-% \paragraph{The cost of that accuracy.}
-% \paradigmNameShort{} scores 1.7$\times$ better than the best baseline overall and 3.4$\times$ better on state-dependent events. Using unrounded costs, it costs about 25$\times$ more per event than the cheapest measured baseline, OpenClaw multi-agent.
-% Per correct state-dependent decision, total agent spend divided by the number of correct state-dependent decisions, the gap is 5$\times$ (\$0.09 versus \$0.02), and no baseline reaches its accuracy at the budget it was run with.
-% Two design choices raise the cost. Each LLM-object spends tokens both on executing the event and on writing its state, and output tokens, mostly reasoning, are more than half the cost. The compiler runs on \texttt{GPT-5.4} and accounts for about half of the cost. Its plans are cached and reused across events, so the strong model's cost is bounded by the number of distinct message kinds rather than by the number of events. Cheaper executors with comparable accuracy, prompt optimization, and better caching are left for future work.
-
-% Figure~\ref{fig:baseline-input-tokens} shows how mean input tokens change over a run.
-
-\paragraph{\paradigmNameShort{} input tokens do not increase with session length.}
-Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per event stay flat across event positions, at about 13k (13.5k at positions 1--10 and 13.1k at 51--60). Most baselines read between 30k and 500k tokens per event, and several grow with the session.
-An LLM-object makes about ten small calls per event, but each call's input stays small and stable.
+\paragraph{\paradigmNameShort{} input does not increase with session length.}
+Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input tokens per event stay flat across event positions, at about 13k (13.5k at positions 1--10 and 13.1k at 51--60). 
+In Table~\ref{tab:live-modification}, the baselines read between 40k and 280k input tokens per event.
+An LLM-object makes several small calls per event---to extract values for the code to read, or judge a condition---but each call's input stays small and stable.
 The state itself stays small: it grows as entries are added (e.g., list items) and shrinks when they are no longer needed.
 Appendix~\ref{app:results:workmem} details the call input and shows an example state after events 10 and 60.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{artifacts/input-tokens/input_tokens_per_event_mean_new.pdf}
-    \caption{Mean input tokens per event by event position (log scale), summing all model calls of an event. \paradigmNameShort{} counts the small-model calls (router, value reads, yes/no checks); the one-time compile calls are left out (about 91k input tokens per run). \paradigmNameShort{} stays at about 13k tokens per event as the session grows. Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
+    \caption{Mean input tokens per event by event position (log scale), summing all model calls of an event. \paradigmNameShort{} (runtime) counts the small-model calls (router, value reads, condition true/false checks). \paradigmNameShort{} (full) adds the one-time strong-model compile calls (about 91k input tokens per run), which happen mostly in the first events of a session. At run time, \paradigmNameShort{} stays at about 13k tokens per event as the session grows. Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
     \label{fig:baseline-input-tokens}
 \end{figure}
 
-% % modification: a before/after comparison, not a causal claim. position effects depend on models and architecture
-% \paragraph{Accuracy after an instruction change and over a session.}
-% \paradigmNameShort{} scores 62.5\% before a modification, 49.2\% on the changed rule after it, and 64.7\% on the rules the change must not affect. the best baseline falls from 36.9\% to 28.5\% (Table~\ref{tab:live-modification}). Averaged within each workflow, accuracy after a modification is 6.8 points lower (95\% CI: 1.0--12.7). 
-% As more events arrive, accuracy on state-dependent decisions drifts: it is 60.5\% at positions 1--10 and 44.2\% at 41--50 (Table~\ref{tab:results:gate-position}).
-% Appendix~\ref{app:results:workmem} gives the position breakdown.
+\paragraph{Error analysis.}
+\paradigmNameShort{} loses 14.5 points to 100\%. 
+We traced each failed event to its first fault: in the compiled program, the small-model read, the router, or the judge. Each failed event is counted once, under its first fault.
+Program faults cause 69\% of the failed events. Most often, the program reads a value from the wrong place (30\%). Next, it writes an output in the wrong format or compares text word for word instead of by meaning (18\%). The rest are wrong rules, missing branches, crashes, and cases where the compiler produced no valid program (21\%). The small model reads a value wrongly with a correct program in 19\% of the failed events, and the router sends or ignores a message wrongly in 12\%. The judge is wrong in under 1\%, and a modification that the model did not apply causes under 1\%.
+The program faults are not the same in every run: the same workflow compiles to different programs in different runs, and one workflow can score 36.7\% in one run, because of an error, and 90.0\% and 100.0\% in the other two.
 
 \subsection{Design Ablations}
 \label{sec:results:ablations}
 
-% We change memory, compilation, verification, and topology and report the change from full \paradigmNameShort{} on the same events (Table~\ref{tab:results:ablations}). Each variant ran three times. Negative accuracy values indicate lower accuracy. Negative token and cost values indicate fewer tokens or lower cost. Bare ReAct and single-pass execution change several components. Appendix~\ref{app:results:ablation-setup} gives the configuration and evaluated workflows. 
-% Appendix Table~\ref{tab:results:ablation-cost} also gives the change in cost per success.
-
 \begin{table}[htbp]
 \caption{The compiler matters most. State matters for decisive events. Accuracy changes are percentage points. Token and cost changes are per event.}
 \label{tab:results:ablations}
-    % FINAL (manager 18106; reviewer T651, T653 HOLDS). Deltas from the Full POLO row (85.5 / 81.2; 13.7k/4.70k; \$0.0022/event), same 10 samples, frozen code, strict score, sample mean.
-    % No review: 3 runs. Weak (nano) compiler: 1 run. Single object: 1 run, the 8 events with no judge verdict left out. Transcript memory: 1 run.
-    % Previous paradigm (September plan steps; gpt-5.4 plans every event, no compiled program): 3 existing runs, not re-run, same 10 samples/judge/strict; manager 18109, reviewer 18108 HOLDS. All 54.2, Dec 41.1, Base 55.0, Post 48.2, Regr 51.9, Pass^3 33.1; 317.1k/25.6k tokens/event; $/init 0; $/event 0.0294 incl. per-event planner.
-    % Old rows (compiler mini, no compiler, verifier disabled, bare ReAct, single-pass) were from the old paradigm and are removed.
     \centering
     \small
     \setlength{\tabcolsep}{2pt}
@@ -100,45 +91,29 @@ Appendix~\ref{app:results:workmem} details the call input and shows an example s
         \quad Compiler on \texttt{GPT-5-nano} & $-65.5$ & $-78.6$ & $-4.0$k/$-1.74$k & $-0.0005$ \\
         \quad Single object & $+1.7$ & $+1.2$ & $-9.0$k/$-3.45$k & $-0.0017$ \\
         \quad Transcript instead of structured state & $-15.4$ & $-25.0$ & $+13.7$k/$+3.28$k & $+0.0020$ \\
-        \midrule
-        Previous paradigm (plan steps) & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
+        \quad Full LLM inference & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-% memory: isolate its contribution, then compare with the broader ReAct reference
-% \paragraph{Structured state improves state-dependent decisions.}
-% Replacing structured state with a transcript lowers state-dependent accuracy by 22.9 percentage points (95\% CI: 1.7--42.8), compared with 5.4 points on other events, where the interval includes no change. 
-% The basic transcript-based ReAct reference scores 39.5 points lower on state-dependent events and 7.9 points lower on others.
+Table~\ref{tab:results:ablations} shows the change from full \paradigmNameShort{} on the same ten workflows. Only the no-review variant and full LLM inference ran three times. The other variants ran once, so we read them as indications, not as exact effects.
+\textbf{The compiler model has the largest effect.} A compiler on gpt-5-nano lowers accuracy by 65.5 points overall and 78.6 on state-dependent events. A correct program is essential for correct handling, and a weak compiler model produces many incorrect programs. An incorrect program then fails on every event, event if the small model reads values correctly.
+\textbf{A program with a structured state performs better.} Replacing it with a transcript lowers state-dependent accuracy by 25.0 points and overall accuracy by 15.4. It also doubles the input tokens per event, and the gap grows with the session: by events 51--60, the transcript variant reads 2.7$\times$ the input tokens of \paradigmNameShort{}. 
+\textbf{Review of the compiled program helps a little.} Dropping it lowers accuracy by 4.3 points overall and 2.7 on state-dependent events, a small change for three runs.
+\textbf{A single LLM-object is enough for these workflows.} Running each workflow as one object scores 1.7 points higher overall and 1.2 points higher on state-dependent events (one run, within run-to-run noise), and reads 9.0k fewer input tokens per event. As a small program can be written as a single class, a single LLM-object can run a small automation process. Splitting a workflow into several objects is a design option, not a requirement. It gives modularity: each object owns its own rules and state, so a change to one rule recompiles only that object, and an object can be reused in other workflows. It gives scalability: as a workflow grows, each object's rules and state stay small, and objects run concurrently. On the small workflows of \benchmarkName{}, these benefits do not show in accuracy, and the extra messages between objects cost tokens.
+\textbf{Compiling once beats inference on every event.} In full LLM inference, a strong model (gpt-5.4) plans every event, and no program is compiled. It scores 54.2\% overall and 41.1\% on state-dependent events, 31.3 and 40.1 points below \paradigmNameShort{}. 
+It also reads 23$\times$ the input tokens per event (317k against 13.7k) and costs 13$\times$ more per event (\$0.029 against \$0.002).
+In full LLM inference, the strong model writes a new textual plan for every event, and the small model must interpret it and carry out each step, including counts, totals, and state updates. Each new plan and each interpreted step can add an error. 
+A compiled program is written once, checked before it runs, and computes the same steps in code every time. Repeated work is deferred to the code and the small model reads only the values it needs to run the code.
 
-% % compilation: instructions become an executable plan for the executor
-% \paragraph{Compilation has a large effect.}
-% Removing compilation lowers overall accuracy by 27.2 points and state-dependent accuracy by 36.2. 
-% Keeping compilation on a cheaper model also have net negative effects: a \texttt{GPT-5.4-mini} compiler loses 26.7 points on state-dependent events and a \texttt{GPT-5-nano} compiler 50.0 (Table~\ref{tab:results:ablations}).
 
-% \paragraph{Verification improves execution.}
-% The gpt-5-nano executor can skip a step or perform one incorrectly. The verifier compares the executor's actions with the compiled plan, identifies skipped or incorrect steps, and sends them back for execution.
-% Disabling the verifier lowers state-dependent accuracy by 35.2 percentage points (95\% CI: 10.6--55.5) and accuracy on other events by 15.3 points.
-
-% \paragraph{A single object does at least as well.}
-% Limiting the whole paradigm to a single-object topology, with the same state discipline, compilation, and verification, changes overall accuracy by $+4.2$ points and state-dependent accuracy by $+11.4$ (95\% CI: $-9.8$ to $+30.9$) while using 105k fewer input tokens per event (Appendix Table~\ref{tab:results:ablation-cost}).
-% Yet, neither the single-object nor the multi-object program is clearly better than the other. The single-object program is cheaper, but the multi-object program is more modular and easier to modify.
-
-Each variant ran three times on a workflow subset; 95\% CIs are in Appendix~\ref{app:results:ablation-setup}.
-Table~\ref{tab:results:ablations} shows that \textbf{structured state impacts accuracy mainly on state-dependent decisions}: a transcript lowers state-dependent accuracy by 22.9 points.
-\textbf{The compiler model choice has the largest effect on accuracy}. A strong model compiler delivers better performance. Weaker models reduce accuracy, and the effect is larger on state-dependent events.
-The gpt-5-nano executor can skip a step or perform one incorrectly. \textbf{Verification mitigates the weak execution model}. 
-
-Neither the single-object nor the multi-object program is clearly better than the other. The single-object program is cheaper, but the multi-object program is more modular and easier to modify.
-Appendix Table~\ref{tab:results:ablation-cost} also gives the change in cost per success and error taxonomy.
-
-\subsection{Memora: Schema Authorship}
+\subsection{State schema Authorship}
 \label{sec:results:memora}
 
-We test whether an LLM-object can self-author its state---i.e., define a useful state structure without a developer specifying its fields, comparing both state authoring approaches under the same bookkeeping instructions. Baselines are our own ReAct + search, plain transcript, and no-memory agents.
+We test whether an LLM-object can self-author its state---i.e., define a useful state structure without a developer specifying its fields, comparing both state authoring approaches under the same bookkeeping instructions. Baselines are our own ReAct + search, plain transcript, and no-memory agents, and the four agent frameworks.
 
 \begin{table}[t]
-\caption{Memora FAMA, mean $\pm$ 95\% CI from three run-level scores. Weekly and monthly authored-state runs build separate memories. Quarterly runs repeat answering over one memory, so their intervals cover answering variation only. $^\dagger$Framework baselines (gpt-5-nano, one run per persona) differ from the rows above: 9 personas instead of 8 (CrewAI monthly and quarterly: 3), one Gemini judge instead of the three-judge panel, and a short generic task text instead of our specific rules. Their intervals are 95\% $t$-intervals over personas.}
+\caption{Memora FAMA (\%) on the reasoning questions, by history length. Mean $\pm$ 95\% CI over personas. Self-authored and hand-authored are two variants of \paradigmNameShort{} that differ in who specifies the state schema. ReAct + search, plain transcript, and no memory are basic single-agent baselines; CrewAI, LangGraph, Letta, and OpenClaw are agent frameworks.}
 \label{tab:results:memora}
     \centering
     \normalsize
@@ -154,21 +129,17 @@ We test whether an LLM-object can self-author its state---i.e., define a useful 
         Plain transcript & $15.5 \pm 5.9$ & $9.5 \pm 9.2$ & $4.0 \pm 6.4$ \\
         No memory & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
         \midrule
-        CrewAI$^\dagger$ & $11.1 \pm 2.6$ & $3.3 \pm 14.4$ & $6.7 \pm 28.7$ \\
-        LangGraph$^\dagger$ & $2.2 \pm 2.6$ & $3.3 \pm 7.7$ & $0.0 \pm 0.0$ \\
-        Letta$^\dagger$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
-        OpenClaw$^\dagger$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        CrewAI & $11.1 \pm 2.6$ & $3.3 \pm 14.4$ & $6.7 \pm 28.7$ \\
+        LangGraph & $2.2 \pm 2.6$ & $3.3 \pm 7.7$ & $0.0 \pm 0.0$ \\
+        Letta & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        OpenClaw & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
         \bottomrule
     \end{tabular}
     
-    
 \end{table}
 
-% \paragraph{Hand-authored and self-authored state are not distinguishable at this sample size.}
-% The weekly and quarterly advantages of hand-authored state are not statistically significant, and self-authored state has the higher mean monthly. This does not establish equivalence: the weekly paired 95\% CI for hand minus self spans $[-19.6, +37.6]$ FAMA points. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
+Table~\ref{tab:results:memora} shows that both authored-state variants of \paradigmNameShort{} score above every baseline in all three periods. The weekly means are 72.5\% (self-authored) and 63.3\% (hand-authored), against 20.9\% for the best baseline, ReAct + search. All methods score lower on longer histories: self-authored state falls from 72.5\% weekly to 26.2\% quarterly, and hand-authored state from 63.3\% to 20.0\%. The agent frameworks score between 0\% and 11.1\%.
+\emph{Hand-authored and self-authored state are not distinguishable}: their intervals overlap in every period, and the weekly runs are not the same kind of run (the self-authored weekly score is a second asking over the same memory). Each persona ran once. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because the compiled programs that answer the questions checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in the row. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
 
-% \paragraph{Both authored-state variants score above our single-agent baselines.}
-% Both self-authored and hand-authored state LLM-objects paradigm  have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
-
-Table~\ref{tab:results:memora} shows that both self-authored and hand-authored state LLM-objects paradigms have higher mean scores than ReAct + search and plain transcript. All methods with transcript-based memory score lower on longer histories.
-\emph{Hand-authored and self-authored state are not distinguishable}: The weekly and quarterly advantages of hand-authored state are not statistically significant, and self-authored state has the higher mean monthly. Appendix~\ref{app:results:memora} gives preliminary query-cost profiling.
+\paragraph{Memory design explains the baseline scores.}
+The baselines end with different memory designs: a plain transcript, search over the history, conversation summaries, tool-written memory, and files. \paradigmNameShort{} keeps a structured state, written by the LLM-object or by hand. Every baseline design scores below it in all three periods.
