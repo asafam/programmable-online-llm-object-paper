@@ -20,7 +20,11 @@ Like an agent, it runs over long horizons.
 Instead of a log, it holds its own state, with only the values it needs to run.
 Instead of LLM inference over a log, it handles each message with code it generates from its definition, calling an LLM only to turn the NL input into the values the code needs.
 A program is a set of LLM-objects that send messages to each other, and to external agents.
-We target a specific class of software: workflows, automations, and policies whose inputs arrive in NL, whose rules are not fully specified, and whose rules change while the process runs.
+
+% why not generate code for the whole program?
+If code can do the work, why not generate \emph{code} for the whole program and run it as ordinary software?
+For one class of software, a program cannot be written once: workflows, automations, and policies whose inputs arrive in NL, whose rules are not fully specified, and whose rules change while the process runs.
+For these, LLM-objects are especially suitable: they generate code for the inputs they meet, generate new code for inputs no one anticipated, and regenerate it when a rule changes, while keeping their state.
 
 % design concepts
 LLM-objects are inspired by objects in object-oriented programming (OOP) and by the actor model~\citep{goldberg1983smalltalk80,hewitt1973actor}.
@@ -42,6 +46,8 @@ Later inputs of the same kind reuse the program.
 An input of a kind that the object did not expect does not crash it or cause a silent bug: the runtime generates a new program for that kind.
 
 % 3) modification through a privileged channel
+Unlike code-based software that is compiled and then runs, LLM-objects can be modified while running.
+Agents can also be modified while running, but modifications arrive in the same channel as ordinary messages.
 A running LLM-object is modified only through messages on a separate, privileged channel that is open to authorized users, so ordinary domain messages cannot change the program.
 When the definition changes, the object revises its state schema, keeps its existing values, and regenerates only the affected code, without a restart.
 
@@ -62,11 +68,17 @@ They also add properties of software: state with the semantics of program variab
 Examples of such processes are request approval, support escalation, and order handling.
 
 % example
-Figure~\ref{fig:intro:timeline} shows a small example: an automation program that reimburses students within a \$500 per-conference allowance.
-Five objects make up the program: \texttt{Expense Approver} coordinates decisions, \texttt{Student Allowance} tracks spending per conference, \texttt{Department Budget} holds the remaining budget, \texttt{Financial Coordinator} queues exceptions, and \texttt{Payments} pays approved expenses.
-To decide on the second expense of a student, Maya, an agent must find her earlier expenses for this conference in its log and sum them again, whereas the \texttt{Student Allowance} object reads her total, \$380, from its state.
-When an administrator raises the allowance to \$600 through an NL message on the privileged channel, the same objects approve the expense that was held for review and update her total to \$580, without a restart or state loss.
+Consider an example: a department that reimburses students for conference travel (Figure~\ref{fig:intro:timeline}).
+The system should keep track of how much each student has spent on each conference, how much of the annual lab and student budgets remain, which requests are held for review, and which approved expenses have been paid.
+This information is kept in different places: the student allowances, the department's annual budget, the scholarships that some students have, the requests waiting for review by a financial coordinator, and the record of payments.
+Requests arrive by email, in free text, over months, interleaved across students and conferences, and some amend or cancel earlier ones.
+To approve a request, the system must check the student's total spending for that conference, the allowance per conference, the remaining department budget, and any special scholarship rules that apply.
+And the rules change over time.
+In the example, a student, Maya, has been reimbursed \$380 for a conference and sends a new \$200 request. Since her second request exceeds the allowance, the request is held.
+Later, the department head modifies the rules to increase the allowance to \$600.
+The system must now apply the new rule, approve Maya's held request, and update the department budget and Maya's total spending.
 
+% benchmark
 We build a new benchmark, \benchmarkName{}, to test whether LLM-objects can handle stateful, long-horizon workflows with NL inputs and changing rules.
 Its samples are derived from real automation scenarios on Zapier.
 We also evaluate on Memora~\citep{uddin2026recall}, an external long-term memory benchmark, to test whether an LLM-object can define a useful state structure without a developer specifying its fields.
@@ -77,8 +89,9 @@ Correct handling requires running totals measured against caps, counts that rese
 Given a frontier model at run time, the best baseline reaches 78.2\% on state-dependent decisions, while \paradigmNameShort{} reaches 81.2\% with the small model, at a tenth of the cost per event.
 Replacing its state with a transcript in the same runtime lowers state-dependent accuracy by 25.0 points.
 
-On Memora, we compare self-authored and hand-authored state under the same bookkeeping instructions.
-Neither is reliably better than the other, and both score above the same four agent frameworks and transcript-based memory across the three evaluated durations.
+On Memora, \paradigmNameShort{} again scores higher than the baseline agents.
+Replacing its state with a transcript lowers accuracy by 20.0 points.
+Its self-authored state also performs on par with hand-authored state under the same bookkeeping instructions, so an object can define its own state without a developer specifying its fields.
 
 Our contributions are threefold:
 (1) \paradigmName{}, a programming paradigm in which persistent LLM-objects are the software, handling each input with code generated from an NL definition and holding state with the semantics of program variables,

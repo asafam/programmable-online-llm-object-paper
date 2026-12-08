@@ -1,7 +1,7 @@
 \begin{abstract}
 The dominant paradigm for building software with LLMs is agent-assisted code generation.
 We ask not whether LLMs can produce software, but whether they can \emph{be} it.
-LLM agents can be software: they run long-running workflows themselves, take natural(NL) instructions, and accept changes while running.
+LLM agents can be software: they run long-running workflows themselves, take natural language (NL) instructions, and accept changes while running.
 But an agent keeps the past as a record, such as a transcript or notes, and must derive the values its decisions depend on from that record, at every message.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 LLM-objects keep these properties of agents, and differ from them in two ways.
