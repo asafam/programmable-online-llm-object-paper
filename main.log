@@ -770,7 +770,12 @@ LaTeX Info: Redefining \nameref on input line 90.
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
- (mt-cmr.cfg
+
+Underfull \hbox (badness 6592) in paragraph at lines 92--92
+[]\T1/ptm/m/sc/17.28 POLO: Per-sis-tent LLM-Objects with Self-
+ []
+
+(mt-cmr.cfg
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
@@ -792,56 +797,69 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 92.
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
-) (pages/0 - abstract
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 15
+)
+(pages/0 - abstract
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 16
 .
  (t1zi4.fd
 File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
 )
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 9.0pt on input line 15.
+(Font)              scaled to size 9.0pt on input line 16.
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `zi4' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-) (pages/1 - introduction
+) (pages/1 - introduction [1
+
+]
 File: artifacts/polo-intro-timeline/polo-intro-timeline.pdf Graphic file (type 
 pdf)
 <use artifacts/polo-intro-timeline/polo-intro-timeline.pdf>
- [1
 
-]
-LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 10.0pt on input line 25.
-
-Underfull \vbox (badness 2913) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [2])
+Underfull \vbox (badness 2913) has occurred while \output is active []
+
+ [3]
 (pages/2 - related work
 Underfull \hbox (badness 1990) in paragraph at lines 7--8
 \T1/ptm/m/n/10 Agent mem-ory takes three broad forms: \T1/ptm/m/it/10 records \
 T1/ptm/m/n/10 of past in-ter-ac-tions, in-clud-ing ed-itable
  []
 
-[3]) (pages/3 - paradigm
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `cmss' (encoding: OT1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
+) [4] (pages/3 - paradigm
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 34.
- [4]
-Underfull \hbox (badness 1496) in paragraph at lines 55--56
+put line 29.
+File: artifacts/llm_object_handling.pdf Graphic file (type pdf)
+<use artifacts/llm_object_handling.pdf>
+ [5])
+Underfull \hbox (badness 1496) in paragraph at lines 78--99
 \T1/ptm/m/n/10 Messages fall into two cat-e-gories by pur-pose: \T1/ptm/m/it/10
  op-er-a-tional \T1/ptm/m/n/10 mes-sages carry the pro-gram's
  []
 
-) (pages/5 - benchmark [5]) (pages/6 - experiments [6]) (pages/7 - results
-File: artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf Graphic fi
-le (type pdf)
-<use artifacts/input-tokens/baseline_input_tokens_per_call_mean.pdf>
+(pages/5 - benchmark
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
-[7] [8]) (pages/9 - conclusions) (pages/11 - limitations.tex) [9]
+ [6]
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 10.0pt on input line 23.
+)
+(pages/6 - experiments
+Underfull \vbox (badness 1845) has occurred while \output is active []
+
+ [7])
+(pages/7 - results [8]
+File: artifacts/input-tokens/input_tokens_per_event_mean_new.pdf Graphic file (
+type pdf)
+<use artifacts/input-tokens/input_tokens_per_event_mean_new.pdf>
+
+Underfull \vbox (badness 1721) has occurred while \output is active []
+
+ [9])
+(pages/9 - conclusions) (pages/11 - limitations.tex [10])
 (pages/13 - ai use.tex) (pages/12 - ethics.tex) (pages/14 - reproducibility.tex
 ) (main.bbl
 Underfull \hbox (badness 1946) in paragraph at lines 9--14
@@ -849,22 +867,24 @@ Underfull \hbox (badness 1946) in paragraph at lines 9--14
 ]$\T1/zi4/m/n/10 https : / / www . anthropic . com /
  []
 
-[10
 
-] [11] [12]) [13] (pages/appendix/index.tex (pages/appendix/usage
+Underfull \vbox (badness 6725) has occurred while \output is active []
+
+ [11]
+[12] [13] [14]) [15] (pages/appendix/index.tex (pages/appendix/usage
 File: artifacts/expense-object-graph/expense-object-graph.pdf Graphic file (typ
 e pdf)
 <use artifacts/expense-object-graph/expense-object-graph.pdf>
- [14
+ [16
 
 ]
-[15] [16] [17]
+[17] [18] [19]
 File: artifacts/appendix-state/spending-state.pdf Graphic file (type pdf)
 <use artifacts/appendix-state/spending-state.pdf>
- [18] [19]
+ [20] [21]
 File: artifacts/appendix-state/payment-state.pdf Graphic file (type pdf)
 <use artifacts/appendix-state/payment-state.pdf>
- [20] [21]) (pages/appendix/handling [22])
+ [22] [23]) (pages/appendix/handling [24])
 (pages/appendix/llm-object
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
 (Font)              scaled to size 7.0pt on input line 9.
@@ -918,7 +938,7 @@ Package textcomp Info: Symbol \textasciigrave not provided by
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 14.
- [23]
+ [25]
 Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 38.
@@ -1064,10 +1084,10 @@ Package textcomp Info: Symbol \textasciigrave not provided by
 (textcomp)             font family zi4 in TS1 encoding.
 (textcomp)             Default family used instead on input line 90.
 )
-(pages/appendix/benchmark [24] [25] [26] [27]) (pages/appendix/curation)
-(pages/appendix/experiment [28] [29]) (pages/appendix/results [30] [31]
-[32])) [33] (main.aux)
+(pages/appendix/benchmark [26] [27] [28] [29]) (pages/appendix/curation)
+(pages/appendix/experiment [30] [31]) (pages/appendix/results [32] [33]
+[34])) [35] [36] (main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 35361A78E89363EC7981931BF06EE954;7323.
+(rerunfilecheck)             Checksum: 80D4CD96A8A91D515F4E2078F0B1309D;7427.
  )
-Output written on main.xdv (33 pages, 318572 bytes).
+Output written on main.xdv (36 pages, 336976 bytes).

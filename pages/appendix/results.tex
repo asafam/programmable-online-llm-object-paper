@@ -117,6 +117,9 @@ In the main evaluation, decisive-event pass rates vary by event position (Table~
 \subsection{Error Analysis}
 \label{app:results:error-taxonomy}
 
+\paragraph{Shares of the failed events.}
+Each failed event is counted once, under its first fault: in the compiled program, the small-model read, the router, or the judge. Program faults cause 69\% of the failed events: a value read from the wrong place (30\%), an output in the wrong format or text compared word for word instead of by meaning (18\%), and wrong rules, missing branches, crashes, and cases where the compiler produced no valid program (21\%). The small model reads a value wrongly with a correct program in 19\%, and the router sends or ignores a message wrongly in 12\%. The judge is wrong in under 1\%, and a modification that the model did not apply causes under 1\%.
+
 Table~\ref{tab:results:error-causes} defines six causes by where the first incorrect rule, value, or action appears. An event can have several causes.
 
 \begin{table}[htbp]
@@ -204,6 +207,9 @@ Table~\ref{tab:results:ablation-ci} gives the paired 95\% confidence intervals f
 \FloatBarrier
 \subsection{Memora: Query Cost}
 \label{app:results:memora}
+
+\paragraph{Run details.}
+Each persona ran once. The weekly runs are not the same kind of run: the self-authored weekly score is a second asking over the same memory. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because the compiled programs that answer the questions checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in Table~\ref{tab:results:memora}.
 
 The cost figures below cover one persona for each duration. They are not averages across the benchmark.
 
