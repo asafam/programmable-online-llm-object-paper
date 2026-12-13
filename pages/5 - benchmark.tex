@@ -20,7 +20,7 @@ We check long-range dependence for a selected set of events by removing earlier 
 \label{sec:curation}
 
 The benchmark contains 100 samples, each built from a hand-authored workflow grounded in a public Zapier template. The template supplies the workflow's domain, systems, and vocabulary. A sample has 65.6 events on average (6,600 events in total, 6,000 graded).
-The authors write a specification of the workflow, its thresholds, and its modification. From this specification, we deterministically generate the events and expected tool calls. An LLM (\texttt{GPT-5.4}) renders each event in NL under validators that preserve every fact the answers depend on. The authors review every event for clarity and correctness. Appendix~\ref{app:curation} gives the construction procedure.
+The authors write a specification of the workflow, its thresholds, and its modification. From this specification, we deterministically generate the events and expected tool calls. An LLM (\texttt{GPT-5.4}) renders each event in NL under validators that preserve every fact the answers depend on. The authors review every event for clarity and correctness.
 
 \subsection{Evaluation}
 \label{sec:evaluation}

@@ -1,51 +1,43 @@
 \section{Experimental Setup}
 \label{app:experiment}
-
-\subsection{Systems and Inputs}
 \label{app:experiment:configs}
-\label{app:experiment:fairness}
 
-We compare \paradigmNameShort{} with LangGraph, Letta, CrewAI, and OpenClaw in single-agent and multi-agent setups. These frameworks use different forms of memory and can change instructions while keeping that memory. Single-agent systems receive the full workflow instructions. Multi-agent systems use the same graph written by the authors, with one agent per object and the same duties and connections. All systems receive the same events and instruction changes and use the same deterministic mock tools.
+All systems receive the same events and instruction changes, and use the same deterministic mock tools. Single-agent systems receive the full workflow instructions. Multi-agent systems and \paradigmNameShort{} use the same agent graph, written by the authors. One \texttt{Gemini 3.1 Pro} vote judges each scored event. Table~\ref{tab:experiment:systems} lists the systems and Table~\ref{tab:experiment:metrics} the metrics.
 
-The main \paradigmNameShort{} comparison uses runtime revision \texttt{d3058c98}.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Systems, their memory, and their models. \texttt{GPT-5-nano} runs with low reasoning effort.}
+\label{tab:experiment:systems}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+System & Memory & Models \\
+\midrule
+\paradigmNameShort{} & Structured state, updated between messages & \texttt{GPT-5.4} to compile, \texttt{GPT-5-nano} at run time \\
+LangGraph & Conversation messages kept by its checkpointer & \texttt{GPT-5-nano}; \texttt{GPT-5.4} in the strong-model rows \\
+Letta & Editable memory blocks next to its conversation & \texttt{GPT-5-nano} \\
+CrewAI & Retrieved stored memory records & \texttt{GPT-5-nano} \\
+OpenClaw & Single: session transcript. Multi: persistent files & \texttt{GPT-5-nano} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\paragraph{Memory configurations.}
-LangGraph retains conversation messages through its checkpointer. Letta carries editable memory blocks alongside its conversation. CrewAI retrieves stored memory records. OpenClaw's single-agent run retains its session transcript. Its multi-agent run uses persistent files across events. \paradigmNameShort{} updates structured state between messages. These are comparisons of complete systems, including their execution and communication mechanisms.
-
-\paragraph{Models.}
-All agent calls use \texttt{GPT-5-nano} with low reasoning effort, including routing, execution, and condition evaluation. The exception is \paradigmNameShort{} compilation, which uses \texttt{GPT-5.4}. This choice reflects the latency and cost of processing ongoing workflows. Reported costs include compiler and router calls. Evaluation judges and benchmark generation are separate from the agent calls.
-
-\paragraph{State in the evaluated runtime.}
-The runtime stores each object's state separately. The executor prompt also gives it \texttt{read\_shared\_state}, a read-only tool for another object's state, and tools that count recorded events. These instructions are present in the saved run. The implementation therefore allows reads that the programming model's private-state rule forbids. Tools can also compute counts and window sums. Every baseline receives the same counting tools. The comparison does not test strict private-state enforcement or the models' ability to count without tools. The schema compiler receives the object's instructions, registered tools, and an example incoming message that shows the input format (Appendix~\ref{app:prompts}).
-
-\subsection{Manually Authored Agent Graphs}
-\label{app:experiment:graph}
-
-An agent graph lists the objects, their NL duties, their tools, and the peers they can message. The authors write one graph for each workflow. Every multi-agent system receives that graph, so graph design does not vary between systems.
-
-Each node supplies its object's definition. An edge identifies a peer that it can contact. Entry objects receive external messages and pass work to other objects according to their instructions. For example, the task-capture workflow in Appendix~\ref{app:benchmark:example} has an intake object, two counting objects, a policy object, and a writing object. The two counts have different time windows and are kept by different objects.
-
-Each event record names its recipient. Multi-agent systems deliver the event to that entry object. Single-agent systems deliver it to their only agent. The systems do not choose the graph or recipients during evaluation.
-
-\subsection{Environment and Judging}
-\label{app:experiment:infra}
-
-The tools represent external systems such as email, Slack, and task trackers. They return fixed responses from the workflow's data and record calls and arguments. Events are delivered in the specified order. Each workflow run starts with a fresh system instance.
-
-After each graded event, the judge compares the expected behavior with the recorded API calls. Internal state, replies, and messages between objects do not establish that an external action occurred. Appendix~\ref{app:benchmark:eval} gives the evidence rules. Every scored event, in the main comparison and in the ablations, is judged by one \texttt{Gemini 3.1 Pro} vote.
-
-\subsection{Metrics}
-
-\paragraph{Accuracy.}
-Overall pass rate is the fraction of scored event instances that pass. Decisive events require accumulated state. Base events test the original workflow. Post-mod events test the changed rule, and regression events test behavior that should remain unchanged. These roles are separate from a chronological split into all events before and after the change. Following \citet{yao2024taubench}, Pass$^3$ is the fraction of events that pass in all three repeated runs.
-
-\paragraph{Uncertainty.}
-We calculate confidence intervals by resampling workflows while keeping each workflow's events and repeated runs together. The intervals use 2,000 draws. We report the scored events alongside the results. An interval for each system does not show the uncertainty in the difference between systems, which requires a paired interval.
-
-\paragraph{Cost.}
-Input tokens per event include cached input tokens. \$/event is total model cost divided by scored events. \$/success is the same cost divided by passing events. Cost per correct state-dependent decision divides it by passing decisive events. These costs include failed attempts, compilation, routing, execution, and retries. They exclude evaluation judging in both the main comparison and the ablations.
-
-\subsection{Ablations}
-\label{sec:ablations}
-
-We replace folded state with a transcript, disable the compiler, disable the verifier, and place the workflow in one object. Bare ReAct and single-pass execution are additional reference systems that change several components. The matched subset, model assignments, and remaining verification check are specified in Appendix~\ref{app:results:ablation-setup}. We report accuracy changes from full \paradigmNameShort{} on the same events.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Metrics. The judge is excluded from tokens and cost.}
+\label{tab:experiment:metrics}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Metric & Definition \\
+\midrule
+All & Fraction of scored events that pass. \\
+Decisive & The same, over events whose correct handling depends on accumulated state. \\
+Base, Post-mod, Regr. & The same, over events that test the original instructions, the changed rule, and behavior that must not change. \\
+Pass$^3$~\citep{yao2024taubench} & Fraction of events that pass in all three runs. \\
+Tokens/event & Mean input (cached included) and output tokens per scored event. \\
+\$/init & Mean strong-model cost to compile one sample. \\
+\$/event & Mean run-time model cost per scored event. \\
+\bottomrule
+\end{tabularx}
+\end{table}

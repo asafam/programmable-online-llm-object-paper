@@ -3,76 +3,10 @@
 \label{app:results}
 \raggedbottom
 
-\subsection{\benchmarkName{}: Detailed Performance and Cost}
+\subsection{Saved State Over a Workflow}
 \label{app:results:workmem}
 
-\paragraph{Evaluation coverage.}
-Table~\ref{tab:results:coverage} shows the runs and scored events for each system in Table~\ref{tab:live-modification}.
- We exclude infrastructure errors and timeouts when a system never made an agent call. 
- The \paradigmNameShort{} row includes three runs per evaluated workflow. Gemini judged all of them.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Evaluation coverage behind Table~\ref{tab:live-modification}: runs, scored events, and decisive events per system.}
-\label{tab:results:coverage}
-\begin{tabular}{llrrr}
-\toprule
-System & Agents & Runs & Events & Decisive events \\
-\midrule
-\paradigmNameShort{} & Multi & 120 & 7,490 & 3,480 \\
-LangGraph & Single & 120 & 7,525 & 3,492 \\
-LangGraph & Multi & 120 & 7,526 & 3,494 \\
-Letta & Single & 120 & 7,533 & 3,498 \\
-Letta & Multi & 120 & 7,498 & 3,483 \\
-CrewAI & Single & 120 & 7,126 & 3,254 \\
-CrewAI & Multi & 120 & 7,140 & 3,254 \\
-OpenClaw & Single & 30 & 1,932 & 948 \\
-OpenClaw & Multi & 30 & 1,932 & 948 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The OpenClaw rows use three runs on ten workflows for each topology, with 1,932 scored events and 948 decisive events per topology. Input/output tokens and agent cost come from raw Azure per-call usage attributed by worker and event completion time. The per-event figures include calls assigned to scored events; they exclude modification calls and calls after the final scored event. One single-agent workflow run finished before a restart, and its Azure calls were not logged. It counts toward accuracy but not toward tokens and cost, which use the remaining 1,872 single-agent events. For OpenClaw single/multi respectively, attributed totals are 198.30M/66.32M input tokens, 191.8k/486.2k output tokens, and \$1.862/\$1.178 agent cost. The full raw Azure logs including those excluded calls contain 201.32M/67.94M input tokens and \$1.904/\$1.228 agent cost. Costs use the measured cached-token subset and the rates in \texttt{config/pricing.yaml}; judge cost is excluded.
-
-The Letta multi-agent input/output tokens and cost come from a separate run with a per-call usage log, on the same ten workflows (one run, 644 scored events). In the multi-agent setup, Letta's own token count includes only the agent that receives the event, not the peer agents it calls, so it undercounts: on these events the full input is 6.8$\times$ and the output 11.4$\times$ the harness count. The per-call log records every call, and each call is assigned to its event by worker and event time. Calls made during instruction changes (11) and calls that fall outside any event (216) are excluded. The attributed totals are 167.05M input tokens, 3.39M output tokens, and \$9.709 agent cost, or 259.4k/5.3k tokens and \$0.015 per event. Accuracy still comes from the main runs. As for Letta single-agent, cost uses the rates in \texttt{config/pricing.yaml} without a cache discount; judge cost is excluded. For Letta single-agent, the per-call log matches the harness count on every event.
-
-The \paradigmNameShort{} accuracy in Table~\ref{tab:live-modification} comes from a run with three state-recording votes per write. For token and cost reporting, we divide recorder usage by three to estimate one vote per write, leaving other calls unchanged.
-Token and cost totals include compilation, routing, execution, and state recording. The judge tokens were excluded from the total tokens count and cost. Model reasoning accounts for 77--81\% of \paradigmNameShort{}'s output across its components.
-
-\paragraph{Compilation and routing use.}
-The compiler uses \texttt{GPT-5.4}. Routing, execution, and condition evaluation use \texttt{GPT-5-nano} with low reasoning effort. A router checks if an incoming message has a plan and if not, the compiler creates a plan. Instruction changes invalidate stored plans, and repairs can require further compilation.
-
-\paragraph{Composition of an executor call.}
-\label{app:results:executor-call}
-Only the saved state carries information from earlier events.
-The rest of the executor's input is either fixed (harness instructions) or changes only with the instructions (tool and response schemas, object definition) or the event kind (plan). 
-The executor's input tokens per call remain stable across event positions (Figure~\ref{fig:baseline-input-tokens}).
-
-\begin{table}[htbp]
-\caption{\textbf{Executor call input by part.} Share of input tokens over 774 executor calls (mean 10.1K tokens per call).}
-\label{tab:results:executor-call}
-    \centering
-    \small
-    \begin{tabular}{llr}
-        \toprule
-        Part & Changes with & Share (\%) \\
-        \midrule
-        Tool and response schemas & instruction change & 36 \\
-        Harness instructions & never & 23 \\
-        Object definition (behavior, role, peers, tools) & instruction change & 10 \\
-        Plan & event kind & 11 \\
-        State (saved and working) & event & 10 \\
-        Event text and fetched data & event & 10 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\paragraph{Saved state over a workflow.}
-In the concession-review sample workflow, the saved state holds 221 tokens after event 10 and 297 after event 60. Time-window lists keep only recent entries, and pending items are removed once decided.
-
-The LLM-object not only accumulates information but also clears it as needed. The \texttt{directorate} object keeps a list of items in a rolling window. At the 60th event point, this list has multiple empty entries as the window has moved past the last items for most directors.
-The small executor model also makes mistakes: it saves one key under different spellings (\texttt{Amara-Diop}, \texttt{Elif\_Sahin}), leaves empty items (\texttt{REQ-1013}), and removes or keeps items at the wrong time.
+The two boxes show the saved state of one workflow (concession-review) after event 10 (221 tokens) and after event 60 (297 tokens). Lists over a time window keep only recent entries, and pending items leave the state once decided.
 
 \begin{promptbox}{Saved state, concession-review: 10th event}
 \begin{lstlisting}
@@ -90,131 +24,34 @@ directorate:       {Amara-Diop: [], Benoit Claire: [], Carys Evans: [], Elif_Sah
 \end{lstlisting}
 \end{promptbox}
 
-
-\paragraph{Accuracy by event position.}
-In the main evaluation, decisive-event pass rates vary by event position (Table~\ref{tab:results:gate-position}). Later events may also be harder, so these rates do not measure the effect of session length alone.
-
-\begin{table}[htbp]
-\caption{Gate-event pass rate by event position in the main evaluation.}
-\label{tab:results:gate-position}
-    \centering
-    \small
-    \begin{tabular}{lr}
-        \toprule
-        Event positions & Pass (\%) \\
-        \midrule
-        1--10 & 62.0 \\
-        11--20 & 58.0 \\
-        21--30 & 62.9 \\
-        31--40 & 55.4 \\
-        41--50 & 45.0 \\
-        51--60 & 27.4 \\
-        61--70 & 38.6 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
 \subsection{Error Analysis}
 \label{app:results:error-taxonomy}
 
-\paragraph{Shares of the failed events.}
-Each failed event is counted once, under its first fault: in the compiled program, the small-model read, the router, or the judge. Program faults cause 69\% of the failed events: a value read from the wrong place (30\%), an output in the wrong format or text compared word for word instead of by meaning (18\%), and wrong rules, missing branches, crashes, and cases where the compiler produced no valid program (21\%). The small model reads a value wrongly with a correct program in 19\%, and the router sends or ignores a message wrongly in 12\%. The judge is wrong in under 1\%, and a modification that the model did not apply causes under 1\%.
-
-Table~\ref{tab:results:error-causes} defines six causes by where the first incorrect rule, value, or action appears. An event can have several causes.
-
 \begin{table}[htbp]
-    \centering
-    \small
-    \caption{Root-cause taxonomy. These categories describe causes by where the first incorrect rule, value, or action appears.}
-    \label{tab:results:error-causes}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}}
-        \toprule
-        Cause & Definition & Evidence needed \\
-        \midrule
-        Compilation error & Compiled rules omit or change required behavior.
-        & Compare the instructions with the accepted plan or memory rules. \\
-        Memory-label error & A read and write use different labels for the same value.
-        & The required record exists, but the query reads another key. \\
-        Memory-update error & A required update is missing, extra, or assigned to the wrong count.
-        & Compare the event and action with the resulting stored state. \\
-        Decision-use error & A correct decision is lost before the final action.
-        & A correct count or branch is followed by a conflicting message or argument. \\
-        Call-execution error & A tool call or message to another object is omitted or sends wrong values.
-        & Compare the planned action, outgoing messages, and recorded calls. \\
-        Instruction-update error & An instruction change removes rules that should remain.
-        & Compare the old instructions, requested change, and applied replacement. \\
-        \bottomrule
-    \end{tabular}
+\centering
+\small
+\caption{First fault of each failed \paradigmNameShort{} event. Each failed event is counted once.}
+\label{tab:results:error-causes}
+\begin{tabular}{lr}
+\toprule
+First fault & Share of failed events (\%) \\
+\midrule
+Program: a value read from the wrong place & 30 \\
+Program: wrong output format, or text compared word for word & 18 \\
+Program: wrong rule, missing branch, crash, or no valid program & 21 \\
+Small model: a value misread under a correct program & 19 \\
+Router: a message sent or ignored wrongly & 12 \\
+Judge & $<1$ \\
+Modification not applied & $<1$ \\
+\bottomrule
+\end{tabular}
 \end{table}
 
 \FloatBarrier
-\subsection{Ablation Setup}
-\label{app:results:ablation-setup}
-
-Each ablation variant was run three times on a workflow subset chosen to cover the benchmark's types of state rules and a range of decisive-event frequencies. Every variant is compared with full \paradigmNameShort{} on the same events. We also ran the variants without a compiler on the full workflow set because they cost less. On the full set, removing the compiler lowers overall accuracy by 38.2 points, bare ReAct by 33.5, and single-pass execution by 35.1. These changes have the same direction as in Table~\ref{tab:results:ablations}. Gemini judges each event once.
-
-In the ablations, full \paradigmNameShort{} uses \texttt{GPT-5-nano} with low reasoning effort for routing, execution, and condition evaluation. It uses \texttt{GPT-5.4} for compilation. Table~\ref{tab:results:ablations} reports differences from this full configuration on matched events. The 95\% confidence intervals resample workflows and keep each workflow's events together. Costs include all agent-side model calls for compilation, routing, execution, condition evaluation, and retries. They exclude the scoring judge.
-
-The single-object variant retains compilation and verification. Bare ReAct and single-pass execution change several components, so they serve as reference systems rather than single-component ablations. Removing the compiler removes its \texttt{GPT-5.4} calls and the executable plan. The verifier ablation disables repairs for ready steps left unexecuted, missing outgoing calls, and message steps closed without a message. A separate executor repair for omitted tool calls remains active, so this ablation does not remove every repair.
-
-Table~\ref{tab:results:ablation-ci} gives the paired 95\% confidence intervals for the differences in Table~\ref{tab:results:ablations}. Table~\ref{tab:results:ablation-cost} gives the matching token and cost changes.
-
-\begin{table}[htbp]
-\caption{Paired 95\% confidence intervals, in percentage points, for the accuracy changes in Table~\ref{tab:results:ablations}. Intervals resample workflows (2,000 draws) and keep all events of a workflow together.}
-\label{tab:results:ablation-ci}
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{lrrr}
-        \toprule
-        Change & $\Delta$ Overall & $\Delta$ Decisive & $\Delta$ Non-dec. \\
-        \midrule
-        Transcript instead of folded state & $-23.4$ to $-0.7$ & $-42.8$ to $-1.7$ & $-17.6$ to $+6.5$ \\
-        No compiler & $-42.0$ to $-12.7$ & $-54.2$ to $-13.2$ & $-38.1$ to $-7.7$ \\
-        Verifier disabled & $-38.1$ to $-6.5$ & $-55.5$ to $-10.6$ & $-34.5$ to $+0.5$ \\
-        Single object & $-12.2$ to $+21.2$ & $-9.8$ to $+30.9$ & $-16.4$ to $+18.5$ \\
-        \midrule
-        Bare ReAct & $-35.8$ to $-2.4$ & $-61.6$ to $-12.8$ & $-25.2$ to $+6.0$ \\
-        Single-pass execution & $-39.2$ to $-8.0$ & $-61.2$ to $-15.3$ & $-31.0$ to $+0.7$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\caption{Changes in input/output tokens per event and agent cost from full \paradigmNameShort{} on the same events. Negative token values mean fewer tokens, and negative cost values mean lower cost. Costs include compilation, routing, execution, and retries but exclude evaluation judging.}
-\label{tab:results:ablation-cost}
-    \centering
-    \normalsize
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{lrrr}
-        \toprule
-        Change & \shortstack{$\Delta$ Input/output\\tokens/event} & $\Delta$ \$/event & $\Delta$ \$/success \\
-        \midrule
-        Full \paradigmNameShort{} & & & \\
-        \quad Transcript instead of folded state & $+219$k/$-9$k & $+0.002$ & $+0.037$ \\
-        \quad No compiler & $-22$k/$+1$k & $-0.037$ & $-0.031$ \\
-        \quad Verifier disabled & $-31$k/$-2$k & $-0.006$ & $+0.064$ \\
-        \quad Single object & $-105$k/$-12$k & $-0.029$ & $-0.061$ \\
-        \quad Compiler on \texttt{GPT-5.4-mini} & $-130$k/$-7.5$k & $-0.007$ & $+0.009$ \\
-        \quad Compiler on \texttt{GPT-5-nano} & $-96$k/$-4.3$k & $-0.010$ & $+0.061$ \\
-        \midrule
-        Bare ReAct & $-138$k/$-19$k & $-0.050$ & $-0.093$ \\
-        Single-pass execution & $-218$k/$-20$k & $-0.052$ & $-0.103$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\FloatBarrier
-\subsection{Memora: Query Cost}
+\subsection{Memora: Run Details and Query Cost}
 \label{app:results:memora}
 
-\paragraph{Run details.}
-Each persona ran once. The weekly runs are not the same kind of run: the self-authored weekly score is a second asking over the same memory. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because the compiled programs that answer the questions checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in Table~\ref{tab:results:memora}.
-
-The cost figures below cover one persona for each duration. They are not averages across the benchmark.
-
-\paragraph{Fewer tokens per question in initial profiling.}
-In these examples, self-authored state uses 8.0\% of the plain single-agent transcript's input tokens per monthly question and 6.2\% per quarterly question (Table~\ref{tab:results:memora-cost}). Across 155 to 1,991 sessions, its question-answering input stays between 15.4K and 20.7K tokens. Building the memory still makes \paradigmNameShort{} more expensive overall than the plain transcript.
+Each persona ran once. The self-authored weekly score is a second asking over the same memory. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because its compiled programs checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in Table~\ref{tab:results:memora}. Table~\ref{tab:results:memora-cost} profiles one persona per duration. Building the memory still makes \paradigmNameShort{} more expensive overall than the plain transcript.
 
 \begin{table}[htbp]
 \caption{Preliminary input tokens per question, not averages across personas. POLO uses one profiled persona per duration. Plain-transcript tokens are counted from the answer prompt. $^{*}$The quarterly transcript is truncated to the context window.}

@@ -1,7 +1,5 @@
 \section{Conclusion}
 
-We introduced \paradigmNameShort{}, a paradigm in which software is a set of persistent LLM-objects defined and modified in NL. Each object compiles its instructions into a program once and keeps a structured, self-authored state. 
-We released \benchmarkName{}, 100 workflows whose decisive events depend on accumulated state and mid-stream rule changes. 
-With a small model at run time, \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent events, against 36.2\% and 15.9\% for the best of eight framework baselines. A strong-model baseline reaches 78.2\% on state-dependent events, at ten times the cost per event. 
-Replacing the state with a transcript lowers state-dependent accuracy by 25.0 points, and on Memora a self-authored schema is not distinguishable from a hand-authored one. 
-Most remaining errors are faults in the compiled programs.
+We introduced \paradigmNameShort{}, a paradigm in which software is a set of persistent LLM-objects defined and modified in NL. Each object compiles its instructions into a program and keeps a structured, self-authored state. 
+On \benchmarkName{}, our benchmark of 100 stateful workflows, \paradigmNameShort{} scores 85.5\% overall and 81.2\% on state-dependent events, against 36.2\% and 15.9\% for the best of eight framework baselines. 
+Replacing the state with a transcript lowers state-dependent accuracy by 25.0 points, and on Memora a self-authored schema is not distinguishable from a hand-authored one.

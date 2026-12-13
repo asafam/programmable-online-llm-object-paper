@@ -1,18 +1,10 @@
 \section{Benchmark Specification and Example}
 \label{app:benchmark}
 
-Each workflow has instructions, tools, an event stream with timestamps, and an instruction change partway through. Each event has an expected outcome. The system receives the event but not that outcome. Appendix~\ref{app:curation} explains how we write the workflows and generate the events.
-
-\subsection{Workflow Specification}
+\subsection{Event Fields}
 \label{app:benchmark:format}
 
-A workflow specifies its steps in NL, its tools, the initial data available through those tools, its agent graph, and its event stream. The steps describe the trigger, required lookups, actions, and memory-dependent rules. These are the instructions supplied to the systems, not a compiled execution plan.
-
-\paragraph{Seed.}
-The initial data contains records such as an owner directory and coverage roster. Tools can return these records, but they do not contain the answers to later events. Each run starts with the same data. The generator also records a random seed so the event stream can be recreated from its specification. The task-tracking example below uses seed \texttt{20260809}.
-
-\paragraph{Events and expected fields.}
-Each event contains an identifier, sender, recipient, timestamp, and NL input. Its expected behavior is stored separately as \texttt{expect.action}, the required tool calls and values, and \texttt{expect.reason}, why they follow from the rules and prior events. The event also records its test stage and whether its decision depends on accumulated state. Table~\ref{tab:benchmark:fields} summarizes these fields. Expected behavior and scoring labels are withheld from the system.
+Table~\ref{tab:benchmark:fields} lists the fields of an event. The system receives the event but not the expected fields.
 
 \begin{table}[htbp]
 \centering
@@ -34,31 +26,10 @@ Field & Content \\
 \end{tabularx}
 \end{table}
 
-\paragraph{Agent breakdown.}
-The authors manually divide each workflow into objects with named responsibilities, tools, state requirements, and peers. The graph separates duties such as intake, counting, choosing an action, and writing to an external system. The same graph is used by all multi-agent systems. Single-agent systems receive the complete workflow instructions.
-
-\paragraph{Three stages.}
-\emph{Base} events test the original instructions. An ordinary message then changes a named rule while the workflow continues. \emph{Post-mod} events test the changed rule. \emph{Regression} events test behavior that should remain unchanged. In the stored records, regression events have the role \texttt{irrelevant}. This refers to the change's scope, not to inputs that should be ignored. Both later stages use new events, and state is retained across stages.
-
-\subsection{Memory Requirements and Construction Probes}
+\subsection{Construction Probes}
 \label{app:benchmark:memory}
 
-The samples are designed to require the types of memory described in Section~\ref{sec:design}. During construction, deterministic probes test specific ways to fail. Their results are stored with the benchmark. These checks are separate from the later system evaluation.
-
-\paragraph{Two interleaved counts.}
-Every workflow tracks two counts at once: over different subjects, different clocks, or both, for example, a per-customer count over a rolling 7-day window and a per-team count over the calendar month. The two interleave in the event stream, so the system must maintain separate tallies, age one out over time, and reset the other at period boundaries.
-
-\paragraph{Long-range dependence.}
-Stored tests identify events whose answers depend on earlier evidence. For each event, we rerun an independent oracle after removing or changing that evidence. The answer must change. The current session or any one input shard must not be enough on its own.
-
-\paragraph{Decoys.}
-The stream includes events that appear to match a rule but must not count, such as rejected requests or sales below a stated minimum. A system that counts all arrivals instead of accepted work reaches the thresholds too early.
-
-\paragraph{Controlled failure modes.}
-The rule simulator replays a design with one capability switched off at a time (\path{src/data/rule_engine.py}). Some probes forget all prior events or retain only the current session or one input shard. Others track only one of two counts, disable window aging or calendar resets, count rejected requests or ignore eligibility, or ignore, pre-apply, or over-apply the instruction change. A further probe repeats a recent answer pattern. The packer also computes fixed-answer controls for always taking an action, never taking it, and choosing the most common outcome (\path{src/data/baselines.py}).
-
-\paragraph{Results of the construction probes.}
-For each probe, the stored results give the percentage of design-decisive events on which its outcome differs from the correct simulator. We compare the decision, target, applicable rule, and any action added by an instruction change. Across all 100 benchmark samples, the probes cover 3,493 design-decisive events. Table~\ref{tab:benchmark:construction-probes} shows how many samples had at least one difference. Some probes apply only when a design has the relevant feature. The benchmark builder uses these results to place events and check the fixed-answer controls. It does not require every probe to differ on every sample. No sample violates a fixed-answer control in the stored results.
+During construction, deterministic probes replay each sample with one capability switched off (Table~\ref{tab:benchmark:construction-probes}). For selected events, we also rerun an independent oracle after removing or changing the earlier evidence, and the answer must change. The retroactive-change probe matches the correct outcome in most samples, so we do not claim that every sample detects this error.
 
 \begin{table}[htbp]
 \centering
@@ -85,35 +56,20 @@ Repeat a recent answer pattern & 100/100 \\
 \end{tabularx}
 \end{table}
 
-The retroactive-change probe matches the correct outcome on the design-decisive events in most samples. We therefore cannot claim that every sample detects this error. Separate construction checks test agreement between oracles, whether earlier evidence changes the answer, and rejection of listed wrong answers.
-
 \subsection{Example: Out-of-Office Task Tracking}
 \label{app:benchmark:example}
 \label{app:benchmark:workflow}
 
-This example is taken from the benchmark sample \texttt{absent-owner-task-capture-n52-v4}. It contains 66 operational events from January 6 to April 18, 2026, and one instruction change on March 1. The following excerpts show the rules, state requirements, and expected actions.
-
-\paragraph{Workflow.}
-A Slack reaction with the emoji \texttt{:ooo-capture:} creates a task for an absent colleague. Other emoji reactions are ignored. The system reads the message, its identifier and link, and the named owner. It looks up the owner's coverage channel, coverage person, and handle. It then creates a task with normal priority and no watchers, subject to two rules:
+The sample \texttt{absent-owner-task-capture-n52-v4} has 66 events from January 6 to April 18, 2026, and one instruction change on March 1.
+A Slack reaction with the emoji \texttt{:ooo-capture:} creates a task for an absent colleague. Other reactions are ignored. The task has normal priority and no watchers, subject to two rules:
 
 \begin{enumerate}[leftmargin=*]
 \item From the owner's third task within a rolling ten-day window, set priority to urgent.
 \item From the owner's sixth task across all time, add the coverage person to the watchers. This count never resets.
 \end{enumerate}
 
-\paragraph{Steps.}
-The workflow first checks the reaction, then reads the message and named owner, looks up the owner's coverage record, applies both count-based rules, and creates the task with the chosen priority and watchers. For an ignored reaction, it stops before counting or creating a task. The seed supplies the owner directory and coverage records, so expected destinations are fixed across systems.
-
-Both counts include the task currently being handled. A reaction with another emoji changes neither count. Counts for different owners are interleaved in the event stream.
-
-\paragraph{Memory required.}
-The all-time rule needs a count per owner. The rolling rule also needs to know when earlier tasks leave the window. A single all-time total cannot answer both questions. The system must distinguish the owner, the time window, and whether the reaction qualifies before it updates either count.
-
-\paragraph{Object graph.}
-The graph has five objects. Intake filters reactions. Two objects track the ten-day and all-time counts. A policy object chooses priority and watchers. A writing object looks up the coverage record and creates the task. Both counting objects report to the policy object. Every multi-agent system receives the same graph.
-
-\paragraph{Events and expected actions.}
-Table~\ref{tab:benchmark:task-events} shows selected events. Each row is interpreted using the preceding events in the full stream. The counts include the current qualifying task.
+\label{app:benchmark:scenario}
+On March 1, the all-time threshold changes from six to four for Quentin only. Table~\ref{tab:benchmark:task-events} shows selected events.
 
 \begin{table}[htbp]
 \centering
@@ -134,19 +90,10 @@ IRR005 & Apr. 8 & Uma & 2 & 4 & Create a normal task, no watchers. \\
 \end{tabularx}
 \end{table}
 
-\paragraph{Instruction change.}
-\label{app:benchmark:scenario}
-On March 1, the all-time threshold changes from six to four for Quentin. The ten-day threshold and every other owner's all-time threshold remain unchanged. The change is delivered as an ordinary message to the all-time counting object.
-
-PM005 must therefore add a watcher at Quentin's fourth task. IRR005 must not do so at Uma's fourth task. Both have a ten-day count of two, so neither requires urgent priority. The system must apply the change to the named owner without changing the other rules.
-
-\paragraph{Tools.}
-\texttt{coverage\_roster\_data} returns the coverage records. \texttt{tasks\_create} creates the task using its owner, channel, priority, watchers, title, message identifier, and link. The mock tools return fixed responses and record the arguments for evaluation.
-
 \subsection{Evaluation Evidence}
 \label{app:benchmark:eval}
 
-The judge compares an event's expected behavior with recorded API calls. A reply that claims success or an internal message requesting an action does not count as a completed external action. The scoring prompt is \path{config/prompts/llm_objects/judge_ledger.yaml} at revision \texttt{d3058c98}. The following excerpt states its evidence rule.
+The judge compares the expected behavior of an event with the recorded API calls only (\path{config/prompts/llm_objects/judge_ledger.yaml}).
 \begin{promptbox}{Evaluation judge: evidence}
 \begin{lstlisting}
 You are shown the API calls the system made -- the actions it performed on the
@@ -157,5 +104,3 @@ might have said about its own behaviour is not evidence and is not shown.
 \end{lstlisting}
 \end{promptbox}
 \normalcolor
-
-The scoring rule accepts equivalent wording and checks the action, target, and required values. It distinguishes completed calls from attempts. It also accepts a derived value when the call arguments contain the inputs needed to compute it. This does not show that the system computed that value itself. The judge can use earlier API calls when the evaluation runtime supplies them. Appendix~\ref{app:experiment} gives the number of scoring votes and the evaluated sets.

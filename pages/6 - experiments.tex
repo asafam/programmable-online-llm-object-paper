@@ -3,7 +3,6 @@
 
 We run three experiments: the full evaluation on \benchmarkName{}, an ablation of \paradigmNameShort{}'s design choices, and an external evaluation on Memora~\citep{uddin2026recall}. 
 The main comparison uses \texttt{GPT-5-nano} with low reasoning effort for execution and the stronger \texttt{GPT-5.4} for compilation. Baselines use \texttt{GPT-5-nano} only, so the comparison does not separate the paradigm from the stronger compiler model. 
-The evaluated runtime also exposes a read-only counting and arithmetic-aiding tools (Appendix~\ref{app:experiment:configs}). 
 We also report cost in dollars, including compilation, to account for the different model prices. 
 All systems act on the same deterministic mock API environment. 
 Full configurations, baseline descriptions, judging protocol, and metric definitions are in Appendix~\ref{app:experiment}.
@@ -23,9 +22,8 @@ We ablate the three choices that define \paradigmNameShort{}, changing one at a 
 \emph{Topology}: multi-objects versus a single-object holding the workflow.
 
 \paragraph{Memora.}
-To test the memory discipline---state representation and schema authorship---outside our own benchmark, we evaluate on Memora's reasoning task, whose structure matches our regime: quantities accumulated over months of sessions against standing goals, with updates and invalidations. 
-We compare self-authored and hand-authored schemas within the same multi-object architecture, using identical bookkeeping requirements, routing, tools, and answering procedure. Both retain raw dated entries for later querying. They differ in who specifies the state schema. 
-We also evaluate a single-agent ReAct + search baseline, a plain single-agent transcript, and a no-memory baseline. We implemented these basic baselines.
-The comparison with ReAct + search changes both memory and architecture and therefore does not isolate the memory discipline. 
-We report FAMA (Forgetting-Aware Memory Accuracy, Memora's metric, which credits answers that use current information and penalizes answers that rely on invalidated information) and token cost across the evaluated durations, using repeated runs and paired comparisons by persona. Memora's published memory systems are not included. 
+We evaluate \paradigmNameShort{} on Memora's reasoning task, which tests memory over long horizons.
+We compare our paradigm to the same four agent frameworks (in a single-agent configuration), a single-agent ReAct + search baseline, a plain single-agent transcript, and a no-memory baseline.
+In addition, we compare self-authored and hand-authored schemas within the same multi-object architecture, using identical bookkeeping requirements, routing, tools, and answering procedure. Both retain raw dated entries for later querying. They differ in who specifies the state schema. 
+We report FAMA (Forgetting-Aware Memory Accuracy, Memora's metric, which credits answers that use current information and penalizes answers that rely on invalidated information) and token cost across the evaluated durations, using repeated runs and paired comparisons by persona.
 Cost profiling details are in Appendix~\ref{app:results:memora}.

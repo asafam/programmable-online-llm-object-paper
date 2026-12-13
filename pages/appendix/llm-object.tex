@@ -1,96 +1,61 @@
-\section{Runtime Prompt Excerpts}
+\section{Runtime Prompts}
 \label{app:prompts}
 
-These excerpts come from code revision \texttt{d3058c98}, used in the reported \paradigmNameShort{} run. They show compilation, state updates, and condition evaluation. They omit parts of the prompts and have minor punctuation edits. The source files are under \path{config/prompts/llm_objects/} in the runtime repository. Names in braces are filled in at runtime.
+The prompts below are copied from \path{config/prompts/llm_objects/} in the runtime repository (\path{planner_pyexec.yaml}, \path{pyexec_calls.yaml}, \path{verifier.yaml}). Names in single braces are filled in at run time. Doubled braces are literal braces.
 
-\paragraph{Compile.}
-The compiler produces a reusable plan for a kind of message. It leaves conditions open until execution. The excerpt is from \path{planner_ast.yaml}, field \texttt{template\_contract\_kind}.
-\begin{promptbox}{Compile: reusable plans}
+\begin{promptbox}{Compile: opening and rules (\texttt{system\_prompt})}
 \begin{lstlisting}
-## BLUEPRINT MODE -- this plan is a reusable PROGRAM for ONE KIND of event
+Write a Python program for this object's rules. It is plain Python with calls to llm_fill and llm_assert. It runs once for every message of this kind, so it reads values out of the message. Output only the code.
 
-The plan you emit will be COMPILED: stored under a description of the KIND of event it handles, and re-executed for every future event of that same kind, until the object's definition is modified.
+# Rules
 
-- NO event literals anywhere. Never copy this event's ids, names, amounts, dates, or free text into a description or condition. Refer to data symbolically: `the lead id from the incoming message`, `the rep the rotation read returns`, `this event's scenario time`.
-
-- Steps must be the GENERAL procedure FOR THIS KIND: the reads, the decision rule, the actions, the record. If the behavior says round-robin under a daily cap, the plan encodes 'find the first rep in rotation order whose count for today is under the cap' -- never the name of whichever rep qualifies today.
+1. Take the words of each llm_value and each llm_assert from the rules, never from the message; the message only shows how the text looks. Say exactly what it reads: the thing, whose it is, its form (an identifier, a name, a number, a date), and what it is not when the source holds a look-alike. The wording fits every message of this kind. A yes/no is about what the message itself holds or asks for, not about a case or label that the rules define: say what the message must show for that case. One llm_assert asks one thing: a condition "A and not B" is written as `llm_assert(A) and not llm_assert(B)`.
+2. Write `if` only where the rules choose between cases. A step the rules do not make depend on a peer's answer runs without testing that answer. "After X has done it" is order, not a test of the answer. Test only the kinds of message the rules say arrive; what the object remembers is state, not a kind of message. A `no` from llm_assert does not start the opposite operation. Do not test that a value or a reply exists before using it; a missing value is None and the program goes on. A function argument with no value is None, never a placeholder word. No default turns a missing value into a yes or an ok. A None value is not written to the state; a missing number stays None, never `or 0`; a step that needs the number fails.
+3. Use your own functions for what they do; ask a peer only for what you cannot do yourself. When the message gives a value, use it as given; call a function or ask a peer only for a value the message does not give. A message to a peer is complete on its own and says which things you need in its answer. Write it with llm_fill(peer, source). Write the message from the values that the peer's needs line names; do not send the whole `event`. One message holds ONE operation: when the rules ask you to record something and to check something, send two messages. When the program has already read the values the message needs (llm_value), write the message from those values (`ask(peer, {{"amount": amount, "day": day}})`) and do not fill it from `event` again. The dict to a peer carries a "request" key that names the one operation, written by the program (`"request": "record the entry"`). The router of the receiving object reads that line; the receiving program does not test it. Write each call in full: its peer or function, the whole message, every argument.
+4. To pick an entry of a dict or a row of a list, read its key from the message or reply that names the entry, never from the dict or list itself: key = llm_value(what, that_text), and look it up with that key (the run gives the dict's keys to the read); an entry that is not there reads as None (what that means is for the instruction to say); a write needs a key read from the message, and a write under a None key fails the step; never compare text with == (a value read with options may be compared with ==). A dict key is one text, not a tuple.
+5. A function call is filled by llm_fill (`r = f(**llm_fill("f", event))`; keep its result in a name when a later step reads it), a message to a peer is filled by llm_fill (`ask(peer, llm_fill(peer, event))`), and each value the program itself uses (keys, counts, conditions) is read by llm_value. A value your own `if` decides is written by the program into the call or the message (`f(**{{**llm_fill("f", event), "status": status}})`), not left to the fill. When the rules give a value a fixed set, pass the set as options and write no value outside it.
+6. The rest is plain Python: for, while, def, try / except, comprehensions, string methods, `from datetime import timedelta`. Any standard module may be imported (`re`, `math`, `collections`, `itertools`), except those that reach the operating system, files or the network.
+7. Read a threshold word in the whole sentence of the rule: "from the Nth" or "from the Nth onward" = count >= N; "more than" / "above" / "beyond" = >; "less than" / "below" / "beneath" = <; "at least" = >=; "at most" = <=. Keep whether the current message is counted, as the rule says.
 \end{lstlisting}
 \end{promptbox}
 
-\paragraph{State authoring.}
-The schema compiler receives the object's role, behavior, tools, and an example incoming message. It defines fields for rules that span messages. The excerpt is from \path{planner_ast.yaml}, field \texttt{memory\_schema\_contract}. These state types are choices made in this runtime. They may not suit every program.
-\begin{promptbox}{State schema: types and keys}
+\begin{promptbox}{Compile: state and signature (\texttt{signature\_section})}
 \begin{lstlisting}
-Read the behavior's CROSS-EVENT rules (caps, quotas, rolling windows, rotations, availability, budgets) and declare the typed registers that make them mechanically evaluable. Output STRICT JSON:
-{{"registers": [{{"name": "<snake_case>", "kind": "stream|flag|counter", "key_scheme": "<literal:{{placeholder}} template, e.g. assignment:{{rep}}:{{tier}}>", "count_mode": "actions|arrivals", "default": <flags: the value when never set, or counters: {{"start": 0, "limit": <N>}}>, "doc": "<the behavior clause this serves>"}}]}}
+# The signature
 
-Rules:
-- ONE stream per countable rule. The key_scheme's placeholders are the rule's 'per X' pivots -- every dimension the cap distinguishes (rep AND tier if the caps differ by tier). Never a date, never the item's own id.
-- count_mode=actions when the rule caps ACTIONS TAKEN (a blocked/declined request is NOT recorded). Use count_mode=arrivals when the rule fires on the Nth ARRIVAL (recorded even when nothing was done).
+After the `# handles:` line, write two things and nothing else.
+
+1. `class State(TypedDict):` with one line for each key the program keeps in `state`, and the type of that key (for example `seen: dict[str, list[datetime]]`). When the program keeps nothing, write `class State(TypedDict): pass`.
+
+2. The whole program as ONE function: `def run(message: str, original_message: str, event_time: datetime, state: State, <one parameter for each value the program takes from the message or from the original message>):`. `message` is the text this object received. `original_message` is the first outside message of the chain, shown above. `event_time` is the time of the message. `state` is the memory of this object, in the form of `State`. There is no `shared`: do not use it.
+
+The first line inside `run` is a docstring with one line for each parameter after `state`: `name: what the value is, in a few words` (for example `sender: the name of the person who sent the inbound message`). Each docstring line ends with an example value copied from the example message when it holds one: `inbound_item_id: the inbound item's identifier, for example REQ-1001`. Name each parameter after the label of that value in the message (lower case, `_` for a space or a sign); for a value that has no label (for example a value that only the original message holds), pick a short exact name. Give each parameter a type: str, int, float, bool, datetime, date, list[...], dict[...]. A date or a time is a datetime or a date parameter, never a str; it arrives ready, do not parse it. A value the program cannot work without has a plain type. Add `| None` only to a value that the rules say may be missing, and then the program must work when it is None.
+
+Rule of thumb: whatever comes from the input message is an argument. Each single value the message states (an id, a name, a date, a link, a number, a text) is its own parameter with its own type. Never one parameter (a dict or a list) that holds the whole message or all its fields. A fact about how the message arrived (who sent it, whether somebody waits for an answer) is not a value of the message and is not a parameter. A message for a peer is written from the parameters, field by field.
+
+The run fills the parameters before the program starts: in ONE read of the message and the original message together. Inside the function use the parameters as plain variables. Do not read a value of the message or of the original message again with llm_value, llm_assert, llm_fill or llm_extract_time on `message` or `original_message`. Reads of a peer's reply, of a function result or of state stay as they are. `TypedDict`, `datetime`, `date` and `timedelta` are ready; do not import them. A parameter is ONE value the program itself uses: in a condition, a calculation, a state key, a function argument, or a field of a message to a peer that it writes by name. Whether somebody waits for an answer is never a parameter. A program that uses no single value has no parameters after `state`. The function returns nothing.
 \end{lstlisting}
 \end{promptbox}
 
-\paragraph{Execute and update state.}
-The executor changes state through operations on JSON fields. Setting a field replaces its value. Appending adds an entry to a collection. The excerpt is from \path{executor.yaml}, field \texttt{system\_prompt}.
-\begin{promptbox}{Executor: state updates}
+\begin{promptbox}{Run time: reading the parameters (\texttt{param\_fill\_line})}
 \begin{lstlisting}
-Your state is a **nested JSON object**. You modify it by emitting
-`state_update` -- a LIST of action items applied in order. Each action is:
-
-```
-{"op": "<set|merge|delete|append>", "path": "<dotted.path>", "value": <any>}
-```
-
-- `path` is a **dotted path** into the nested tree, e.g.
-  `"tickets.T-042.status"`. Use the empty string `""` to address the
-  whole root.
-- `op` is one of:
-  - **`set`**: write `value` at `path`, replacing whatever was there.
-    Parent dicts along the path are auto-created.
-  - **`merge`**: deep-merge `value` (must be a dict) into the existing
-    dict at `path`. Existing siblings stay. Overlapping keys get
-    replaced. Use this to add/update a few fields of a nested entity
-    without re-writing the whole record.
-  - **`delete`**: remove the leaf at `path`. No-op if missing. Omit
-    `value`.
-  - **`append`**: push `value` onto the array at `path`. Creates an
-    empty array if `path` doesn't exist yet.
-
-Emit `state_update` ONLY when state genuinely changed. Omit it (or
-send `[]`) when nothing changed -- do not invent updates.
+Read the value of each slot below from the sources that follow: the message, the data fields it came with, the original message of the chain and the results of the senders. A slot is named after the label that gives its value, or after what the value is. Take the value as the source writes it. Leave a slot without a value (null) only when no source holds it. A person's name is the name alone: leave out a title or role word written before it. The message and the original message are about the same thing. When one of them gives a value more fully than the other (a date with its time of day, a whole link, a whole id), give the fuller form. Do not make up a time of day that no text states. Each slot has its own value: do not leave one empty when a text holds it.
 \end{lstlisting}
 \end{promptbox}
 
-\paragraph{Condition evaluation.}
-An LLM checks whether a plan's branch condition holds for the supplied values. It does not score task completion. The verifier separately checks for missing actions and requests repairs. The excerpt is from \path{verifier.yaml}, field \texttt{condition\_runner\_stepwise}.
-\begin{promptbox}{Condition evaluation}
+\begin{promptbox}{Run time: yes/no question (\texttt{condition\_runner\_program}, \texttt{assert\_question})}
 \begin{lstlisting}
-You decide ONE yes/no question: is the given CONDITION true or false for the data shown?
+You decide ONE yes/no question about the sources shown. Answer only whether it holds. Judge the meaning, not the exact words.
 
-You are not the object and you do not do its work. Do not plan, route, record or
-send anything, and do not decide what the object should do next. Answer only
-whether the condition, as written, holds.
+Respond with JSON, keys in this order:
+{"asks": "what the question asks about, in a few words",
+ "value": "what the sources give for it, in plain words (no JSON, no quote marks)",
+ "reasoning": "one short sentence comparing the two",
+ "answer": "yes" | "no"}
+`answer` must agree with your reasoning. Answer yes only when the sources show it; otherwise no.
 
-## How to decide
-
-1. Read the condition. Say in a few words what fact it asks about and where that
-   fact lives: the incoming event, a named step result (s1, s3.result, ...), a
-   counting-tool result, or the object's stored state.
-2. Find that fact in the data and quote the value you use.
-   - A condition that names a step (for example "s2.result", "the shared state
-     from s1") is answered from THAT step's result. Other state shown elsewhere is
-     background. When it disagrees with the named step, the named step wins.
-   - "The incoming event/message" means the Incoming event block only. Stored
-     entries, attached source data and your instructions are not the message.
-   - What happened for THIS event (answers from other objects, tool results) is
-     in the step results: "Declared dependencies" and "Other completed-step
-     results". The object state and the accumulated store hold what was saved
-     from EARLIER events. When they disagree with this event's step results, this
-     event's step results win.
-3. Compare, and let `passed` follow from the comparison.
+Answer yes or no: {question}
 \end{lstlisting}
 \end{promptbox}
 
 \normalcolor
-\paragraph{Implementation scope.}
-The evaluated executor also receives instructions for each object's state and counting tools. The prompt permits reading another object's state. Appendix~\ref{app:experiment} explains how this differs from the private-state model illustrated in Appendix~\ref{app:usage}.

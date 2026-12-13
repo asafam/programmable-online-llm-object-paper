@@ -13,11 +13,11 @@ On \benchmarkName{}, with a small model at run time, \paradigmNameShort{} scores
 The best small-model baseline, LangGraph single-agent, scores 36.2\% and 15.9\%. 
 The gap is largest on state-dependent events because \paradigmNameShort{} persists the values these events need in a structured state.
 With a strong model (gpt-5.4 for every call), LangGraph single-agent scores 82.1\% and 78.2\%, at \$0.020 per event against \$0.002. 
-With \paradigmNameShort{}, the strong model is called only to compile the programs (\$0.92 per sample on average). After 50 events, the total cost of \paradigmNameShort{} falls below that of the strong-model baseline.
+With \paradigmNameShort{}, the strong model is called only to compile the programs (\$0.92 per sample on average). After 50 events, the average cost per event of \paradigmNameShort{} falls below that of the strong-model baseline.
 On events after an instruction change, \paradigmNameShort{} scores 90.9\%. The small-model baselines score between 1.9\% and 28.5\%, because they lose the state or fail to migrate it. The strong-model LangGraph single-agent scores 80.8\%.
 
 \begin{table}[htbp]
-\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. \$/init: strong-model cost to compile one sample; \$/event: small-model cost per event; the judge is excluded. Appendix G.1 gives coverage and confidence intervals.} 
+\caption{Accuracy (\%), input/output tokens per event, and cost (USD). Decisive: state-dependent events. Base: original tests. Post-mod: tests of changed instructions. Regr.: separate regression tests. Pass$^3$: events passing all three runs. \$/init: strong-model cost to compile one sample; \$/event: small-model cost per event; the judge is excluded.} 
 \label{tab:live-modification}
     \centering
     \normalsize
@@ -49,17 +49,17 @@ Figure~\ref{fig:baseline-input-tokens} shows that \paradigmNameShort{}'s input t
 The baselines read between 40k and 280k input tokens per event (Table~\ref{tab:live-modification}).
 The state stays small: it grows as entries are added and shrinks when they are no longer needed (Appendix~\ref{app:results:workmem}).
 
+\paragraph{Error analysis.}
+\paradigmNameShort{} loses 14.5 points to 100\%. 
+We traced each failed event to its first fault. Program faults cause 69\%: most often, the program reads a value from the wrong place (30\%), or it writes an output in the wrong format or compares text word for word instead of by meaning (18\%). The small model misreads a value under a correct program in 19\%, and the router misroutes a message in 12\%.
+Program faults differ between runs: one workflow scores 36.7\% in one run and 90.0\% and 100.0\% in the other two (Appendix~\ref{app:results:error-taxonomy}).
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{artifacts/input-tokens/input_tokens_per_event_mean_new.pdf}
     \caption{Mean input tokens per event by event position (log scale), over all model calls of an event. \paradigmNameShort{} (runtime): small-model calls only. \paradigmNameShort{} (full): plus the one-time compile calls (about 91k input tokens per run). Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
     \label{fig:baseline-input-tokens}
 \end{figure}
-
-\paragraph{Error analysis.}
-\paradigmNameShort{} loses 14.5 points to 100\%. 
-We traced each failed event to its first fault. Program faults cause 69\%: most often, the program reads a value from the wrong place (30\%), or it writes an output in the wrong format or compares text word for word instead of by meaning (18\%). The small model misreads a value under a correct program in 19\%, and the router misroutes a message in 12\%.
-Program faults differ between runs: one workflow scores 36.7\% in one run and 90.0\% and 100.0\% in the other two (Appendix~\ref{app:results:error-taxonomy}).
 
 \begin{table}[htbp]
 \caption{Change from full \paradigmNameShort{}: accuracy in percentage points, tokens and cost per event.}
@@ -71,12 +71,11 @@ Program faults differ between runs: one workflow scores 36.7\% in one run and 90
         \toprule
         Change & $\Delta$ Overall & $\Delta$ Decisive & \shortstack{$\Delta$ Input/output\\tokens/event} & $\Delta$ \$/event \\
         \midrule
-        Full \paradigmNameShort{} & & & & \\
-        \quad No review & $-4.3$ & $-2.7$ & $-0.3$k/$+0.08$k & $+0.0001$ \\
-        \quad Compiler on \texttt{GPT-5-nano} & $-65.5$ & $-78.6$ & $-4.0$k/$-1.74$k & $-0.0005$ \\
-        \quad Single object & $+1.7$ & $+1.2$ & $-9.0$k/$-3.45$k & $-0.0017$ \\
-        \quad Transcript instead of structured state & $-15.4$ & $-25.0$ & $+13.7$k/$+3.28$k & $+0.0020$ \\
-        \quad Full LLM inference & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
+        No review & $-4.3$ & $-2.7$ & $-0.3$k/$+0.08$k & $+0.0001$ \\
+        Compiler on \texttt{GPT-5-nano} & $-65.5$ & $-78.6$ & $-4.0$k/$-1.74$k & $-0.0005$ \\
+        Single object & $+1.7$ & $+1.2$ & $-9.0$k/$-3.45$k & $-0.0017$ \\
+        Transcript instead of structured state & $-15.4$ & $-25.0$ & $+13.7$k/$+3.28$k & $+0.0020$ \\
+        Full LLM inference & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -110,13 +109,12 @@ Program faults differ between runs: one workflow scores 36.7\% in one run and 90
 \subsection{Design Ablations}
 \label{sec:results:ablations}
 
-Table~\ref{tab:results:ablations} uses the same ten workflows. Only no-review and full LLM inference ran three times; the others ran once and are indications.
-\textbf{The compiler model has the largest effect}: a gpt-5-nano compiler lowers accuracy by 65.5 points because an incorrect program fails on every event.
-\textbf{Structured state beats a transcript}, which lowers state-dependent accuracy by 25.0 points and doubles the input tokens per event.
-\textbf{Review helps a little} (4.3 points).
-\textbf{A single LLM-object is enough for these workflows}: it scores 1.7 points higher (one run, within noise), so several objects are a design option, not a requirement.
-\textbf{Compiling once beats inference on every event}: when a strong model plans every event, accuracy falls by 31.3 points and each event costs 13$\times$ more.
-
+Table~\ref{tab:results:ablations} shows the change from full \paradigmNameShort{} on the same ten workflows. Only no-review and full LLM inference ran three times; the others ran once, so we read them as indications.
+\textbf{A correct program matters most.} A gpt-5-nano compiler produces many incorrect programs, and an incorrect program fails on every event, even when the small model reads the values correctly.
+\textbf{A structured state beats a transcript.} With a transcript, the model must derive each value again from the history at every event, and the input grows with the session.
+\textbf{Review of the program helps a little.}
+\textbf{A single LLM-object is enough for small workflows}, as a small program fits in a single class. Several objects give modularity (a rule change recompiles only one object) and keep each object's rules and state small as a workflow grows, but here the extra messages only cost tokens.
+\textbf{Compiling once beats inference on every event.} In full LLM inference, a strong model writes a new plan for every event and the small model interprets it, including counts and state updates. Each new plan and each interpreted step can add an error. A compiled program is written once, checked before it runs, and computes the same steps in code every time.
 
 \subsection{State schema Authorship}
 \label{sec:results:memora}
