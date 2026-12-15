@@ -51,7 +51,9 @@ The state stays small: it grows as entries are added and shrinks when they are n
 
 \paragraph{Error analysis.}
 \paradigmNameShort{} loses 14.5 points to 100\%. 
-We traced each failed event to its first fault. Program faults cause 69\%: most often, the program reads a value from the wrong place (30\%), or it writes an output in the wrong format or compares text word for word instead of by meaning (18\%). The small model misreads a value under a correct program in 19\%, and the router misroutes a message in 12\%.
+We traced each failed event to its first fault. 
+Program faults cause 69\%: most often, the program reads a value from the wrong place (30\%), or it writes an output in the wrong format or compares text word for word instead of by meaning (18\%). 
+The small model misreads a value under a correct program in 19\%, and the router misroutes a message in 12\%.
 Program faults differ between runs: one workflow scores 36.7\% in one run and 90.0\% and 100.0\% in the other two (Appendix~\ref{app:results:error-taxonomy}).
 
 \begin{figure}[htbp]
@@ -114,7 +116,7 @@ Table~\ref{tab:results:ablations} shows the change from full \paradigmNameShort{
 \textbf{A structured state beats a transcript.} With a transcript, the model must derive each value again from the history at every event, and the input grows with the session.
 \textbf{Review of the program helps a little.}
 \textbf{A single LLM-object is enough for small workflows}, as a small program fits in a single class. Several objects give modularity (a rule change recompiles only one object) and keep each object's rules and state small as a workflow grows, but here the extra messages only cost tokens.
-\textbf{Compiling once beats inference on every event.} In full LLM inference, a strong model writes a new plan for every event and the small model interprets it, including counts and state updates. Each new plan and each interpreted step can add an error. A compiled program is written once, checked before it runs, and computes the same steps in code every time.
+\textbf{Code beats LLM inference on every event.} In full LLM inference, no code runs. The plan for each event kind is prose, and the small model works through its steps for every input, including counts and state updates. This raises the cost per event from \$0.002 to \$0.029 (Table~\ref{tab:results:ablations}) and makes the result less deterministic: the model can perform the same step differently on each input, while code computes it the same way every time.
 
 \subsection{State schema Authorship}
 \label{sec:results:memora}
