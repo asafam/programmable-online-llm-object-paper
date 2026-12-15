@@ -41,7 +41,7 @@ For example, to condition a reimbursement decision on how much a student has spe
 
 % 2) handling messages via generated code, not LLM inference
 Upon an NL input, an LLM-object generates a program from its definition for that kind of input (e.g., a request for expense approval, or an update to an existing request) and runs it.
-The program reads and updates the object's state, sends messages to other LLM-objects, creates new objects, and calls the LLM for that extraction step. 
+The program reads and updates the object's state, sends messages to other LLM-objects, creates new objects, and calls the LLM to extract the values it needs from the message, such as an amount, a date, or a name. 
 Later inputs of the same kind reuse the program.
 An input of a kind that the object did not expect does not crash it or cause a silent bug: the runtime generates a new program for that kind.
 

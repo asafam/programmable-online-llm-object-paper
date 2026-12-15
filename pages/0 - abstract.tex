@@ -5,7 +5,7 @@ LLM agents can be software: they run long-running workflows themselves, take nat
 But on every message, an agent must run a slow and costly LLM inference, and look through its memory (a transcript or notes) to find the values its decision depends on.
 We propose \paradigmName{} (\paradigmNameShort{}): software as a set of persistent \emph{LLM-objects} that own domain responsibilities, communicate through natural language messages, and are created and modified in natural language while running.
 LLM-objects keep these properties of agents, and differ from them in two ways.
-An LLM-object generates a code program for each input kind and runs it on every later input of that kind, calling an LLM only to extract what the code needs from the NL input.
+An LLM-object generates a code program for each input kind and runs it on every later input of that kind, calling an LLM only to interpret the NL input for the code.
 It holds a persistent, structured, private, and self-authored state with the semantics of program variables: the object derives its state schema from its own definition, and revises it when the definition changes.
 % benchmark
 We build \benchmarkName, a benchmark of \emph{stateful}, long-horizon workflows spanning weeks to months of simulated time, where correct handling of each event depends on data accumulated across the workflow's history, and on rule changes arriving mid-stream.
