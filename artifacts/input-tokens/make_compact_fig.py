@@ -106,7 +106,7 @@ with open(OUT/"plotted_values.csv", "w", newline="") as fh:
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 def plot(basis, stem, ylabel, ylim, ticks):
-    fig, ax = plt.subplots(figsize=(3.2, 3.3), dpi=300, facecolor="white")
+    fig, ax = plt.subplots(figsize=(3.2, 2.35), dpi=300, facecolor="white")
     handles = []
     for i, (name, label, style, topo) in enumerate(LABEL):
         if name not in base: continue
@@ -126,9 +126,9 @@ def plot(basis, stem, ylabel, ylim, ticks):
     ax.set_yticks(ticks, labels=[f"{v:,}" if v < 1000 else (f"{v//1000}k" if v < 1e6 else f"{v//10**6}M") for v in ticks])
     ax.minorticks_off(); ax.tick_params(colors="#404040", labelsize=7)
     ax.set_ylabel("Mean input tokens per event (log)", fontsize=7.5); ax.set_xlabel("Event position in run", fontsize=7.5)
-    fig.legend(handles, [h.get_label() for h in handles], ncol=3, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.0), fontsize=6.3, handlelength=2.2, labelspacing=0.4, columnspacing=0.9)
-    fig.subplots_adjust(left=0.17, right=0.98, top=0.98, bottom=0.37)
+    ax.legend(handles, [h.get_label() for h in handles], ncol=3, frameon=False, loc="lower center", fontsize=5.7, handlelength=1.5, labelspacing=0.2, columnspacing=0.5, handletextpad=0.4, borderaxespad=0.1)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.98, bottom=0.17)
     for ext in ("png", "pdf"): fig.savefig(OUT/f"{stem}.{ext}", facecolor="white")
     plt.close(fig)
 top_e = max(v for d in [polo]+list(base.values()) for v, _ in d["per_event"].values())
-plot("per_event", "tokens_compact", "", (3000, max(1e6, top_e*1.25)), [3000, 10000, 30000, 100000, 300000, 1000000])
+plot("per_event", "tokens_compact", "", (250, max(1e6, top_e*1.25)), [3000, 10000, 30000, 100000, 300000, 1000000])
