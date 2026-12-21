@@ -14,12 +14,12 @@ The name echoes the plain old Java object (POJO). Fowler and colleagues named or
 
 This example shows how a \paradigmNameShort{} program is created through conversation, run, and changed while running. The example uses nine objects whose responsibilities connect through messages (Figure~\ref{fig:expense-object-graph}).
 
-\begin{figure}[p]
+\begin{figure*}[p]
     \centering
     \includegraphics[width=\textwidth]{artifacts/expense-object-graph/expense-object-graph.pdf}
     \caption{The nine-object expense program. Robot icons mark LLM-objects, with each object's name and private state below it. Orange arrows show messages between objects. Two-headed arrows include replies. Light arrows show selected notification requests. Dashed arrows and boxes mark university systems. Routine acknowledgments, student emails, manager decisions, and heartbeats are omitted.}
     \label{fig:expense-object-graph}
-\end{figure}
+\end{figure*}
 
 \subsection{Example: Expense Approvals}
 
@@ -166,6 +166,10 @@ The two objects have different keys and reset rules. A message to \texttt{Lab Bu
 
 \subsection{Running the Program}
 \label{app:usage:run}
+
+\paragraph{Emitters and external events.}
+LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. 
+An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
 
 \paragraph{External events.}
 

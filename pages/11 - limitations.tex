@@ -1,13 +1,7 @@
 \section*{Limitations}
 
 % compiler model
-\paradigmNameShort{} depends on a strong compiler model. It compiles with \texttt{GPT-5.4} and runs events with \texttt{GPT-5-nano}, while the main baselines use \texttt{GPT-5-nano} for every call. Compiling with \texttt{GPT-5-nano} lowers accuracy by 65.5 points overall and 78.6 on state-dependent events (Table~\ref{tab:results:ablations}), so part of \paradigmNameShort{}'s advantage comes from the stronger compiler. When the best baseline uses \texttt{GPT-5.4} for every call, it scores 3.4 points below \paradigmNameShort{} overall, at ten times the cost per event (Table~\ref{tab:live-modification}).
+\paradigmNameShort{} depends on a strong compiler model. It compiles with \texttt{GPT-5.4} and runs events with \texttt{GPT-5-nano}, while the main baselines use \texttt{GPT-5-nano} for every call. Compiling with \texttt{GPT-5-nano} lowers accuracy by 65.5 points overall and 78.6 on state-dependent events (Table~\ref{tab:results:ablations-full}), so part of \paradigmNameShort{}'s advantage comes from the stronger compiler. When the best baseline uses \texttt{GPT-5.4} for every call, it scores 3.4 points below \paradigmNameShort{} overall, at ten times the cost per event (Table~\ref{tab:live-modification}).
 
 % program faults
 Compiled programs are not always correct. Program faults cause 69\% of the failed events, and they differ between runs: the same workflow can compile to a faulty program in one run and a correct one in the next. \paradigmNameShort{}'s Pass$^3$ (69.1\%) is below that of the strong-model LangGraph single-agent (73.0\%).
-
-% evidence
-Some results rest on few runs. The ablations use ten workflows, and only two variants ran three times. On Memora, each persona ran once and the intervals are wide, so we can say only that self-authored and hand-authored state are not distinguishable. Scores on Memora also fall on longer histories, to 26.2\% at best on quarterly histories. The baseline curves in Figure~\ref{fig:baseline-input-tokens} come from an earlier set of workflows.
-
-% scope
-\benchmarkName{} workflows are small. On them, several objects give no accuracy gain over a single object, so we do not show the benefit of splitting a workflow into objects.

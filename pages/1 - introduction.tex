@@ -51,14 +51,20 @@ Agents can also be modified while running, but modifications arrive in the same 
 A running LLM-object is modified only through messages on a separate, privileged channel that is open to authorized users, so ordinary domain messages cannot change the program.
 When the definition changes, the object revises its state schema, keeps its existing values, and regenerates only the affected code, without a restart.
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=1.0\linewidth]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
+    \begin{minipage}[c]{0.60\textwidth}\centering
+\includegraphics[width=\linewidth,trim=0 440 0 0,clip]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\textwidth}\centering
+\includegraphics[width=\linewidth,trim=0 0 625 1235,clip]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}\\[6pt]
+\includegraphics[width=0.5\linewidth,trim=1215 0 0 1235,clip]{artifacts/polo-intro-timeline/polo-intro-timeline.pdf}
+\end{minipage}
     \caption{\textbf{Self-authored, structured, persistent state in a live program of LLM-objects.}
     Each object derives its state schema from its NL instructions and retains updated values between events, not message history.
      An NL message changes the allowance rule while the program runs, and the same objects use their retained state to approve and pay a previously held expense. Orange arrows: active message. Shaded fields: state updates. Bottom: self-authored state versus transcript memory.}
     \label{fig:intro:timeline}
-\end{figure}
+\end{figure*}
 
 % this is a use case for software
 \paradigmNameShort{} is not meant to replace standard software.

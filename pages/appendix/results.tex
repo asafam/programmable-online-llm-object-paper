@@ -6,6 +6,14 @@
 \subsection{Saved State Over a Workflow}
 \label{app:results:workmem}
 
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\columnwidth]{artifacts/input-tokens/tokens_compact.pdf}
+    \caption{Mean input tokens per event by event position (log scale), over all model calls of an event. \paradigmNameShort{} (runtime): small-model calls only. \paradigmNameShort{} (full): plus the one-time compile calls (about 91k input tokens per run). Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
+    \label{fig:baseline-input-tokens}
+\end{figure}
+
+
 The two boxes show the saved state of one workflow (concession-review) after event 10 (221 tokens) and after event 60 (297 tokens). Lists over a time window keep only recent entries, and pending items leave the state once decided.
 
 \begin{promptbox}{Saved state, concession-review: 10th event}
@@ -32,9 +40,9 @@ directorate:       {Amara-Diop: [], Benoit Claire: [], Carys Evans: [], Elif_Sah
 \small
 \caption{First fault of each failed \paradigmNameShort{} event. Each failed event is counted once.}
 \label{tab:results:error-causes}
-\begin{tabular}{lr}
+\begin{tabular}{p{0.7\columnwidth}r}
 \toprule
-First fault & Share of failed events (\%) \\
+First fault & \% of failed \\
 \midrule
 Program: a value read from the wrong place & 30 \\
 Program: wrong output format, or text compared word for word & 18 \\
@@ -50,6 +58,33 @@ Modification not applied & $<1$ \\
 \FloatBarrier
 \subsection{Memora: Run Details and Query Cost}
 \label{app:results:memora}
+
+\begin{table}[!ht]
+\caption{Memora FAMA (\%) on reasoning questions by history length (mean $\pm$ 95\% CI over personas).}
+\label{tab:results:memora}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Configuration & Weekly & Monthly & Quarterly \\
+        \midrule
+        Self-authored & $72.5 \pm 21.2$ & $51.2 \pm 16.4$ & $26.2 \pm 6.6$ \\
+        Hand-authored & $63.3 \pm 26.2$ & $48.8 \pm 20.3$ & $20.0 \pm 10.0$ \\
+        \midrule
+        ReAct + search & $20.9 \pm 0.9$ & $13.3 \pm 8.0$ & $5.7 \pm 2.9$ \\
+        Plain transcript & $15.5 \pm 5.9$ & $9.5 \pm 9.2$ & $4.0 \pm 6.4$ \\
+        No memory & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        \midrule
+        CrewAI & $11.1 \pm 2.6$ & $3.3 \pm 14.4$ & $6.7 \pm 28.7$ \\
+        LangGraph & $2.2 \pm 2.6$ & $3.3 \pm 7.7$ & $0.0 \pm 0.0$ \\
+        Letta & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        OpenClaw & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ & $0.0 \pm 0.0$ \\
+        \bottomrule
+    \end{tabular}
+    
+\end{table}
+
 
 Each persona ran once. The self-authored weekly score is a second asking over the same memory. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because its compiled programs checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in Table~\ref{tab:results:memora}. Table~\ref{tab:results:memora-cost} profiles one persona per duration. Building the memory still makes \paradigmNameShort{} more expensive overall than the plain transcript.
 
@@ -74,3 +109,27 @@ Each persona ran once. The self-authored weekly score is a second asking over th
     
     
 \end{table}
+
+\subsection{Design Ablations}
+\label{app:results:ablations}
+
+\begin{table}[!ht]
+\caption{Change from full \paradigmNameShort{}: accuracy in percentage points, tokens and cost per event.}
+\label{tab:results:ablations-full}
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+        \toprule
+        Change & $\Delta$ Overall & $\Delta$ Decisive & \shortstack{$\Delta$ In/out\\tokens/event} & $\Delta$ \$/event \\
+        \midrule
+        No review & $-4.3$ & $-2.7$ & $-0.3$k/$+0.08$k & $+0.0001$ \\
+        Compiler on \texttt{GPT-5-nano} & $-65.5$ & $-78.6$ & $-4.0$k/$-1.74$k & $-0.0005$ \\
+        Single object & $+1.7$ & $+1.2$ & $-9.0$k/$-3.45$k & $-0.0017$ \\
+        Transcript, not state & $-15.4$ & $-25.0$ & $+13.7$k/$+3.28$k & $+0.0020$ \\
+        Full LLM inference & $-31.3$ & $-40.1$ & $+303.4$k/$+20.9$k & $+0.0272$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+

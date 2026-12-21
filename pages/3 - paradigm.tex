@@ -22,9 +22,9 @@ The object keeps encapsulation---the state is owned privately by the object, and
 % history independence follows from the memory discipline
 The design goal is \emph{history independence}: handling depends only on the definition, the state, and the incoming message, so different histories that lead to the same state are handled the same way. In practice, the runtime adds one more input, the compiled plan cached per message kind (below), and repeated handling of the same event does not always agree (Pass$^3$ in Section~\ref{sec:results}). The substantive claim is about the form of the state: it is a small structured record rather than the transcript that produced it. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\begin{minipage}[c]{0.44\linewidth}
+\begin{minipage}[c]{0.40\linewidth}
 \small
 \captionof{algorithm}{Handling an operational message in an LLM-object}
 \label{alg:handling}
@@ -40,13 +40,13 @@ The design goal is \emph{history independence}: handling depends only on the def
 \State \Return $r$
 \end{algorithmic}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.53\linewidth}
+\begin{minipage}[c]{0.55\linewidth}
 \centering
 \includegraphics[width=\linewidth]{artifacts/llm_object_handling.pdf}
 \captionof{figure}{The router, the compiler and the executor in action.}
 \label{fig:handling}
 \end{minipage}
-\end{figure}
+\end{figure*}
 
 \paragraph{Message handling.}
 % route
@@ -69,10 +69,6 @@ LLM-objects give three things that a program generated once from a specification
 First, \emph{inputs the program did not expect}. Generated code handles only the kinds of input it was generated for, and other inputs can crash it or cause a silent bug. A request for a polka-dot pattern instead of stripes on an existing dress order is neither a new order nor a cancellation. When a message matches no previously seen kind, the runtime ad-hoc compiles a new program for that kind and handles it.
 Second, \emph{state migration}. A data schema migration (e.g., changing allowance tracking per category, not per student) can break other components that read the same fields, and in complex systems this is hard to manage. An LLM-object keeps its state private, so a change to one object does not affect the others.
 Third, \emph{live changes without redeployment}. Changing a running system without downtime usually requires a high-availability environment, which few systems have, and the alternative, patching code in place (a.k.a monkey patching), is risky. In \paradigmNameShort{}, a change is a message to a running object. The object migrates its state and regenerates the affected programs. Messages that arrive in the meantime wait in its mailbox and are handled under the new definition, while the other objects keep running.
-
-\paragraph{Emitters and external events.}
-LLM-objects only receive NL messages, but external events---an incoming email, a new order, a webhook firing---don't arrive in NL. 
-An \emph{emitter} bridges this gap: a small program, outside the object model, that watches an external system and translates each relevant occurrence into an NL message. LLM-objects subscribe to emitters and interpret each event against their role and state, just like any other message.
 
 \subsection{Communication Protocol}
 Messages fall into two categories by purpose: \emph{operational} messages carry the program's work, while \emph{administrative} messages modify the program itself. Each message is a tuple $\langle \textit{from},\, \textit{to},\, \textit{intent},\, \textit{payload}\rangle$, where the payload is an NL utterance or a tool-call response, and the intent is \emph{Ask} (expects a reply), \emph{Tell} (no reply), or \emph{Response} (a reply to a prior Ask). Following the actor model~\citep{hewitt1973actor}, a sender does not block on an Ask, and the runtime correlates each Response with its Ask. Tool invocations are an Ask to the tool returned as a Response, and synchronous tool APIs are wrapped to fit. The evaluated runtime does not authenticate administrative messages or separate them from the operational channel.
