@@ -22,12 +22,10 @@ The object keeps encapsulation---the state is owned privately by the object, and
 % history independence follows from the memory discipline
 The design goal is \emph{history independence}: handling depends only on the definition, the state, and the incoming message, so different histories that lead to the same state are handled the same way. In practice, the runtime adds one more input, the compiled plan cached per message kind (below), and repeated handling of the same event does not always agree (Pass$^3$ in Section~\ref{sec:results}). The substantive claim is about the form of the state: it is a small structured record rather than the transcript that produced it. An agent carrying its transcript also carries the history that produced its state, so its input can differ even when the current values are the same.
 
-\begin{figure*}[t]
-\centering
-\begin{minipage}[c]{0.40\linewidth}
-\small
-\captionof{algorithm}{Handling an operational message in an LLM-object}
-\label{alg:handling}
+\newsavebox{\algbox}
+\begin{lrbox}{\algbox}
+\begin{minipage}[t]{0.42\textwidth}
+\footnotesize
 \begin{algorithmic}[1]
 \Require definition $D$, persistent state $\sigma_t$, program cache $C$, message $m$
 \State $k \gets \textsc{Classify}(m, C)$
@@ -39,10 +37,18 @@ The design goal is \emph{history independence}: handling depends only on the def
 \State $\sigma_{t+1} \gets \textsc{UpdateState}(\sigma_t, \Delta\sigma)$
 \State \Return $r$
 \end{algorithmic}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.55\linewidth}
+\end{minipage}
+\end{lrbox}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{artifacts/llm_object_handling.pdf}
+\begin{minipage}[t]{0.42\textwidth}\vspace{0pt}
+\usebox{\algbox}
+\captionof{algorithm}{Handling an operational message in an LLM-object}
+\label{alg:handling}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.55\textwidth}\vspace{0pt}
+\centering
+\includegraphics[height=\dimexpr\ht\algbox+\dp\algbox\relax,width=\linewidth,keepaspectratio]{artifacts/llm_object_handling.pdf}
 \captionof{figure}{The router, the compiler and the executor in action.}
 \label{fig:handling}
 \end{minipage}
