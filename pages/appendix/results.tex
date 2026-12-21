@@ -6,12 +6,6 @@
 \subsection{Saved State Over a Workflow}
 \label{app:results:workmem}
 
-\begin{figure}[!ht]
-    \centering
-    \includegraphics[width=\columnwidth]{artifacts/input-tokens/tokens_compact.pdf}
-    \caption{Mean input tokens per event by event position (log scale), over all model calls of an event. \paradigmNameShort{} (runtime): small-model calls only. \paradigmNameShort{} (full): plus the one-time compile calls (about 91k input tokens per run). Baselines are from the earlier set of workflows. The two events around the instruction change are left out of the \paradigmNameShort{} curve.}
-    \label{fig:baseline-input-tokens}
-\end{figure}
 
 
 The two boxes show the saved state of one workflow (concession-review) after event 10 (221 tokens) and after event 60 (297 tokens). Lists over a time window keep only recent entries, and pending items leave the state once decided.
