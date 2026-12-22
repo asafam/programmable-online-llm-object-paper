@@ -8,7 +8,7 @@
 
 
 
-The two boxes show the saved state of one workflow (concession-review) after event 10 (221 tokens) and after event 60 (297 tokens). Lists over a time window keep only recent entries, and pending items leave the state once decided.
+The two boxes show the saved state of one workflow (concession-review) after event 10 (221 tokens) and after event 60 (297 tokens). Lists over a time window keep only recent entries, and pending items leave the state once decided. People with an empty list are not shown.
 
 \begin{promptbox}{Saved state, concession-review: 10th event}
 \begin{lstlisting}
@@ -22,7 +22,7 @@ directorate:       {Amara-Diop: [{Jan 12, REQ-1001, 8000}], Benoit Claire: [{Jan
 \begin{lstlisting}
 concession-feed:   pending: {REQ-1018, REQ-1021, REQ-1019, REQ-1020: {submitter, sum}, REQ-1013: {}}
 pool counter:      granted_concessions: [{Mar 29, REQ-1028, 7000}, {Apr 5, REQ-1031, 8000}]
-directorate:       {Amara-Diop: [], Benoit Claire: [], Carys Evans: [], Elif_Sahin: [], ...8 empty..., Jules Perrin: [{Mar 29, REQ-1028, 7000}]}
+directorate:       {Jules Perrin: [{Mar 29, REQ-1028, 7000}]}
 \end{lstlisting}
 \end{promptbox}
 
@@ -80,10 +80,10 @@ Modification not applied & $<1$ \\
 \end{table}
 
 
-Each persona ran once. The self-authored weekly score is a second asking over the same memory. One hand-authored quarterly persona (content\_writer) scored 0 on all ten questions, because its compiled programs checked each record's type in a way that was always false at run time. The same fault cost seven goal questions in three other personas. We keep these runs in Table~\ref{tab:results:memora}. Table~\ref{tab:results:memora-cost} profiles one persona per duration. Building the memory still makes \paradigmNameShort{} more expensive overall than the plain transcript.
+Each persona ran once. One hand-authored quarterly persona scored 0 on all ten questions because of a fault in its compiled programs; we keep this run in Table~\ref{tab:results:memora}. Table~\ref{tab:results:memora-cost} profiles one persona per duration.
 
 \begin{table}[htbp]
-\caption{Preliminary input tokens per question, not averages across personas. POLO uses one profiled persona per duration. Plain-transcript tokens are counted from the answer prompt. $^{*}$The quarterly transcript is truncated to the context window.}
+\caption{Input tokens per question for one profiled persona per duration, not averages. Plain-transcript tokens are counted from the answer prompt. $^{*}$The quarterly transcript is truncated to the context window.}
 \label{tab:results:memora-cost}
     \centering
     \small

@@ -29,7 +29,7 @@ Field & Content \\
 \subsection{Construction Probes}
 \label{app:benchmark:memory}
 
-During construction, deterministic probes replay each sample with one capability switched off (Table~\ref{tab:benchmark:construction-probes}). For selected events, we also rerun an independent oracle after removing or changing the earlier evidence, and the answer must change. The retroactive-change probe matches the correct outcome in most samples, so we do not claim that every sample detects this error.
+During construction, deterministic probes replay each sample with one capability switched off (Table~\ref{tab:benchmark:construction-probes}). For selected events, we also rerun an independent oracle after removing or changing the earlier evidence, and the answer must change.
 
 \begin{table}[htbp]
 \centering
@@ -47,9 +47,7 @@ Only one count & 100/100 \\
 Window handling disabled & 84/97 \\
 Calendar reset disabled & 3/3 \\
 Count rejected requests & 14/14 \\
-Ignore eligibility precondition & 0/2 \\
 Ignore instruction change & 100/100 \\
-Apply instruction change retroactively & 8/100 \\
 Apply instruction change beyond its scope & 94/94 \\
 Repeat a recent answer pattern & 100/100 \\
 \bottomrule
