@@ -18,7 +18,7 @@ We report pass rate over all graded events and over the \emph{decisive} events--
 \paragraph{Ablations.}
 We ablate the three choices that define \paradigmNameShort{}, changing one at a time. 
 \emph{Memory}: folded state versus the conversational transcript. 
-\emph{Execution}: disabling the compiler or verifier, with bare ReAct~\citep{yao2023react} and a simple single-pass execution (one model call per event) as additional references. 
+\emph{Execution}: disabling the compiler or verifier, or replacing the program with full LLM inference, a single pass of one model call per event. 
 \emph{Topology}: multi-objects versus a single-object holding the workflow.
 
 \paragraph{Memora.}
