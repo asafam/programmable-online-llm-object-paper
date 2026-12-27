@@ -1,6 +1,6 @@
 # The state of an LLM-object
 
-This note describes the state of an LLM-object in POLO. Every statement comes from the paper or from the code in the runtime repository. The prompts that create and use the state are in `artifacts/prompts/` and `artifacts/compiler-prompt.txt`.
+This note describes the state of an LLM-object in POLO. Every statement comes from the paper or from the code in the runtime repository. The prompts that create and use the state are in `artifacts/prompts/`.
 
 ## 1. What the state is
 
@@ -12,7 +12,7 @@ This note describes the state of an LLM-object in POLO. Every statement comes fr
 ## 2. Who writes the schema
 
 - No developer writes the schema. The compiler model (`GPT-5.4`) writes it from the object's NL instructions.
-- In the evaluated benchmark runs, each compiled program declares a `class State(TypedDict)` with one line for each key the program keeps. The compile prompt asks for this (see `compiler-prompt.txt`, part 4).
+- In the evaluated benchmark runs, each compiled program declares a `class State(TypedDict)` with one line for each key the program keeps. The compile prompt asks for this (see `prompts/00-compiler.txt`, part 4).
 - A later version of the runtime adds one prompt per object that writes one shared `State` class for all programs of the object (`prompts/02-state-schema.txt`). A key that holds records has a comment that names the record's fields, for example `# fields: item [text], amount [float], period [text], time [datetime]`.
 - The schema example in that prompt is:
 

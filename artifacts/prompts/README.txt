@@ -2,7 +2,7 @@ PROMPTS OF POLO (the runtime in the repository programmable-online-llm-objects, 
 
 Every file is the text of the prompt as stored in the repository, with a short header that names the source file and the variant.
 
-1. ../compiler-prompt.txt   the compiler prompt (system_prompt, handles_directive, signature_section)
+1. 00-compiler.txt         the compiler prompt (system_prompt, handles_directive, signature_section)
 2. 01-router.txt            the router: picks the stored program for a message
 3. 02-state-schema.txt      the compiler model writes the State class of an object
 4. 03-program-review.txt    the verifier: a strong model reviews a compiled program
