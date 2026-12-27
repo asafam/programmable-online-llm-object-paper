@@ -59,12 +59,14 @@ The design goal is \emph{history independence}: handling depends only on the def
 Upon an incoming message, the runtime calls an LLM, the router, to classify the message kind and select the program to run. A message kind is analogous to a function signature and its docstring: it describes what a method does and the messages it accepts. 
 % compile & verify
 If the message kind is new, the runtime compiles a program for it. The NL instructions in the object's definition are the blueprints for programs that handle messages. The runtime calls an LLM, the compiler, that reads the instructions and generates a code program for each kind of message.
-The verifier, another LLM call, checks that it is consistent with the definition. The compiled program is cached for reuse on future messages of that kind.
-After the program is compiled and verified it is cached for reuse on future messages of that kind. 
+Each compiled program is one typed function in Python. Python gives the program exact computation and control flow, plus calls to tools and messages to other LLM-objects. For natural language, the program calls an LLM through specialized functions in the runtime: it turns the unstructured NL text into a structured object the program can work with, answers a yes/no question about a message, or words a message for passing to another LLM-object. 
+The code decides when to make these LLM calls and how to use the result. 
+The function declares the object's state as a typed record and takes the message and the state as inputs, together with a few typed parameters that each carry a one-line description.
+The verifier, another LLM call, checks that the compiled program is consistent with the definition and syntactically correct, and fixes it if not.
+The compiled program is cached for reuse on future messages of that kind.
 % execute
 Once the compiled code-program is given per the message kind, the object's runtime, in the role as the executor, executes the program with the message and the object's current state as inputs. 
-The program can call APIs in the code, read and update the object's state, send messages to other LLM-objects, or create new objects.
-Each compiled program is one typed function. It declares the object's state as a typed record and takes the message and the state as inputs, together with a few typed parameters that each carry a one-line description. Before the program runs, a single call to the small model reads the values of all parameters from the message, and from the original message of the chain when the message is a forwarded one. A parameter whose name matches a data field the sender attached takes that value directly, without a model call. The harness then calls the function like any other. During the execution, a program can still call the small model for one narrow job, such as answering a yes/no question about a message. The program decides when to ask and what to do with the answer.
+Before the program runs, the runtime fills the parameters: one LLM call turns the message into their values, and also reads the original message of the chain when the message is forwarded. A parameter whose name matches a data field the sender attached takes that value directly, without an LLM call. The harness then calls the function like any other.
 When the execution is complete, the harness collects any reply from the executor and returns it to the sender. The state is saved for the next message handling, and the processing trace is discarded.
 Algorithm~\ref{alg:handling} summarizes the process.
 % strong model for compile & verify, small model for execute
