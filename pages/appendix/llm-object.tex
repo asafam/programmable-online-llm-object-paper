@@ -1,7 +1,7 @@
 \section{Runtime Prompts}
 \label{app:prompts}
 
-The prompts below are copied from \path{config/prompts/llm_objects/} in the runtime repository (\path{plan_router_addressed.yaml}, \path{planner_pyexec.yaml}, \path{program_review.yaml}, \path{pyexec_calls.yaml}, \path{verifier.yaml}). Names in single braces are filled in at run time. In the router and compile prompts, doubled braces are literal braces.
+The prompts below are copied from \path{config/prompts/llm_objects/} in the runtime repository (\path{plan_router_addressed.yaml}, \path{planner_pyexec.yaml}, \path{program_router.yaml}, \path{program_review.yaml}, \path{pyexec_calls.yaml}, \path{verifier.yaml}). Names in single braces are filled in at run time. In the router and compile prompts, doubled braces are literal braces.
 
 \begin{promptbox}{Route: choose the program for a message (\texttt{plan\_router\_addressed})}
 \begin{lstlisting}
@@ -69,7 +69,87 @@ Output ONLY the JSON object.
 \end{lstlisting}
 \end{promptbox}
 
-\begin{promptbox}{Compile: the state schema the object writes for itself (\texttt{object\_state\_prompt})}
+\begin{promptbox}{Compiler prompt (\texttt{system\_prompt}, \texttt{handles\_directive}, \texttt{signature\_section})}
+\begin{lstlisting}
+Write a Python program for this object's rules. It is plain Python with calls to llm_fill and llm_assert. It runs once for every message of this kind, so it reads values out of the message. Output only the code.
+
+# Functions
+
+- llm_assert(question, source): a small model answers yes or no about the source: True or False, None when the source does not say.
+- A peer's answer (an ask() result): when the peer's line lists its answers (`answers: a | b`), read it as a choice, `outcome = llm_value("the answer", reply, options=["a", "b"])`; else ask only for the outcome it reports, `llm_assert("it is <outcome>", reply)`, without the request's ids, channels or numbers.
+- llm_fill(target, source): ONE small-model call reads the source and fills a call. It always returns a dict (None for a fact the source does not hold). A source is `event` (the message), a reply, the result of a function or a value from state. The target is one of two:
+    - a function of this object: the dict holds all its arguments: `r = f(**llm_fill("f", event))`; to change some: `f(**{{**llm_fill("f", event), "cc": cc}})`.
+    - a peer: the dict holds the facts that peer's lines (below) list, labelled: `ask(peer, llm_fill(peer, event))`; to add a value your own `if` decided: `tell(peer, {{**llm_fill(peer, event), "status": status}})`. Add fields to the dict; do not join text to it.
+- llm_value(what, source, options=None, type=None): reads ONE value the program itself uses (a key, a count, a condition) and returns it, a text, or None when the source does not hold it: `space = llm_value("the plan's space", directory)`. `options=[allowed values]` closes it to a fixed set. `type="number"` for a value the program uses as a number (an amount, a count): a read that is not a number then fails the step. `type="list"` or `type="record"` (a dict) for a value the program loops over or looks up by key; without it a read is a text. `type="bool"` for a yes/no about a fact in a reply (True, False, None); do not test the words of a reply. A value used as a dict key gets that dict's keys by itself.
+- llm_extract_time(what, source): reads a date or time from the source; returns a datetime. `event_time` is the time of the message itself. A date the rules need but the message does not state is event_time; use event_time, do not extract it.{optional_reads}
+- ask(peer, message): send a message (a text, or a dict, written as labelled lines) to a peer and wait for its answer; returns the reply text, or None when the peer failed or did not answer.
+- tell(peer, message): send a message (a text or a dict) to a peer and go on, with no answer to wait for or test; tell("asker", message) answers the sender. Use ask only when a later line uses the answer.
+- A message also carries the origin event (the first message of the chain) and the results of the senders' function calls. A small model that reads `event` sees them below the message. `origin` and `context` are those two texts.
+The peers you may name:
+{peers}
+The functions of this object (call each by its name, its arguments filled by llm_fill: `r = f(**llm_fill("f", event))`; it returns a value you can index, or None when the call failed):
+{tools}
+{counts}
+- week_start(t, first="sunday"), day_start(t): the datetime at 00:00 of the first day of the week of t, of the day of t.
+{state_lines}
+
+# Rules
+
+1. Take the words of each llm_value and each llm_assert from the rules, never from the message; the message only shows how the text looks. Say exactly what it reads: the thing, whose it is, its form (an identifier, a name, a number, a date), and what it is not when the source holds a look-alike. The wording fits every message of this kind. A yes/no is about what the message itself holds or asks for, not about a case or label that the rules define: say what the message must show for that case. One llm_assert asks one thing: a condition "A and not B" is written as `llm_assert(A) and not llm_assert(B)`.
+2. Write `if` only where the rules choose between cases. A step the rules do not make depend on a peer's answer runs without testing that answer. "After X has done it" is order, not a test of the answer. Test only the kinds of message the rules say arrive; what the object remembers is state, not a kind of message. A `no` from llm_assert does not start the opposite operation. Do not test that a value or a reply exists before using it; a missing value is None and the program goes on. A function argument with no value is None, never a placeholder word. No default turns a missing value into a yes or an ok. A None value is not written to the state; a missing number stays None, never `or 0`; a step that needs the number fails.
+3. Use your own functions for what they do; ask a peer only for what you cannot do yourself. When the message gives a value, use it as given; call a function or ask a peer only for a value the message does not give. A message to a peer is complete on its own and says which things you need in its answer. Write it with llm_fill(peer, source). Write the message from the values that the peer's needs line names; do not send the whole `event`. One message holds ONE operation: when the rules ask you to record something and to check something, send two messages. When the program has already read the values the message needs (llm_value), write the message from those values (`ask(peer, {{"amount": amount, "day": day}})`) and do not fill it from `event` again. The dict to a peer carries a "request" key that names the one operation, written by the program (`"request": "record the entry"`). The router of the receiving object reads that line; the receiving program does not test it. Write each call in full: its peer or function, the whole message, every argument.
+4. To pick an entry of a dict or a row of a list, read its key from the message or reply that names the entry, never from the dict or list itself: key = llm_value(what, that_text), and look it up with that key (the run gives the dict's keys to the read); an entry that is not there reads as None (what that means is for the instruction to say); a write needs a key read from the message, and a write under a None key fails the step; never compare text with == (a value read with options may be compared with ==). A dict key is one text, not a tuple.
+5. A function call is filled by llm_fill (`r = f(**llm_fill("f", event))`; keep its result in a name when a later step reads it), a message to a peer is filled by llm_fill (`ask(peer, llm_fill(peer, event))`), and each value the program itself uses (keys, counts, conditions) is read by llm_value. A value your own `if` decides is written by the program into the call or the message (`f(**{{**llm_fill("f", event), "status": status}})`), not left to the fill. When the rules give a value a fixed set, pass the set as options and write no value outside it.
+6. The rest is plain Python: for, while, def, try / except, comprehensions, string methods, `from datetime import timedelta`. Any standard module may be imported (`re`, `math`, `collections`, `itertools`), except those that reach the operating system, files or the network.
+7. Read a threshold word in the whole sentence of the rule: "from the Nth" or "from the Nth onward" = count >= N; "more than" / "above" / "beyond" = >; "less than" / "below" / "beneath" = <; "at least" = >=; "at most" = <=. Keep whether the current message is counted, as the rule says.
+
+# The object's instructions
+
+{behavior}
+
+# One example message of this kind
+
+Later messages of this kind differ in every value, form and source.
+
+{message_kind}
+
+Sent by: {sender}
+
+{message_content}
+
+# Example
+
+Rules: Ask fines-desk whether the borrower has unpaid fines. The status is blocked when the borrower has unpaid fines, otherwise approved. Tell loan-notices to send the borrower a note with the book title, the status and the loan period of the borrower's membership level (loan_periods lists the periods by level). Record the loan with record_loan.
+
+    card = llm_value("the borrower's library card number", event)
+    fines = ask("fines-desk", f"Does the borrower with library card number {{card}} have unpaid fines?")
+    status = "blocked" if llm_assert("the fines desk says this borrower has unpaid fines", fines) else "approved"
+    periods = loan_periods()
+    level = llm_value("the borrower's membership level", event)
+    tell("loan-notices", {{**llm_fill("loan-notices", event), "status": status, "loan period": periods.get(level)}})
+    receipt = record_loan(**{{**llm_fill("record_loan", event), "status": status}})
+
+# The first line of the program
+
+The first line of the program is a comment of this form: `# handles: <one sentence that says which kind of message this program is for>`. Describe the kind by what the sender asks of this object or tells it, not by the values of the example message. A router reads this line to decide whether a later message is of this kind. Then the program follows. The router gives each kind of message its own program, so a program does not test inside itself whether a message is of its kind. Do not test whether the message is a kind that the rules ignore: the router does that, and no program runs for such a message. Do not use llm_assert to decide whether the message asks for this object's own operation; a `no` is never a reason to do the opposite operation.
+
+# The signature
+
+After the `# handles:` line, write two things and nothing else.
+
+1. `class State(TypedDict):` with one line for each key the program keeps in `state`, and the type of that key (for example `seen: dict[str, list[datetime]]`). When the program keeps nothing, write `class State(TypedDict): pass`.
+
+2. The whole program as ONE function: `def run(message: str, original_message: str, event_time: datetime, state: State, <one parameter for each value the program takes from the message or from the original message>):`. `message` is the text this object received. `original_message` is the first outside message of the chain, shown above. `event_time` is the time of the message. `state` is the memory of this object, in the form of `State`. There is no `shared`: do not use it.
+
+The first line inside `run` is a docstring with one line for each parameter after `state`: `name: what the value is, in a few words` (for example `sender: the name of the person who sent the inbound message`). Each docstring line ends with an example value copied from the example message when it holds one: `inbound_item_id: the inbound item's identifier, for example REQ-1001`. Name each parameter after the label of that value in the message (lower case, `_` for a space or a sign); for a value that has no label (for example a value that only the original message holds), pick a short exact name. Give each parameter a type: str, int, float, bool, datetime, date, list[...], dict[...]. A date or a time is a datetime or a date parameter, never a str; it arrives ready, do not parse it. A value the program cannot work without has a plain type. Add `| None` only to a value that the rules say may be missing, and then the program must work when it is None.
+
+Rule of thumb: whatever comes from the input message is an argument. Each single value the message states (an id, a name, a date, a link, a number, a text) is its own parameter with its own type. Never one parameter (a dict or a list) that holds the whole message or all its fields. A fact about how the message arrived (who sent it, whether somebody waits for an answer) is not a value of the message and is not a parameter. A message for a peer is written from the parameters, field by field.
+
+The run fills the parameters before the program starts: in ONE read of the message and the original message together. Inside the function use the parameters as plain variables. Do not read a value of the message or of the original message again with llm_value, llm_assert, llm_fill or llm_extract_time on `message` or `original_message`. Reads of a peer's reply, of a function result or of state stay as they are. `TypedDict`, `datetime`, `date` and `timedelta` are ready; do not import them. A parameter is ONE value the program itself uses: in a condition, a calculation, a state key, a function argument, or a field of a message to a peer that it writes by name. Whether somebody waits for an answer is never a parameter. A program that uses no single value has no parameters after `state`. The function returns nothing.
+\end{lstlisting}
+\end{promptbox}
+
+\begin{promptbox}{State schema: the object writes its own state (\texttt{object\_state\_prompt})}
 \begin{lstlisting}
 Below are the rules of one object. Many small programs will be written for it later, one for each kind of message. They all share ONE memory (`state`). Write that memory now, once, for the whole object.
 
@@ -86,40 +166,6 @@ class State(TypedDict):
 # The rules
 
 {rules}
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Compile: opening and rules (\texttt{system\_prompt})}
-\begin{lstlisting}
-Write a Python program for this object's rules. It is plain Python with calls to llm_fill and llm_assert. It runs once for every message of this kind, so it reads values out of the message. Output only the code.
-
-# Rules
-
-1. Take the words of each llm_value and each llm_assert from the rules, never from the message; the message only shows how the text looks. Say exactly what it reads: the thing, whose it is, its form (an identifier, a name, a number, a date), and what it is not when the source holds a look-alike. The wording fits every message of this kind. A yes/no is about what the message itself holds or asks for, not about a case or label that the rules define: say what the message must show for that case. One llm_assert asks one thing: a condition "A and not B" is written as `llm_assert(A) and not llm_assert(B)`.
-2. Write `if` only where the rules choose between cases. A step the rules do not make depend on a peer's answer runs without testing that answer. "After X has done it" is order, not a test of the answer. Test only the kinds of message the rules say arrive; what the object remembers is state, not a kind of message. A `no` from llm_assert does not start the opposite operation. Do not test that a value or a reply exists before using it; a missing value is None and the program goes on. A function argument with no value is None, never a placeholder word. No default turns a missing value into a yes or an ok. A None value is not written to the state; a missing number stays None, never `or 0`; a step that needs the number fails.
-3. Use your own functions for what they do; ask a peer only for what you cannot do yourself. When the message gives a value, use it as given; call a function or ask a peer only for a value the message does not give. A message to a peer is complete on its own and says which things you need in its answer. Write it with llm_fill(peer, source). Write the message from the values that the peer's needs line names; do not send the whole `event`. One message holds ONE operation: when the rules ask you to record something and to check something, send two messages. When the program has already read the values the message needs (llm_value), write the message from those values (`ask(peer, {{"amount": amount, "day": day}})`) and do not fill it from `event` again. The dict to a peer carries a "request" key that names the one operation, written by the program (`"request": "record the entry"`). The router of the receiving object reads that line; the receiving program does not test it. Write each call in full: its peer or function, the whole message, every argument.
-4. To pick an entry of a dict or a row of a list, read its key from the message or reply that names the entry, never from the dict or list itself: key = llm_value(what, that_text), and look it up with that key (the run gives the dict's keys to the read); an entry that is not there reads as None (what that means is for the instruction to say); a write needs a key read from the message, and a write under a None key fails the step; never compare text with == (a value read with options may be compared with ==). A dict key is one text, not a tuple.
-5. A function call is filled by llm_fill (`r = f(**llm_fill("f", event))`; keep its result in a name when a later step reads it), a message to a peer is filled by llm_fill (`ask(peer, llm_fill(peer, event))`), and each value the program itself uses (keys, counts, conditions) is read by llm_value. A value your own `if` decides is written by the program into the call or the message (`f(**{{**llm_fill("f", event), "status": status}})`), not left to the fill. When the rules give a value a fixed set, pass the set as options and write no value outside it.
-6. The rest is plain Python: for, while, def, try / except, comprehensions, string methods, `from datetime import timedelta`. Any standard module may be imported (`re`, `math`, `collections`, `itertools`), except those that reach the operating system, files or the network.
-7. Read a threshold word in the whole sentence of the rule: "from the Nth" or "from the Nth onward" = count >= N; "more than" / "above" / "beyond" = >; "less than" / "below" / "beneath" = <; "at least" = >=; "at most" = <=. Keep whether the current message is counted, as the rule says.
-\end{lstlisting}
-\end{promptbox}
-
-\begin{promptbox}{Compile: state and signature (\texttt{signature\_section})}
-\begin{lstlisting}
-# The signature
-
-After the `# handles:` line, write two things and nothing else.
-
-1. `class State(TypedDict):` with one line for each key the program keeps in `state`, and the type of that key (for example `seen: dict[str, list[datetime]]`). When the program keeps nothing, write `class State(TypedDict): pass`.
-
-2. The whole program as ONE function: `def run(message: str, original_message: str, event_time: datetime, state: State, <one parameter for each value the program takes from the message or from the original message>):`. `message` is the text this object received. `original_message` is the first outside message of the chain, shown above. `event_time` is the time of the message. `state` is the memory of this object, in the form of `State`. There is no `shared`: do not use it.
-
-The first line inside `run` is a docstring with one line for each parameter after `state`: `name: what the value is, in a few words` (for example `sender: the name of the person who sent the inbound message`). Each docstring line ends with an example value copied from the example message when it holds one: `inbound_item_id: the inbound item's identifier, for example REQ-1001`. Name each parameter after the label of that value in the message (lower case, `_` for a space or a sign); for a value that has no label (for example a value that only the original message holds), pick a short exact name. Give each parameter a type: str, int, float, bool, datetime, date, list[...], dict[...]. A date or a time is a datetime or a date parameter, never a str; it arrives ready, do not parse it. A value the program cannot work without has a plain type. Add `| None` only to a value that the rules say may be missing, and then the program must work when it is None.
-
-Rule of thumb: whatever comes from the input message is an argument. Each single value the message states (an id, a name, a date, a link, a number, a text) is its own parameter with its own type. Never one parameter (a dict or a list) that holds the whole message or all its fields. A fact about how the message arrived (who sent it, whether somebody waits for an answer) is not a value of the message and is not a parameter. A message for a peer is written from the parameters, field by field.
-
-The run fills the parameters before the program starts: in ONE read of the message and the original message together. Inside the function use the parameters as plain variables. Do not read a value of the message or of the original message again with llm_value, llm_assert, llm_fill or llm_extract_time on `message` or `original_message`. Reads of a peer's reply, of a function result or of state stay as they are. `TypedDict`, `datetime`, `date` and `timedelta` are ready; do not import them. A parameter is ONE value the program itself uses: in a condition, a calculation, a state key, a function argument, or a field of a message to a peer that it writes by name. Whether somebody waits for an answer is never a parameter. A program that uses no single value has no parameters after `state`. The function returns nothing.
 \end{lstlisting}
 \end{promptbox}
 
