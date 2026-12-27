@@ -1,0 +1,49 @@
+PARAMETER READ (one small-model call fills all parameters of a program before it runs)
+Source: config/prompts/llm_objects/pyexec_calls.yaml. The runtime assembles these parts; the order of assembly is not shown here.
+Names in single braces are filled in at run time.
+
+==============================================================================
+param_fill_line
+==============================================================================
+Read the value of each slot below from the sources that follow: the message, the data fields it came with, the original message of the chain and the results of the senders. A slot is named after the label that gives its value, or after what the value is. Take the value as the source writes it. Leave a slot without a value (null) only when no source holds it. A person's name is the name alone: leave out a title or role word written before it. The message and the original message are about the same thing. When one of them gives a value more fully than the other (a date with its time of day, a whole link, a whole id), give the fuller form. Do not make up a time of day that no text states. Each slot has its own value: do not leave one empty when a text holds it.
+
+==============================================================================
+param_fill_slot
+==============================================================================
+- {slot} ({type}): {description}
+
+==============================================================================
+param_fill_payload
+==============================================================================
+The message also came with these data fields, exactly as the sender set them:
+{fields}
+
+==============================================================================
+param_reread_line
+==============================================================================
+These slots came back empty. Read them again from the sources that follow. A source may write a value under another label that means the same, in another form, or only in the original message of the chain: take it. Leave a slot empty (null) only when no source holds it.
+
+==============================================================================
+source_block
+==============================================================================
+Source {name}:
+<<<
+{text}
+>>>
+
+==============================================================================
+origin_block
+==============================================================================
+Origin event (verbatim), the first message of the chain:
+<<<
+{origin}
+>>>
+
+==============================================================================
+results_block
+==============================================================================
+Results of the senders before this message (verbatim):
+<<<
+{context}
+>>>
+

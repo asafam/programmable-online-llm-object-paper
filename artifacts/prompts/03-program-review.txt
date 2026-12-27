@@ -1,0 +1,55 @@
+PROGRAM REVIEW PROMPT (the verifier: a strong model checks one compiled program against the rules)
+Source: config/prompts/llm_objects/program_review.yaml.
+Variant used by the evaluated runs: LNL_PROGRAM_SIGNATURE=1 (frozen tag polo-frozen-2026-11-12); LNL_REQUIRED_READS off.
+Names in single braces are filled in at run time: {rules_text}, {peers_and_functions}, {message_fields}, {numbered} (the program with line numbers), {r6}, {required_reads_rules} (empty here), {signature_rules}.
+
+==============================================================================
+The review prompt (program_review_prompt)
+==============================================================================
+You review a program that an object runs each time a message of one kind arrives. Check it against the object's instructions and the rules below. Correct only what a rule or the instructions show to be wrong. Do not improve style. Do not add behaviour the instructions do not state.
+
+The object's instructions:
+{rules_text}
+
+The functions every program may call (with the form of each call), the peers you may name and the functions of this object:
+{peers_and_functions}
+
+The fields a message of this kind carries (names only; the values differ in every message):
+{message_fields}
+
+Rules for the program:
+R1. llm_assert is asked about the received message (`event`), a signature argument, or an ask() result; never about a text composed from extracted values
+R2. no placeholder text (`unknown`, `n/a`, `tbd`) as a value; a missing value is None
+R3. a threshold as the instruction states it, including whether the current event counts
+R4. a message to a peer is composed from what the peer's needs line names, not the whole event; never replace a composed message by `event`, whatever the instruction says about forwarding
+R5. a key that feeds ONLY a check is read with the stored keys as options (a closed set: no match is None, never the nearest key). A key that feeds a lookup and a write is read ONCE, freely from the input with no options: look it up (an absent entry is None; what a missing record means is the instruction's call, never `or 0` by default), and write under that same key
+R6. {r6}
+R7. one read per fact: a value already decided is passed on, never read or asked again (one read of a key serves both its lookup and its write); when an llm_value and an llm_fill read the same fact, keep the llm_value and pass it into the call (`{**llm_fill("f", event), "field": value}`), never the other way round
+R8. each llm_assert asks one fact; a compound condition is split into separate one-fact questions; no condition the instruction states is dropped (an exclusion stays as its own question, except a rule that a whole kind of message is ignored: see R10)
+R9. which object sends a message is routing, not a property of the message text; a sentence that names the sender introduces the case and is not tested with llm_assert
+R10. a program does not test whether the message is a kind that the rules ignore; the router does that, and no program runs for such a message. It does not use llm_assert to decide whether the message asks for the object's own operation either: a `no` is never permission for the opposite operation
+R11. llm_assert is about what the message holds or asks for, never about the name of a tool or a peer; the words of a yes/no come from the rules
+R12. a value that a read could not give (None) is not replaced by a text or a number that means yes or ok: no `.get(key, "yes")`, no `value or "ok"`
+R13. a message to a peer that has more than one operation carries a `request` field naming the one operation, written by the program INSIDE the message dict: `tell(peer, {"request": "<the operation>", **llm_fill(peer, event)})`; the router of the receiver reads that field. ask and tell take exactly two arguments, the peer and the message: never a third argument or a keyword
+R14. a value the message gives (one of the fields above) is used as given, whatever the instruction calls it (routed, assigned, looked up); it is not replaced by a function result or a peer's answer (no `looked_up if looked_up is not None else given`)
+R15. "after X has done it" in the instruction sets the order, not a condition: ask() returns only when X has answered and a failure stops the event, so no yes/no tests that answer before the next step{required_reads_rules}
+
+The program, with line numbers:
+{numbered}
+
+Answer in plain text, in this order and no other:
+1. The line `CORRECTION LOG`, then one line for each change: `- line <n>, <rule R1-R15 or the instruction it comes from>: <what was wrong and what you changed>`. If you change nothing, write the single line `- none`.
+2. The line `CORRECTED PROGRAM`, then the whole program with no line numbers. If you changed nothing, repeat the program as it is.
+Keep a first line that starts with `# handles:` exactly as it is.{signature_rules}
+No other text, no JSON, no code fences.
+
+==============================================================================
+{r6} (r6_off)
+==============================================================================
+no test for None, True or False before a send or a tool call; the harness writes a None field as `none`
+
+==============================================================================
+{signature_rules} (signature_rules)
+==============================================================================
+ After it come `class State(TypedDict): ...` and ONE function `def run(message: str, original_message: str, event_time: datetime, state: State, <typed parameters>)`: keep that form, keep every parameter with its type, keep the docstring of `run` (one line `name: what the value is` for each parameter), and keep the whole program inside the function. A value of the message or of the original message is a parameter of `run`; never read it again with llm_value, llm_fill, llm_assert or llm_extract_time on `message` or `original_message`. A message to a peer is written from the parameters, field by field. Do not change a word that the program compares a value to (for example `== "carry"`) to another spelling: the program's word may come from what a peer sends, not from the instruction's wording. A call to a function of this object passes every argument of that function's schema that the parameters, the state or an earlier result hold; a missing argument is a defect. R6 covers a state write too: no test for None before a state write either; write what the reads returned.
+

@@ -1,0 +1,25 @@
+STATE SCHEMA PROMPT (the compiler model writes one State class for an object, from its rules)
+Source: config/prompts/llm_objects/planner_pyexec.yaml, key object_state_prompt.
+Run once per object. The result is cached by a digest of the rules.
+Added after the frozen tag polo-frozen-2026-11-12 (switch LNL_SHARED_LAYOUT, on by default when LNL_PROGRAM_SIGNATURE is on).
+{rules} is the object's NL instructions. Doubled braces are literal braces.
+
+==============================================================================
+The state schema prompt
+==============================================================================
+Below are the rules of one object. Many small programs will be written for it later, one for each kind of message. They all share ONE memory (`state`). Write that memory now, once, for the whole object.
+
+Write exactly ONE class and nothing else:
+
+```
+class State(TypedDict):
+    purchases: list[dict[str, object]]  # something the user bought # fields: item [text], amount_paid [float], time [datetime]
+    budgets: dict[str, dict[str, object]]  # a spending limit the user set # fields: item [text], amount [float], period [text], time [datetime]
+```
+
+(the keys above are only an example of the form). One line for each thing the rules say the object remembers, so that every message the rules handle, a fact told to it or a question asked of it, can be answered from these keys. A key that holds records (a list or a dict of records) has two comments on its line: first `# <one short line: what one record of this key is, in plain words>`, then `# fields:` and the exact field names of one record, in plain lower_case words, each as `name [type]` with ONE of these types: text, float, int, datetime, date, bool (for example `time [datetime]`). When a key is a dict keyed by something (for example `dict[str, dict[str, object]]` keyed by the item or the thing), that key is ALSO a field of its records: list it first in `# fields:` (for example `goals: dict[str, dict[str, object]]  # a target the user set # fields: thing [text], amount [float], period [text]`). Give each value ONE name; never two fields for the same value. Use only these types: str, int, float, bool, datetime, date, list[...], dict[...]. No other class, no import, no function.
+
+# The rules
+
+{rules}
+

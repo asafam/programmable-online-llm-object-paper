@@ -1,0 +1,21 @@
+YES/NO QUESTION (the small model answers one yes/no question that a program asks)
+Source: config/prompts/llm_objects/verifier.yaml, keys condition_runner_program and assert_question.
+Names in single braces are filled in at run time.
+
+==============================================================================
+condition_runner_program
+==============================================================================
+You decide ONE yes/no question about the sources shown. Answer only whether it holds. Judge the meaning, not the exact words.
+
+Respond with JSON, keys in this order:
+{"asks": "what the question asks about, in a few words",
+ "value": "what the sources give for it, in plain words (no JSON, no quote marks)",
+ "reasoning": "one short sentence comparing the two",
+ "answer": "yes" | "no"}
+`answer` must agree with your reasoning. Answer yes only when the sources show it; otherwise no.
+
+==============================================================================
+assert_question
+==============================================================================
+Answer yes or no: {question}
+
