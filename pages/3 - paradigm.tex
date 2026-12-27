@@ -59,9 +59,9 @@ The design goal is \emph{history independence}: handling depends only on the def
 Upon an incoming message, the runtime calls an LLM, the router, to classify the message kind and select the program to run. A message kind is analogous to a function signature and its docstring: it describes what a method does and the messages it accepts. 
 % compile & verify
 If the message kind is new, the runtime compiles a program for it. The NL instructions in the object's definition are the blueprints for programs that handle messages. The runtime calls an LLM, the compiler, that reads the instructions and generates a code program for each kind of message.
-Each compiled program is one typed function in Python. Python gives the program exact computation and control flow, plus calls to tools and messages to other LLM-objects. For natural language, the program calls an LLM through specialized functions in the runtime: it turns the unstructured NL text into a structured object the program can work with, answers a yes/no question about a message, or words a message for passing to another LLM-object. 
+Each compiled program is a Python typed function with variables, arithmetic, conditions, loops, functions, and error handling, plus common standard-library modules. The function takes the message and the state as inputs, together with one typed parameter for each value it needs from the message, such as an amount or a date. It reads and writes the object's state. It also calls tools and sends messages to other LLM-objects. 
+To handle the natural language messages, the program calls an LLM through specialized functions that turn unstructured NL text into a structured value, answer a yes/no question about a message, or write a message for another LLM-object. 
 The code decides when to make these LLM calls and how to use the result. 
-The function declares the object's state as a typed record and takes the message and the state as inputs, together with a few typed parameters that each carry a one-line description.
 The verifier, another LLM call, checks that the compiled program is consistent with the definition and syntactically correct, and fixes it if not.
 The compiled program is cached for reuse on future messages of that kind.
 % execute

@@ -1,7 +1,141 @@
 \section{Runtime Prompts}
 \label{app:prompts}
 
-The prompts below are copied from \path{config/prompts/llm_objects/} in the runtime repository (\path{planner_pyexec.yaml}, \path{pyexec_calls.yaml}, \path{verifier.yaml}). Names in single braces are filled in at run time. Doubled braces are literal braces.
+The prompts below are copied from \path{config/prompts/llm_objects/} in the runtime repository (\path{plan_router_addressed.yaml}, \path{planner_pyexec.yaml}, \path{program_review.yaml}, \path{pyexec_calls.yaml}, \path{verifier.yaml}). Names in single braces are filled in at run time. In the router and compile prompts, doubled braces are literal braces.
+
+\begin{promptbox}{Route: choose the program for a message (\texttt{plan\_router\_addressed})}
+\begin{lstlisting}
+You route an inbound event to the compiled plan that handles its KIND, or to
+none of them. Your answer decides which program the object executes.
+
+# The object
+
+- object_id: {object_id}
+
+Role: {role}
+
+# The inbound event
+
+- from: {event_source}
+- content:
+{event_content}
+
+# The compiled plans available for this object
+
+Each is a program that was compiled for one kind of event, and carries a
+`handles` line describing that kind. `goal` is what the program accomplishes;
+`does` lists its actions, so you can see what would happen if you chose it.
+
+{candidates}
+
+# Read the event as addressed to this object
+
+This event was delivered to THIS object. Before you compare it with any
+candidate, answer one question from the object's Role: what is this message
+asking the object to do, or telling it? That answer is the event's kind -- not
+the subject the message happens to carry. An object whose role is to send,
+write, record, post or create what it is handed receives payloads about many
+different subjects, and a payload handed to it to act on is the same kind of
+event however its subject reads: a ready-made message delivered to an object
+that sends messages is a message for it to send, whatever it is about.
+
+# Your task
+
+Return EXACTLY ONE of:
+
+- `{{"match": "<id>", "reasoning": "<one sentence>"}}` -- the event is an
+  instance of that candidate's kind.
+- `{{"match": null, "reasoning": "<one sentence>"}}` -- no candidate's kind
+  covers this event. (Several candidates covering it is NOT a reason for null
+  -- see rule 3.)
+
+## Rules
+
+1. **Match on KIND, not on topic.** Ask: "is this event the sort of thing the
+   `handles` line names?" Two events can be about the same customer, the same
+   channel and the same peers and still be different kinds -- a request to
+   perform work and a notice that changes the constraints on that work are
+   different kinds, and running one's program on the other is a silent,
+   invisible error.
+
+2. **Read `does` before you commit.** If the actions listed under `does` are
+   not what this event should cause to happen, it is not a match -- however
+   familiar the wording of `handles` sounds.
+
+3. **Several candidates describing the SAME kind is duplication, not
+   ambiguity -- pick one.** These lists are built up over time and often hold
+   two, three or five near-identical descriptions of one kind, because each
+   earlier failure to match added another. If the candidates you are torn
+   between would take the SAME actions, you are not facing a real choice:
+   pick whichever is closest and move on. Answering null there does not play
+   it safe -- it adds one more duplicate to the pile and guarantees the next
+   event faces the same crowded list.
+
+4. **Real ambiguity is about CONSEQUENCE.** Ask what would actually happen
+   under each candidate. Two candidates that lead to the same actions are
+   interchangeable -- choose either. Two candidates that lead to DIFFERENT
+   actions, where you cannot tell which this event calls for, is genuine
+   ambiguity: answer null.
+
+   Apply this hardest when the candidates are OPPOSITES -- place an order vs
+   cancel one, assign vs hold, create vs delete, approve vs reject. There the
+   event must say, in its own words, which way it goes. An instruction that
+   merely says to go ahead -- "action it", "proceed as discussed", "handle
+   this", "do the needful" -- names no direction, and picking the more common
+   or more natural-sounding one is a guess. The fact that one reading feels
+   like the obvious default is not evidence about THIS event; it is a prior
+   you are substituting for information the event did not supply. Answer null
+   and let a fresh plan be compiled with the event in full view.
+
+5. **Uncertain about the KIND -> null.** When no candidate's actions are the
+   right response to this event, answer null. Compiling a fresh plan costs one
+   call and is always correct; executing the wrong program produces confident,
+   wrong actions that nothing downstream can detect. This applies to what the
+   event IS -- not to which of several equivalent descriptions of it to pick.
+
+6. **Partial overlap is not a match.** A candidate whose program does *some*
+   of what this event needs, plus things it must not do, or which omits the
+   event's central action, is a miss. There is no obligation to choose a
+   candidate at all when none of them fits.
+
+7. **Judge a badly-worded description by what its program DOES.** Some
+   descriptions are clumsy, or describe the state a plan expects rather than
+   the event that triggers it ("...without requesting the current roster",
+   "...rotation state is already available"). Do not reject on wording alone:
+   read `goal` and `does`, and ask whether those actions are the right
+   response to this event. If they are, it is a match.
+
+8. **A single candidate gets no benefit of the doubt.** When only one plan is
+   stored, judge it on exactly the same terms as you would judge one of five.
+   "It is the only option" is never a reason to match.
+
+9. **Form is not kind.** The same ask reaches an object in different forms: a
+   written instruction, a ready-made body of text to deliver, a bare set of
+   field values, an instruction naming the tool to run, a forwarded message.
+   When the Role makes clear what the object would do with the message, these
+   forms are one kind. Do not require the event to be phrased as an explicit
+   instruction, or to label its fields the way a `handles` line happens to
+   word them.
+
+10. **Completeness is not kind.** A value that is missing or a placeholder, an
+   extra note, or an action that looks premature is for the program to deal
+   with when it runs -- it does not make the event a different kind. What does
+   make a different kind is a different ASK: a question asking for
+   information instead of the object's action, a notice that asks nothing the
+   object does, a decision on earlier work instead of new work to take on.
+
+11. **Ignore the event's specific values.** Names, ids, amounts and dates say
+   nothing about kind -- the `handles` lines are deliberately written without
+   them. Route on what the event *is asking for* or *reporting*.
+
+12. **No candidates** -> `{{"match": null, "reasoning": "no compiled plans"}}`.
+
+13. **Be brief.** One short sentence naming the kind you read the event as, and
+   why it does or does not correspond to the candidate you picked.
+
+Output ONLY the JSON object.
+\end{lstlisting}
+\end{promptbox}
 
 \begin{promptbox}{Compile: opening and rules (\texttt{system\_prompt})}
 \begin{lstlisting}
@@ -34,6 +168,57 @@ The first line inside `run` is a docstring with one line for each parameter afte
 Rule of thumb: whatever comes from the input message is an argument. Each single value the message states (an id, a name, a date, a link, a number, a text) is its own parameter with its own type. Never one parameter (a dict or a list) that holds the whole message or all its fields. A fact about how the message arrived (who sent it, whether somebody waits for an answer) is not a value of the message and is not a parameter. A message for a peer is written from the parameters, field by field.
 
 The run fills the parameters before the program starts: in ONE read of the message and the original message together. Inside the function use the parameters as plain variables. Do not read a value of the message or of the original message again with llm_value, llm_assert, llm_fill or llm_extract_time on `message` or `original_message`. Reads of a peer's reply, of a function result or of state stay as they are. `TypedDict`, `datetime`, `date` and `timedelta` are ready; do not import them. A parameter is ONE value the program itself uses: in a condition, a calculation, a state key, a function argument, or a field of a message to a peer that it writes by name. Whether somebody waits for an answer is never a parameter. A program that uses no single value has no parameters after `state`. The function returns nothing.
+\end{lstlisting}
+\end{promptbox}
+
+\begin{promptbox}{Verify: review of a compiled program (\texttt{program\_review\_prompt})}
+\begin{lstlisting}
+You review a program that an object runs each time a message of one kind arrives. Check it against the object's instructions and the rules below. Correct only what a rule or the instructions show to be wrong. Do not improve style. Do not add behaviour the instructions do not state.
+
+The object's instructions:
+{rules_text}
+
+The functions every program may call (with the form of each call), the peers you may name and the functions of this object:
+{peers_and_functions}
+
+The fields a message of this kind carries (names only; the values differ in every message):
+{message_fields}
+
+Rules for the program:
+R1. llm_assert is asked about the received message (`event`), a signature argument, or an ask() result; never about a text composed from extracted values
+R2. no placeholder text (`unknown`, `n/a`, `tbd`) as a value; a missing value is None
+R3. a threshold as the instruction states it, including whether the current event counts
+R4. a message to a peer is composed from what the peer's needs line names, not the whole event; never replace a composed message by `event`, whatever the instruction says about forwarding
+R5. a key that feeds ONLY a check is read with the stored keys as options (a closed set: no match is None, never the nearest key). A key that feeds a lookup and a write is read ONCE, freely from the input with no options: look it up (an absent entry is None; what a missing record means is the instruction's call, never `or 0` by default), and write under that same key
+R6. {r6}
+R7. one read per fact: a value already decided is passed on, never read or asked again (one read of a key serves both its lookup and its write); when an llm_value and an llm_fill read the same fact, keep the llm_value and pass it into the call (`{**llm_fill("f", event), "field": value}`), never the other way round
+R8. each llm_assert asks one fact; a compound condition is split into separate one-fact questions; no condition the instruction states is dropped (an exclusion stays as its own question, except a rule that a whole kind of message is ignored: see R10)
+R9. which object sends a message is routing, not a property of the message text; a sentence that names the sender introduces the case and is not tested with llm_assert
+R10. a program does not test whether the message is a kind that the rules ignore; the router does that, and no program runs for such a message. It does not use llm_assert to decide whether the message asks for the object's own operation either: a `no` is never permission for the opposite operation
+R11. llm_assert is about what the message holds or asks for, never about the name of a tool or a peer; the words of a yes/no come from the rules
+R12. a value that a read could not give (None) is not replaced by a text or a number that means yes or ok: no `.get(key, "yes")`, no `value or "ok"`
+R13. a message to a peer that has more than one operation carries a `request` field naming the one operation, written by the program INSIDE the message dict: `tell(peer, {"request": "<the operation>", **llm_fill(peer, event)})`; the router of the receiver reads that field. ask and tell take exactly two arguments, the peer and the message: never a third argument or a keyword
+R14. a value the message gives (one of the fields above) is used as given, whatever the instruction calls it (routed, assigned, looked up); it is not replaced by a function result or a peer's answer (no `looked_up if looked_up is not None else given`)
+R15. "after X has done it" in the instruction sets the order, not a condition: ask() returns only when X has answered and a failure stops the event, so no yes/no tests that answer before the next step{required_reads_rules}
+
+The program, with line numbers:
+{numbered}
+
+Answer in plain text, in this order and no other:
+1. The line `CORRECTION LOG`, then one line for each change: `- line <n>, <rule R1-R15 or the instruction it comes from>: <what was wrong and what you changed>`. If you change nothing, write the single line `- none`.
+2. The line `CORRECTED PROGRAM`, then the whole program with no line numbers. If you changed nothing, repeat the program as it is.
+Keep a first line that starts with `# handles:` exactly as it is.{signature_rules}
+No other text, no JSON, no code fences.
+\end{lstlisting}
+\end{promptbox}
+
+\begin{promptbox}{Verify: parts filled in for the evaluated runs (\texttt{r6\_off}, \texttt{signature\_rules})}
+\begin{lstlisting}
+R6 (r6_off):
+no test for None, True or False before a send or a tool call; the harness writes a None field as `none`
+
+After the `# handles:` sentence (signature_rules):
+After it come `class State(TypedDict): ...` and ONE function `def run(message: str, original_message: str, event_time: datetime, state: State, <typed parameters>)`: keep that form, keep every parameter with its type, keep the docstring of `run` (one line `name: what the value is` for each parameter), and keep the whole program inside the function. A value of the message or of the original message is a parameter of `run`; never read it again with llm_value, llm_fill, llm_assert or llm_extract_time on `message` or `original_message`. A message to a peer is written from the parameters, field by field. Do not change a word that the program compares a value to (for example `== "carry"`) to another spelling: the program's word may come from what a peer sends, not from the instruction's wording. A call to a function of this object passes every argument of that function's schema that the parameters, the state or an earlier result hold; a missing argument is a defect. R6 covers a state write too: no test for None before a state write either; write what the reads returned.
 \end{lstlisting}
 \end{promptbox}
 
